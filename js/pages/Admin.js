@@ -1,6 +1,6 @@
 import { supabase } from '../supabase.js';
 import { store } from '../store.js';
-import { fetchList, LOCKED_PLACEMENT_KEYS } from '../content.js';
+import { fetchList, LOCKED_PLACEMENT_KEYS } from '../content.js?v=placement-locks-20261128';
 
 export default {
     template: `
