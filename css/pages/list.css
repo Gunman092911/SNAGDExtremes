@@ -358,3 +358,30 @@
 }
 .page-list .placement-history-item p { margin: .35rem 0 .15rem; font-size: .8rem; font-weight: 650; }
 .page-list .placement-history-item small { color: var(--snagd-muted); font-size: .72rem; }
+
+
+/* Sidebar welcome and list identity treatment. */
+.page-list .sidebar-welcome {
+    display: flex; align-items: center; gap: .65rem;
+    padding: .8rem .9rem; border: 1px solid var(--snagd-border);
+    border-radius: .85rem; background: var(--snagd-panel);
+    color: var(--snagd-muted); font-size: .82rem;
+}
+.page-list .sidebar-welcome strong { color: var(--color-on-background); font-weight: 750; overflow-wrap: anywhere; }
+.page-list .sidebar-welcome-mark {
+    display: grid; place-items: center; flex: none;
+    width: 1.8rem; height: 1.8rem; border-radius: .6rem;
+    background: var(--snagd-accent-soft); color: var(--color-primary);
+}
+.page-list .editors-heading { display:flex; align-items:center; gap:.75rem; }
+.page-list .editors-heading h3 { margin:0; }
+.page-list .list-profile-avatar {
+    display:block; flex:none; width:2.6rem; height:2.6rem;
+    border-radius:.8rem; object-fit:cover;
+    border:1px solid var(--snagd-border);
+    box-shadow:0 3px 12px rgba(0,0,0,.12);
+}
+.page-list .list-profile-avatar-fallback {
+    display:grid; place-items:center; color:var(--color-primary);
+    background:var(--snagd-accent-soft); font-size:1.05rem; font-weight:800;
+}
