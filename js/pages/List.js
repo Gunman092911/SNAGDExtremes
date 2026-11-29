@@ -2,7 +2,7 @@ import { store } from "../store.js";
 import { supabase } from "../supabase.js";
 import { embed } from "../util.js";
 import { score } from "../score.js";
-import { fetchEditors, fetchList } from "../content.js?v=aquatic-auroras-relocked-20261129&view=aquatic-arcticlights-ragebait-20261129";
+import { fetchEditors, fetchList } from "../content.js?v=aquatic-auroras-relocked-20261129&view=aquatic-free-demon-20261129";
 
 import Spinner from "../components/Spinner.js";
 import LevelAuthors from "../components/List/LevelAuthors.js";
@@ -48,7 +48,7 @@ export default {
                         <td class="level" :class="{ 'active': selected == item.index, 'error': !item.level }">
                             <button @click="setSelected(item.index)">
                                 <span class="type-label-lg">{{ item.level?.name || 'Unable to load level' }}</span>
-                                <small v-if="item.level?.aredlRank" class="aredl-rank-badge">AREDL #{{ item.level.aredlRank }}</small>
+                                <small v-if="item.level?.path === 'aquaticauroras' || item.level?.aredlRank" class="aredl-rank-badge">{{ item.level?.path === 'aquaticauroras' ? 'free demon' : 'AREDL #' + item.level.aredlRank }}</small>
                                 <small v-if="item.level?.idlRank" class="idl-rank-badge">IDL {{ item.level.idlTier }} #{{ item.level.idlRank }}</small>
                             </button>
                             <button v-if="item.level" class="favorite-toggle" type="button" :class="{ saved: favorites.includes(item.level.path) }" @click.stop="toggleFavorite(item.level.path)" :aria-label="favorites.includes(item.level.path) ? 'Remove favorite' : 'Add favorite'">{{ favorites.includes(item.level.path) ? '★' : '☆' }}</button>
@@ -61,8 +61,8 @@ export default {
                 <div class="level-background-image" aria-hidden="true"></div>
                 <div class="level" v-if="level" :key="level.path">
                     <div class="level-heading"><h1>{{ level.name }}</h1><button class="detail-favorite" type="button" :class="{ saved: favorites.includes(level.path) }" @click="toggleFavorite(level.path)">{{ favorites.includes(level.path) ? '★ Saved' : '☆ Favorite' }}</button></div>
-                    <div v-if="level.aredlRank || level.idlRank" class="aredl-placement-badges">
-                        <span v-if="level.aredlRank" class="aredl-rank-badge">AREDL #{{ level.aredlRank }}</span>
+                    <div v-if="level.path === 'aquaticauroras' || level.aredlRank || level.idlRank" class="aredl-placement-badges">
+                        <span v-if="level.path === 'aquaticauroras' || level.aredlRank" class="aredl-rank-badge">{{ level.path === 'aquaticauroras' ? 'free demon' : 'AREDL #' + level.aredlRank }}</span>
                         <span v-if="level.idlRank" class="idl-rank-badge">IDL {{ level.idlTier }} #{{ level.idlRank }}</span>
                     </div>
                     <section v-if="isAquaticAuroras" class="aquatic-chaos-card" aria-label="Aquatic Auroras special announcement">
