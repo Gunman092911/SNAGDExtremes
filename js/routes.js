@@ -1,4 +1,4 @@
-import List from './pages/List.js?v=list-profile-welcome-20261128';
+import List from './pages/List.js?v=aquatic-shepster-chaos-20261129';
 import Leaderboard from './pages/Leaderboard.js?v=top-three-trophies-20261111';
 import Roulette from './pages/Roulette.js';
 import Submit from './pages/Submit.js';
