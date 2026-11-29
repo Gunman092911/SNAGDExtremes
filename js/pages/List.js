@@ -65,6 +65,20 @@ export default {
                         <span v-if="level.aredlRank" class="aredl-rank-badge">AREDL #{{ level.aredlRank }}</span>
                         <span v-if="level.idlRank" class="idl-rank-badge">IDL {{ level.idlTier }} #{{ level.idlRank }}</span>
                     </div>
+                    <section v-if="isAquaticAuroras" class="aquatic-chaos-card" aria-label="Aquatic Auroras special announcement">
+                        <div class="aquatic-chaos-topline"><span class="aquatic-chaos-eyebrow">✦ THE SHEPSTER MEMORIAL SECTION ✦</span><span class="aquatic-chaos-badge">OWNER'S FAVORITE</span></div>
+                        <h2>Dedicated to Shepster</h2>
+                        <p class="aquatic-chaos-dedication">A level that will live rent-free in the placement discussion forever.</p>
+                        <div class="aquatic-chaos-stats">
+                            <div><strong>∞</strong><span>Days since Shepster moved it</span></div>
+                            <div><strong>#1</strong><span>In Shepster's totally unofficial personal ranking</span></div>
+                        </div>
+                        <p class="aquatic-chaos-footnote">SHEPSTER APPROVED™ — approval not actually confirmed.</p>
+                    </section>
+                    <div v-if="isAquaticAuroras" class="aquatic-eternal-notice" role="status">
+                        <span aria-hidden="true">🔒</span>
+                        <span><strong>Aquatic Auroras remains safely at the bottom.</strong> Thank you for your understanding.</span>
+                    </div>
                     <LevelAuthors :author="level.author" :creators="level.creators" :verifier="level.verifier" :publisher="level.publisher"></LevelAuthors>
                     <iframe class="video" id="videoframe" :src="video" frameborder="0"></iframe>
                     <ul class="stats">
@@ -204,6 +218,10 @@ export default {
     computed: {
         level() {
             return this.list[this.selected]?.[0] || null;
+        },
+        isAquaticAuroras() {
+            const key = String(this.level?.path || this.level?.name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+            return key === 'aquaticauroras';
         },
         sortedRecords() {
             const records = [...(this.level?.records || [])];
