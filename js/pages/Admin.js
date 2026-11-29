@@ -31,7 +31,6 @@ export default {
                     <section class="admin-section">
                         <h2>Manage Public List ({{ orderedLevels.length }} levels)</h2>
                         <p class="submission-intro">Drag levels to reorder them. Use the settings cog beside a level to edit its details, manage records, or remove it.</p>
-                        <label class="placement-reason-field">Placement change explanation<input v-model.trim="placementReasonDraft" maxlength="300" placeholder="Optional: explain why the list changed"></label>
                         <button class="btn" @click="saveOrder" :disabled="busy || !orderedLevels.length">Save List Order</button>
                         <transition-group name="level-sort" tag="div" class="level-sort-list">
                             <article v-for="(level, index) in orderedLevels" :key="level.path" class="submission-card admin-level-card"
@@ -139,7 +138,7 @@ export default {
     `,
     data: () => ({
         email: '', password: '', user: null, submissions: [], levelRequests: [], levels: [], orderedLevels: [],
-        originalOrder: [], movedLevelPaths: [], placementReasonDraft: '',
+        originalOrder: [], movedLevelPaths: [],
         dragIndex: null, dragOverIndex: null,
         recordDragIndex: null, recordDragOverIndex: null, recordOrderDirty: false,
         selectedRecordLevel: '',
@@ -421,10 +420,8 @@ export default {
             const remaining = changedLevels.length > 8
                 ? '\n…and ' + (changedLevels.length - 8) + ' more level(s).'
                 : '';
-            const reason = this.placementReasonDraft.trim();
             const confirmation = 'Commit these ' + changedLevels.length + ' placement change(s) to the public list?\n\n'
                 + preview + remaining
-                + (reason ? '\n\nReason: ' + reason : '')
                 + '\n\nThis will update the live list and send placement announcements.';
             if (!window.confirm(confirmation)) return;
 
@@ -462,7 +459,7 @@ export default {
                         event_type: oldIndex === undefined ? 'added' : 'repositioned',
                         previous_rank: oldIndex === undefined ? null : oldIndex + 1,
                         new_rank: newRank,
-                        reason: this.placementReasonDraft || (oldIndex === undefined ? 'Added to the public list.' : 'List order updated by staff.'),
+                        reason: oldIndex === undefined ? 'Added to the public list.' : 'List order updated by staff.',
                         changed_by: this.user.id,
                     }];
                 });
@@ -485,7 +482,6 @@ export default {
 
                 this.originalOrder = this.orderedLevels.map(level => level.path);
                 this.movedLevelPaths = [];
-                this.placementReasonDraft = '';
                 this.message = 'The public list order has been saved.' + historyMessage + announcementMessage;
                 this.orderedLevels.forEach(level => { level.moveTo = null; });
             } catch (error) {
