@@ -5,6 +5,41 @@ import { round, score } from './score.js';
 // Placement locks are controlled in source, not from the staff dashboard.
 // To unlock a level, its owner must explicitly request the change in ChatGPT.
 export const LOCKED_PLACEMENT_KEYS = new Set(['aquaticauroras']);
+export const UNLOCKED_PLACEMENT_KEYS = new Set([]);
+export const LOCKED_PLACEMENT_POSITIONS = new Map();
+
+export function isPlacementLockedPath(path) {
+    return !!path && !UNLOCKED_PLACEMENT_KEYS.has(path) &&
+        (LOCKED_PLACEMENT_KEYS.has(path) || LOCKED_PLACEMENT_POSITIONS.has(path));
+}
+
+function applyLockedPlacementSlots(levels) {
+    if (!levels.length) return levels;
+    const fixed = new Map();
+    if (LOCKED_PLACEMENT_KEYS.has('aquaticauroras') && !UNLOCKED_PLACEMENT_KEYS.has('aquaticauroras')) {
+        const index = levels.findIndex(([level]) => level?.path === 'aquaticauroras');
+        if (index >= 0) fixed.set(levels.length - 1, levels[index]);
+    }
+    for (const [path, position] of LOCKED_PLACEMENT_POSITIONS) {
+        if (UNLOCKED_PLACEMENT_KEYS.has(path)) continue;
+        const level = levels.find(([item]) => item?.path === path);
+        if (!level) continue;
+        const slot = Math.max(0, Math.min(levels.length - 1, Number(position) || 0));
+        for (const [existingSlot, existingLevel] of fixed) {
+            if (existingLevel[0]?.path === path) fixed.delete(existingSlot);
+        }
+        if (!fixed.has(slot) || fixed.get(slot)[0]?.path === path) fixed.set(slot, level);
+    }
+    const lockedPaths = new Set([...fixed.values()].map(([level]) => level?.path));
+    const unlocked = levels.filter(([level]) => level && !lockedPaths.has(level.path));
+    const result = new Array(levels.length);
+    for (const [slot, level] of fixed) result[slot] = level;
+    let cursor = 0;
+    for (let i = 0; i < result.length; i++) {
+        if (!result[i]) result[i] = unlocked[cursor++] || [null, ''];
+    }
+    return result;
+}
 
 const dir = './data';
 
@@ -204,8 +239,23 @@ export async function fetchList() {
         } catch (error) {
             if (error.code !== '42P01' && error.code !== 'PGRST205') console.warn('Could not load custom level order:', error.message);
         }
-        // Locked placements always remain after every unlocked level.
-        levels.sort((a, b) => Number(LOCKED_PLACEMENT_KEYS.has(a[0]?.path)) - Number(LOCKED_PLACEMENT_KEYS.has(b[0]?.path)));
+        // Load staff-managed fixed placement slots. Unlocks are owner-controlled in source.
+        try {
+            const { data: placementLocks, error } = await supabase
+                .from('snagd_placement_locks')
+                .select('level_key, position');
+            if (error) throw error;
+            for (const lock of placementLocks || []) {
+                if (!UNLOCKED_PLACEMENT_KEYS.has(lock.level_key)) {
+                    LOCKED_PLACEMENT_POSITIONS.set(lock.level_key, Number(lock.position) || 0);
+                }
+            }
+        } catch (error) {
+            if (error.code !== '42P01' && error.code !== 'PGRST205') console.warn('Could not load placement locks:', error.message);
+        }
+        // Preserve every locked level's exact slot while unlocked levels fill the gaps.
+        const fixedOrder = applyLockedPlacementSlots(levels);
+        levels.splice(0, levels.length, ...fixedOrder);
         for (const [level] of levels) {
             if (level) level.records.sort((a, b) => Number(b.percent) - Number(a.percent));
         }
