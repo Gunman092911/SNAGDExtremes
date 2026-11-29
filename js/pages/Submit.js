@@ -1,4 +1,5 @@
 import { supabase } from '../supabase.js';
+import { fetchList } from '../content.js';
 
 export default {
     template: `
@@ -66,30 +67,13 @@ export default {
     }),
     async mounted() {
         try {
-            const response = await fetch('./data/_list.json');
-            if (!response.ok) throw new Error('Could not load the level list.');
-            const keys = await response.json();
-            const staticLevels = await Promise.all(keys.map(async key => {
-                const result = await fetch(`./data/${key}.json`);
-                if (!result.ok) return null;
-                const level = await result.json();
-                return { key, name: level.name };
-            }));
-            this.levels = staticLevels.filter(Boolean);
-
-            // Levels added by staff are stored in Supabase and appended to the dropdown.
-            const { data, error } = await supabase.from('snagd_levels')
-                .select('level_key, name').order('created_at', { ascending: true });
-            if (!error) {
-                const existing = new Set(this.levels.map(level => level.key));
-                for (const level of data || []) {
-                    if (!existing.has(level.level_key)) {
-                        this.levels.push({ key: level.level_key, name: level.name });
-                    }
-                }
-            } else if (error.code !== '42P01' && error.code !== 'PGRST205') {
-                console.warn('Could not load newly added levels:', error.message);
-            }
+            // Use the same saved public ordering as the main list and only accept
+            // submissions for the top 75 Main placements.
+            const publicLevels = await fetchList();
+            if (!publicLevels) throw new Error('Could not load the level list.');
+            this.levels = publicLevels.slice(0, 75).flatMap(([level]) =>
+                level?.path ? [{ key: level.path, name: level.name }] : []
+            );
         } catch (error) {
             this.error = error.message || 'Could not load levels.';
         }
