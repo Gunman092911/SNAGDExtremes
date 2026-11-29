@@ -1,5 +1,5 @@
 import { store } from './store.js';
-import routes from './routes.js?v=snagd-admin-levels-refresh-20261129';
+import routes from './routes.js?v=snalist-admin-level-template-fix-20261129';
 import { supabase, authRecoveryReady } from './supabase.js';
 
 // Finish exchanging a password-recovery code before the app checks auth state.
