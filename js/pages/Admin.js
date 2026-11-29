@@ -411,15 +411,15 @@ export default {
             }
             const preview = changedLevels.slice(0, 8).map(item =>
                 item.name + ': ' + (item.from === null ? 'new' : '#' + item.from) + ' → #' + item.to
-            ).join('\\n');
+            ).join('\n');
             const remaining = changedLevels.length > 8
-                ? '\\n…and ' + (changedLevels.length - 8) + ' more level(s).'
+                ? '\n…and ' + (changedLevels.length - 8) + ' more level(s).'
                 : '';
             const reason = this.placementReasonDraft.trim();
-            const confirmation = 'Commit these ' + changedLevels.length + ' placement change(s) to the public list?\\n\\n'
+            const confirmation = 'Commit these ' + changedLevels.length + ' placement change(s) to the public list?\n\n'
                 + preview + remaining
-                + (reason ? '\\n\\nReason: ' + reason : '')
-                + '\\n\\nThis will update the live list and send placement announcements.';
+                + (reason ? '\n\nReason: ' + reason : '')
+                + '\n\nThis will update the live list and send placement announcements.';
             if (!window.confirm(confirmation)) return;
 
             this.error = ''; this.message = ''; this.busy = true;
