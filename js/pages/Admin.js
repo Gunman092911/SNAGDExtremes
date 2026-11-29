@@ -377,11 +377,17 @@ export default {
         },
         async lockLevel(level) {
             if (!level || this.isPlacementLocked(level) || this.busy) return;
+            const position = this.orderedLevels.findIndex(item => item.path === level.path);
+            if (position < 0) return;
+            const confirmed = window.confirm(
+                'Lock "' + level.name + '" at its current placement (#' + (position + 1) + ')?\\n\\n'
+                + 'This level will stay in this exact position when the list is reordered. Unlocking requires a request to the list owner.'
+            );
+            if (!confirmed) return;
             this.error = '';
             this.message = '';
             this.busy = true;
             try {
-                const position = this.orderedLevels.findIndex(item => item.path === level.path);
                 const { error } = await supabase.from('snagd_placement_locks').insert({
                     level_key: level.path,
                     position,
