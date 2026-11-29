@@ -1304,3 +1304,76 @@ header .logo .logo-secondary {
         top: auto;
     }
 }
+
+
+/* Center the compact SNALIST wordmark in its own slim header row. */
+header {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 1.05rem 3.05rem;
+    gap: .12rem;
+    min-height: 4.85rem;
+    padding: .38rem clamp(1rem, 3vw, 2.5rem) .22rem;
+}
+header .logo {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: center;
+    align-self: center;
+    margin: 0;
+}
+header .logo h2 {
+    justify-content: center;
+    font-size: .82rem;
+    letter-spacing: .045em;
+}
+header .logo .logo-primary {
+    color: rgba(255,255,255,.82);
+    font-size: 1em;
+    letter-spacing: .13em;
+}
+header .nav {
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: stretch;
+    width: 100%;
+    min-height: 3.05rem;
+    justify-content: center;
+}
+header .theme-trigger {
+    position: absolute;
+    z-index: 5;
+    top: 1.13rem;
+    left: clamp(1rem, 3vw, 2.5rem);
+    grid-column: auto;
+    grid-row: auto;
+}
+@media (max-width: 960px) {
+    header {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: 1.05rem 2.95rem;
+        min-height: 4.75rem;
+        padding: .35rem .85rem .2rem;
+    }
+    header .logo {
+        grid-column: 1;
+        grid-row: 1;
+        justify-self: center;
+    }
+    header .nav {
+        grid-column: 1;
+        grid-row: 2;
+        min-height: 2.95rem;
+        justify-content: center;
+    }
+    header .theme-trigger {
+        top: 1.05rem;
+        left: .85rem;
+    }
+}
+@media (max-width: 520px) {
+    header .logo h2 { font-size: .76rem; }
+    header .nav { justify-content: flex-start; }
+    header .nav .nav__tab { flex: 0 0 auto; }
+}
