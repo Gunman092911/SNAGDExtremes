@@ -870,3 +870,183 @@ header .nav .nav__tab { padding-inline: 1rem; }
     .admin-stat-card { padding: .95rem; }
     .submission-row { gap: 1rem; }
 }
+
+
+/* Layout correction — remove inherited width caps and prevent narrow card columns. */
+.submission-page > .submission-panel.admin-panel {
+    width: min(100%, 88rem);
+    max-width: 88rem;
+    margin-inline: auto;
+    box-sizing: border-box;
+}
+.admin-panel .admin-workspace {
+    grid-template-columns: minmax(13.5rem, 15.5rem) minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: stretch;
+}
+.admin-panel .admin-content {
+    width: 100%;
+    min-width: 0;
+}
+.admin-panel .admin-content > .admin-section {
+    width: 100%;
+    box-sizing: border-box;
+}
+.admin-panel .admin-stat-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    align-items: stretch;
+}
+.admin-panel .admin-stat-card {
+    width: 100%;
+    min-width: 0;
+    min-height: 9rem;
+    box-sizing: border-box;
+    justify-content: space-between;
+}
+.admin-panel .admin-page-heading > div {
+    min-width: 0;
+}
+.admin-panel .admin-page-heading h2 {
+    overflow-wrap: anywhere;
+}
+.admin-panel .admin-quick-panel {
+    align-items: center;
+}
+.admin-panel .admin-level-summary {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+.admin-panel .admin-level-main {
+    min-width: 0;
+    flex-wrap: wrap;
+}
+.admin-panel .admin-level-actions {
+    flex: 0 0 auto;
+}
+.admin-panel .level-settings-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.admin-panel .level-settings-grid label,
+.admin-panel .level-settings-grid input {
+    min-width: 0;
+    box-sizing: border-box;
+}
+.admin-panel .submission-card > * {
+    min-width: 0;
+}
+.admin-panel .submission-actions {
+    flex: 0 0 auto;
+    flex-wrap: wrap;
+}
+.admin-panel .record-sort-card {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+}
+.admin-panel .record-sort-details {
+    flex: 1 1 12rem;
+    min-width: 0;
+}
+
+.page-list {
+    align-items: stretch;
+    grid-template-columns: minmax(16rem, .9fr) minmax(0, 1.55fr) minmax(16rem, .9fr);
+}
+.page-list > .list-container,
+.page-list > .level-container,
+.page-list > .meta-container {
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    height: 100%;
+    box-sizing: border-box;
+}
+.page-list .list-container,
+.page-list .level-container,
+.page-list .meta-container {
+    align-self: stretch;
+}
+.page-list .list {
+    table-layout: fixed;
+}
+.page-list .list .rank {
+    width: 3.1rem;
+}
+.page-list .list .level button:first-child {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+.page-list .list .level button:first-child > span.type-label-lg {
+    flex: 1 1 8rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.page-list .level-container .level {
+    box-sizing: border-box;
+    min-width: 0;
+}
+.page-list .level-container .level .stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: stretch;
+}
+.page-list .level-container .level .stats li {
+    min-width: 0;
+    justify-content: center;
+}
+.page-list .level-statistics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.page-list .level-statistics > div {
+    min-width: 0;
+    justify-content: center;
+}
+.page-list .meta,
+.page-list .meta > * {
+    min-width: 0;
+    box-sizing: border-box;
+}
+.page-list .meta .editors li {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 900px) {
+    .admin-panel .admin-workspace {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .admin-panel .admin-sidebar {
+        position: static;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .admin-panel .admin-sidebar-label,
+    .admin-panel .admin-sidebar-footer {
+        grid-column: 1 / -1;
+    }
+}
+@media (max-width: 650px) {
+    .admin-panel .admin-stat-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .admin-panel .admin-page-heading {
+        align-items: flex-start;
+    }
+    .admin-panel .admin-quick-panel {
+        align-items: stretch;
+        flex-direction: column;
+    }
+    .admin-panel .level-settings-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+@media (max-width: 420px) {
+    .admin-panel .admin-sidebar {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .page-list .level-container .level .stats,
+    .page-list .level-statistics {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
