@@ -710,102 +710,7 @@ button:active:not(:disabled), .btn:active:not(:disabled) { transform: translateY
 }
 
 
-/* SNAGD breathing-room pass — give each area a little more room to breathe. */
-header .nav { gap: .4rem; }
-header .nav .nav__tab { padding-inline: 1rem; }
-
-.page-list {
-    gap: clamp(1.05rem, 1.8vw, 1.75rem);
-    padding: clamp(.95rem, 1.8vw, 1.65rem);
-}
-.page-list .list-container { padding: 1.1rem; }
-.page-list .list-tools {
-    gap: .95rem;
-    margin-bottom: 1.15rem;
-    padding: 1rem;
-}
-.page-list .filter-row { gap: .65rem; }
-.page-list .list { border-spacing: 0 .42rem; }
-.page-list .list .rank { padding-block: .35rem; }
-.page-list .list .level button:first-child {
-    min-height: 2.95rem;
-    padding: .72rem .85rem;
-    gap: .55rem .7rem;
-}
-.page-list .level-container { padding: clamp(1.15rem, 2.2vw, 1.9rem); }
-.page-list .level-container .level {
-    padding: clamp(1rem, 1.7vw, 1.5rem);
-    gap: 1.4rem;
-}
-.page-list .level-container .level .stats { gap: .75rem; }
-.page-list .level-container .level .stats li {
-    gap: .45rem;
-    padding: .85rem .6rem;
-}
-.page-list .level-statistics { gap: .85rem; }
-.page-list .level-statistics > div { padding: .95rem; }
-.page-list .interactive-records { border-spacing: 0 .42rem; }
-.page-list .interactive-records thead th { padding: .6rem .6rem; }
-.page-list .interactive-records tbody tr.record td { padding: .85rem .6rem; }
-.page-list .placement-history {
-    gap: .95rem;
-    padding: 1.15rem;
-}
-.page-list .placement-history-item { padding-block: .95rem; }
-.page-list .meta-container { padding: 1.2rem; }
-.page-list .meta { gap: 1.2rem; }
-.page-list .meta > .og,
-.page-list .meta > .sidebar-welcome,
-.page-list .meta > .editors-heading,
-.page-list .meta > .editors,
-.page-list .meta > .errors { padding: 1rem; }
-.page-list .meta .editors { gap: .75rem; }
-
-.page-leaderboard-container { padding: clamp(1.25rem, 3vw, 2.4rem); }
-.page-leaderboard { gap: 1.3rem; }
-.page-leaderboard .board-container,
-.page-leaderboard .player-container { padding: 1.25rem; }
-.page-leaderboard .board { border-spacing: 0 .42rem; }
-.page-leaderboard .board .rank,
-.page-leaderboard .board .total { padding: .8rem .6rem; }
-.page-leaderboard .board .user button {
-    min-height: 3rem;
-    padding: .75rem .9rem;
-}
-.page-leaderboard .player { gap: 1.25rem; }
-.page-leaderboard .player .table { border-spacing: 0 .38rem; }
-.page-leaderboard .player .table td { padding: .8rem .65rem; }
-
-.page-roulette {
-    padding: clamp(1.1rem, 2.2vw, 1.9rem);
-    gap: clamp(1.2rem, 2.2vw, 1.8rem);
-}
-.page-roulette .sidebar { gap: 1.35rem; padding: 1.3rem; }
-.page-roulette .sidebar .options,
-.page-roulette .sidebar .save { padding: 1.05rem; }
-.page-roulette .levels { gap: 1rem; }
-.page-roulette .levels .level .meta {
-    gap: .75rem;
-    padding: 1.2rem;
-}
-.page-roulette .levels .level .actions {
-    gap: .75rem;
-    padding: .95rem;
-}
-.page-roulette .levels .results { padding: 1.4rem; }
-
-.submission-page {
-    padding-block: clamp(1.5rem, 5vw, 4rem);
-    padding-inline: clamp(1rem, 2.5vw, 2rem);
-}
-.submission-panel {
-    gap: 1.6rem;
-    padding: clamp(1.5rem, 3.5vw, 2.7rem);
-}
-.submission-form { gap: 1.3rem; }
-.submission-form label { gap: .6rem; }
-.submission-row { gap: 1.25rem; }
-
+/* Preserve the SNAGD Control Center layout and spacing. */
 .admin-panel {
     gap: 1.5rem;
     padding: clamp(1.25rem, 3vw, 2.4rem);
@@ -841,17 +746,6 @@ header .nav .nav__tab { padding-inline: 1rem; }
 .site-profile-settings { gap: 1.15rem; }
 
 @media (max-width: 760px) {
-    header .nav { gap: .25rem; }
-    header .nav .nav__tab { padding-inline: .75rem; }
-    .page-list { gap: 1rem; padding: .85rem; }
-    .page-list .level-container { padding: .95rem; }
-    .page-list .level-container .level { gap: 1.2rem; padding: 1rem; }
-    .page-leaderboard-container { padding: .95rem; }
-    .page-leaderboard .board-container,
-    .page-leaderboard .player-container { padding: 1rem; }
-    .page-roulette { gap: 1rem; padding: .9rem; }
-    .page-roulette .sidebar { gap: 1rem; padding: 1rem; }
-    .submission-panel { gap: 1.35rem; padding: 1.25rem; }
     .admin-panel { gap: 1.2rem; padding: 1rem; }
     .admin-workspace { gap: 1rem; }
     .admin-sidebar { gap: .5rem; padding: .8rem; }
@@ -861,18 +755,8 @@ header .nav .nav__tab { padding-inline: 1rem; }
     }
     .admin-stat-grid { gap: .75rem; }
 }
-@media (max-width: 560px) {
-    .page-list .interactive-records tbody tr.record td { padding: .55rem .35rem; }
-    .page-list .level-container .level .stats { gap: .45rem; }
-    .page-list .level-container .level .stats li { padding: .65rem .35rem; }
-    .admin-level-main { padding: .9rem; }
-    .admin-level-side-panel { padding: 1rem; }
-    .admin-stat-card { padding: .95rem; }
-    .submission-row { gap: 1rem; }
-}
 
-
-/* Layout correction — remove inherited width caps and prevent narrow card columns. */
+/* Keep the admin dashboard independent of the public submit-page width. */
 .submission-page > .submission-panel.admin-panel {
     width: min(100%, 88rem);
     max-width: 88rem;
@@ -903,15 +787,9 @@ header .nav .nav__tab { padding-inline: 1rem; }
     box-sizing: border-box;
     justify-content: space-between;
 }
-.admin-panel .admin-page-heading > div {
-    min-width: 0;
-}
-.admin-panel .admin-page-heading h2 {
-    overflow-wrap: anywhere;
-}
-.admin-panel .admin-quick-panel {
-    align-items: center;
-}
+.admin-panel .admin-page-heading > div { min-width: 0; }
+.admin-panel .admin-page-heading h2 { overflow-wrap: anywhere; }
+.admin-panel .admin-quick-panel { align-items: center; }
 .admin-panel .admin-level-summary {
     flex: 1 1 auto;
     min-width: 0;
@@ -920,9 +798,7 @@ header .nav .nav__tab { padding-inline: 1rem; }
     min-width: 0;
     flex-wrap: wrap;
 }
-.admin-panel .admin-level-actions {
-    flex: 0 0 auto;
-}
+.admin-panel .admin-level-actions { flex: 0 0 auto; }
 .admin-panel .level-settings-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
 }
@@ -931,9 +807,7 @@ header .nav .nav__tab { padding-inline: 1rem; }
     min-width: 0;
     box-sizing: border-box;
 }
-.admin-panel .submission-card > * {
-    min-width: 0;
-}
+.admin-panel .submission-card > * { min-width: 0; }
 .admin-panel .submission-actions {
     flex: 0 0 auto;
     flex-wrap: wrap;
@@ -948,105 +822,25 @@ header .nav .nav__tab { padding-inline: 1rem; }
     min-width: 0;
 }
 
-.page-list {
-    align-items: stretch;
-    grid-template-columns: minmax(16rem, .9fr) minmax(0, 1.55fr) minmax(16rem, .9fr);
-}
-.page-list > .list-container,
-.page-list > .level-container,
-.page-list > .meta-container {
-    width: 100%;
-    min-width: 0;
-    min-height: 0;
-    height: 100%;
-    box-sizing: border-box;
-}
-.page-list .list-container,
-.page-list .level-container,
-.page-list .meta-container {
-    align-self: stretch;
-}
-.page-list .list {
-    table-layout: fixed;
-}
-.page-list .list .rank {
-    width: 3.1rem;
-}
-.page-list .list .level button:first-child {
-    width: 100%;
-    min-width: 0;
-    box-sizing: border-box;
-}
-.page-list .list .level button:first-child > span.type-label-lg {
-    flex: 1 1 8rem;
-    min-width: 0;
-    overflow-wrap: anywhere;
-}
-.page-list .level-container .level {
-    box-sizing: border-box;
-    min-width: 0;
-}
-.page-list .level-container .level .stats {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    align-items: stretch;
-}
-.page-list .level-container .level .stats li {
-    min-width: 0;
-    justify-content: center;
-}
-.page-list .level-statistics {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-.page-list .level-statistics > div {
-    min-width: 0;
-    justify-content: center;
-}
-.page-list .meta,
-.page-list .meta > * {
-    min-width: 0;
-    box-sizing: border-box;
-}
-.page-list .meta .editors li {
-    min-width: 0;
-    overflow-wrap: anywhere;
-}
-
 @media (max-width: 900px) {
-    .admin-panel .admin-workspace {
-        grid-template-columns: minmax(0, 1fr);
-    }
+    .admin-panel .admin-workspace { grid-template-columns: minmax(0, 1fr); }
     .admin-panel .admin-sidebar {
         position: static;
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
     .admin-panel .admin-sidebar-label,
-    .admin-panel .admin-sidebar-footer {
-        grid-column: 1 / -1;
-    }
+    .admin-panel .admin-sidebar-footer { grid-column: 1 / -1; }
 }
 @media (max-width: 650px) {
-    .admin-panel .admin-stat-grid {
-        grid-template-columns: minmax(0, 1fr);
-    }
-    .admin-panel .admin-page-heading {
-        align-items: flex-start;
-    }
+    .admin-panel .admin-stat-grid { grid-template-columns: minmax(0, 1fr); }
+    .admin-panel .admin-page-heading { align-items: flex-start; }
     .admin-panel .admin-quick-panel {
         align-items: stretch;
         flex-direction: column;
     }
-    .admin-panel .level-settings-grid {
-        grid-template-columns: minmax(0, 1fr);
-    }
+    .admin-panel .level-settings-grid { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 420px) {
-    .admin-panel .admin-sidebar {
-        grid-template-columns: minmax(0, 1fr);
-    }
-    .page-list .level-container .level .stats,
-    .page-list .level-statistics {
-        grid-template-columns: minmax(0, 1fr);
-    }
+    .admin-panel .admin-sidebar { grid-template-columns: minmax(0, 1fr); }
 }
