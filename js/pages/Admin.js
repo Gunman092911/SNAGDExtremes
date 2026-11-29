@@ -48,12 +48,14 @@ export default {
                                         <small v-if="level.aredlRank" class="aredl-rank-badge">AREDL #{{ level.aredlRank }}</small>
                                         <small v-if="level.idlRank" class="idl-rank-badge">IDL {{ level.idlTier }} #{{ level.idlRank }}</small>
                                     </div>
-                                    <button v-if="!isPlacementLocked(level)" class="admin-level-settings-button" type="button"
-                                        :aria-label="'Lock placement for ' + level.name" title="Lock this level's current placement"
-                                        :disabled="busy" @click="lockLevel(level)">🔒</button>
-                                    <button class="admin-level-settings-button" type="button" :aria-label="'Settings for ' + level.name"
-                                        :aria-expanded="selectedRecordLevel === level.path" title="Level settings"
-                                        @click="toggleLevelSettings(level)">⚙</button>
+                                    <div class="admin-level-actions">
+                                        <button v-if="!isPlacementLocked(level)" class="admin-level-settings-button" type="button"
+                                            :aria-label="'Lock placement for ' + level.name" title="Lock this level's current placement"
+                                            :disabled="busy" @click="lockLevel(level)">🔒</button>
+                                        <button class="admin-level-settings-button" type="button" :aria-label="'Settings for ' + level.name"
+                                            :aria-expanded="selectedRecordLevel === level.path" title="Level settings"
+                                            @click="toggleLevelSettings(level)">⚙</button>
+                                    </div>
                                 </div>
                                 <div v-if="selectedRecordLevel === level.path" class="admin-level-side-panel">
                                     <div class="admin-level-panel-heading">
