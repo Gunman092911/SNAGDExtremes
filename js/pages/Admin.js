@@ -1,6 +1,6 @@
 import { supabase } from '../supabase.js';
 import { store } from '../store.js';
-import { fetchList, LOCKED_PLACEMENT_KEYS, LOCKED_PLACEMENT_POSITIONS, isPlacementLockedPath } from '../content.js?v=aquatic-auroras-settings-locked-20261129';
+import { fetchList, LOCKED_PLACEMENT_KEYS, LOCKED_PLACEMENT_POSITIONS, isPlacementLockedPath } from '../content.js?v=snagd-admin-levels-refresh-20261129';
 
 export default {
     template: `
@@ -69,7 +69,16 @@ export default {
                     <section v-if="activeAdminTab === 'levels'" class="admin-section">
                         <div class="admin-page-heading"><div><span class="admin-eyebrow">CONTENT MANAGEMENT</span><h2>Manage Public List ({{ orderedLevels.length }} levels)</h2></div><span class="admin-section-chip">{{ orderedLevels.length }} LEVELS</span></div>
                         <p class="submission-intro">Drag levels to reorder them. Use the settings cog beside a level to edit its details, manage records, or remove it.</p>
-                        <button class="btn" @click="saveOrder" :disabled="busy || !orderedLevels.length">Save List Order</button>
+                        <div class="admin-level-toolbar-actions">
+                            <button class="btn btn-secondary" type="button" @click="loadLevels" :disabled="busy || levelsLoading">{{ levelsLoading ? 'Refreshing...' : 'Refresh Levels' }}</button>
+                            <button class="btn" @click="saveOrder" :disabled="busy || !orderedLevels.length">Save List Order</button>
+                        </div>
+                        <p v-if="levelsLoading" class="submission-intro admin-level-load-state">Loading levels from the public list...</p>
+                        <div v-else-if="levelLoadError" class="admin-level-load-error" role="alert">
+                            <span>{{ levelLoadError }}</span>
+                            <button class="btn btn-secondary" type="button" @click="loadLevels">Try Again</button>
+                        </div>
+                        <p v-else-if="!orderedLevels.length" class="submission-intro admin-level-load-state">No levels were returned by the public list. Refresh to try again.</p>
                         <transition-group name="level-sort" tag="div" class="level-sort-list">
                             <article v-for="(level, index) in orderedLevels" :key="level.path" class="submission-card admin-level-card"
                                 :class="{ 'admin-level-card-open': selectedRecordLevel === level.path }"
@@ -180,7 +189,8 @@ export default {
         </main>
     `,
     data: () => ({
-        email: '', password: '', user: null, submissions: [], levelRequests: [], levels: [], orderedLevels: [], activeAdminTab: 'overview',
+        email: '', password: '', user: null, submissions: [], levelRequests: [], levels: [], orderedLevels: [], activeAdminTab: 'levels',
+        levelsLoading: false, levelLoadError: '',
         personalNameDraft: '', personalAvatarDraft: '', personalAvatarPreviewError: false,
         originalOrder: [], movedLevelPaths: [],
         dragIndex: null, dragOverIndex: null,
@@ -306,13 +316,32 @@ export default {
             this.user = null; store.staff = false; this.submissions = [];
         },
         async loadLevels() {
-            await this.loadOrder();
-            await Promise.all([this.refreshAredlRanks(), this.refreshIdlRanks()]);
-            const { data, error } = await supabase.from('snagd_levels')
-                .select('level_key, id, name, verifier')
-                .order('created_at', { ascending: true });
-            if (error) this.error = error.message;
-            else this.levels = data || [];
+            this.levelsLoading = true;
+            this.levelLoadError = '';
+            try {
+                await this.loadOrder();
+                if (!Array.isArray(this.orderedLevels)) this.orderedLevels = [];
+                await Promise.all([this.refreshAredlRanks(), this.refreshIdlRanks()]);
+                const { data, error } = await supabase.from('snagd_levels')
+                    .select('level_key, id, name, verifier')
+                    .order('created_at', { ascending: true });
+                if (error) {
+                    // Built-in levels are already available from the public list;
+                    // a missing optional registry table should not hide those entries.
+                    console.warn('Could not load the optional staff-added level registry:', error.message);
+                    this.levels = [];
+                } else {
+                    this.levels = data || [];
+                }
+                if (!this.orderedLevels.length) {
+                    this.levelLoadError = 'The public list returned no levels. Check the list data files and try refreshing.';
+                }
+            } catch (error) {
+                console.error('Could not load admin levels:', error);
+                this.levelLoadError = error.message || 'Could not load the public levels. Try refreshing.';
+            } finally {
+                this.levelsLoading = false;
+            }
         },
         async refreshAredlRanks() {
             try {
