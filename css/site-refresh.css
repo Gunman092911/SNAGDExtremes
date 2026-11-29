@@ -602,8 +602,21 @@ header .nav .nav__actions .nav__icon:hover { background: rgba(255,255,255,.13); 
 .no-level-results,
 .placement-history-empty { color: var(--snagd-muted); }
 button, .btn, a { -webkit-tap-highlight-color: transparent; }
-button, .btn { transition: transform .15s ease, filter .15s ease, background-color .15s ease; }
-button:active:not(:disabled), .btn:active:not(:disabled) { transform: translateY(1px); }
+/* Responsive press feedback without shifting controls down the page. */
+button, .btn {
+    transition:
+        transform 150ms cubic-bezier(.2, .8, .2, 1),
+        filter 150ms ease,
+        background-color 150ms ease,
+        border-color 150ms ease,
+        box-shadow 150ms ease;
+    transform-origin: center;
+}
+button:active:not(:disabled), .btn:active:not(:disabled) {
+    transform: scale(.975);
+    filter: brightness(.97) saturate(1.04);
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, .12);
+}
 
 @media (max-width: 1240px) {
     .page-list {
