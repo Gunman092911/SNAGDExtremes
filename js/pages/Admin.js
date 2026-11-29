@@ -26,6 +26,23 @@ export default {
                         <button class="btn btn-secondary" @click="logout">Sign Out</button>
                     </div>
                     <section class="admin-section site-profile-settings">
+                        <h2>My Profile</h2>
+                        <p class="submission-intro">Your personal SNAGD identity. These details are separate from the official list profile and only affect your account.</p>
+                        <div class="site-profile-heading">
+                            <div><label class="site-profile-url-label">Display name
+                                <input v-model.trim="personalNameDraft" maxlength="32" placeholder="Your display name">
+                            </label></div>
+                            <img v-if="personalAvatarDraft" :src="personalAvatarDraft" class="site-profile-preview" alt="Your profile picture preview" @error="personalAvatarPreviewError = true" @load="personalAvatarPreviewError = false">
+                            <div v-else class="site-profile-preview site-profile-preview-empty">{{ (personalNameDraft || user.email || 'S').charAt(0).toUpperCase() }}</div>
+                        </div>
+                        <label class="site-profile-url-label">Profile picture URL
+                            <input v-model.trim="personalAvatarDraft" type="url" maxlength="1000" placeholder="https://example.com/your-avatar.png">
+                        </label>
+                        <p class="submission-footnote">Use a direct, publicly accessible image URL. Square images work best.</p>
+                        <p v-if="personalAvatarPreviewError" class="submission-error">That image could not be previewed. Check the direct image URL.</p>
+                        <button class="btn" type="button" @click="savePersonalProfile" :disabled="busy">Save My Profile</button>
+                    </section>
+                    <section class="admin-section site-profile-settings">
                         <div class="site-profile-heading">
                             <div><h2>List Appearance</h2><p class="submission-intro">Customize the profile picture shown beside List Editors on the public sidebar.</p></div>
                             <img v-if="siteAvatarDraft" :src="siteAvatarDraft" class="site-profile-preview" alt="List profile picture preview" @error="avatarPreviewError = true" @load="avatarPreviewError = false">
@@ -152,6 +169,7 @@ export default {
     data: () => ({
         email: '', password: '', user: null, submissions: [], levelRequests: [], levels: [], orderedLevels: [],
         siteAvatarDraft: '', avatarPreviewError: false,
+        personalNameDraft: '', personalAvatarDraft: '', personalAvatarPreviewError: false,
         originalOrder: [], movedLevelPaths: [],
         dragIndex: null, dragOverIndex: null,
         recordDragIndex: null, recordDragOverIndex: null, recordOrderDirty: false,
@@ -210,8 +228,43 @@ export default {
             }
             this.user = user;
             store.staff = true;
-            await Promise.all([this.loadSubmissions(), this.loadLevels(), this.loadLevelRequests(), this.loadSiteProfile()]);
+            await Promise.all([this.loadSubmissions(), this.loadLevels(), this.loadLevelRequests(), this.loadSiteProfile(), this.loadPersonalProfile()]);
             this.restoreAdminDrafts();
+        },
+        async loadPersonalProfile() {
+            try {
+                const { data, error } = await supabase.from('snagd_user_profiles')
+                    .select('display_name, avatar_url').eq('user_id', this.user.id).maybeSingle();
+                if (error) throw error;
+                this.personalNameDraft = data?.display_name || this.user.user_metadata?.full_name || this.user.user_metadata?.name || this.user.email?.split('@')[0] || '';
+                this.personalAvatarDraft = data?.avatar_url || '';
+            } catch (error) {
+                this.error = error.message || 'Could not load your profile.';
+            }
+        },
+        async savePersonalProfile() {
+            this.error = ''; this.message = '';
+            const avatarUrl = this.personalAvatarDraft.trim();
+            const displayName = this.personalNameDraft.trim();
+            if (!displayName) { this.error = 'Please enter a display name.'; return; }
+            if (avatarUrl && !/^https?:\/\//i.test(avatarUrl)) {
+                this.error = 'Please enter a valid public image URL beginning with https://.';
+                return;
+            }
+            this.busy = true;
+            try {
+                const { error } = await supabase.from('snagd_user_profiles').upsert({
+                    user_id: this.user.id,
+                    display_name: displayName,
+                    avatar_url: avatarUrl || null,
+                    updated_at: new Date().toISOString(),
+                }, { onConflict: 'user_id' });
+                if (error) throw error;
+                this.message = 'Your personal profile has been saved.';
+                this.personalAvatarPreviewError = false;
+            } catch (error) {
+                this.error = error.message || 'Could not save your profile. Check the user-profile SQL setup.';
+            } finally { this.busy = false; }
         },
         async loadSiteProfile() {
             try {
