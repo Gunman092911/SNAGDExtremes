@@ -1120,3 +1120,97 @@ header .theme-trigger:hover { transform: none !important; }
 @media (prefers-reduced-motion: reduce) {
     button, .btn, [role="button"] { transition: none !important; }
 }
+
+
+/* Aquatic Auroras: deliberately over-the-top Shepster memorial easter eggs. */
+.page-list .aquatic-chaos-card {
+    display: grid;
+    gap: .8rem;
+    margin: 1.15rem 0;
+    padding: 1.15rem;
+    border: 1px solid rgba(89, 190, 224, .38);
+    border-radius: 1rem;
+    background: linear-gradient(135deg, rgba(24, 116, 151, .16), rgba(110, 89, 190, .13));
+    box-shadow: 0 12px 30px rgba(20, 91, 125, .09);
+}
+.page-list .aquatic-chaos-topline {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+.page-list .aquatic-chaos-eyebrow {
+    color: var(--color-primary);
+    font-size: .68rem;
+    font-weight: 800;
+    letter-spacing: .12em;
+}
+.page-list .aquatic-chaos-badge {
+    padding: .3rem .55rem;
+    border: 1px solid rgba(89, 190, 224, .42);
+    border-radius: 999px;
+    background: rgba(89, 190, 224, .13);
+    font-size: .62rem;
+    font-weight: 800;
+    letter-spacing: .06em;
+}
+.page-list .aquatic-chaos-card h2 {
+    margin: 0;
+    font-size: 1.25rem;
+}
+.page-list .aquatic-chaos-dedication {
+    margin: 0;
+    color: var(--snagd-muted);
+    line-height: 1.5;
+}
+.page-list .aquatic-chaos-stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .65rem;
+}
+.page-list .aquatic-chaos-stats > div {
+    display: grid;
+    gap: .2rem;
+    padding: .75rem;
+    border: 1px solid var(--snagd-accent-border);
+    border-radius: .75rem;
+    background: rgba(127, 190, 220, .08);
+}
+.page-list .aquatic-chaos-stats strong {
+    font-size: 1.55rem;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+}
+.page-list .aquatic-chaos-stats span {
+    color: var(--snagd-muted);
+    font-size: .72rem;
+    line-height: 1.35;
+}
+.page-list .aquatic-chaos-footnote {
+    margin: 0;
+    color: var(--snagd-muted);
+    font-size: .68rem;
+    font-weight: 700;
+    letter-spacing: .04em;
+}
+.page-list .aquatic-eternal-notice {
+    display: flex;
+    align-items: center;
+    gap: .7rem;
+    margin: 0 0 1rem;
+    padding: .8rem .95rem;
+    border: 1px solid rgba(89, 190, 224, .35);
+    border-radius: .8rem;
+    background: rgba(89, 190, 224, .1);
+    font-size: .82rem;
+    line-height: 1.45;
+}
+.page-list .aquatic-eternal-notice > span:first-child {
+    flex: 0 0 auto;
+    font-size: 1.15rem;
+}
+.page-list .aquatic-eternal-notice strong { color: var(--color-primary); }
+@media (max-width: 520px) {
+    .page-list .aquatic-chaos-stats { grid-template-columns: minmax(0, 1fr); }
+}
