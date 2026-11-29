@@ -483,3 +483,9 @@
     border-radius:.65rem; background:var(--color-background); color:var(--color-on-background);
 }
 @media(max-width:600px) { .site-profile-heading { align-items:flex-start; } }
+
+
+/* Personal profile editor */
+.site-profile-settings .site-profile-url-label input {
+    width: 100%;
+}
