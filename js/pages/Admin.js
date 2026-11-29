@@ -487,7 +487,17 @@ export default {
             if (!level) return;
             this.levelNameDraft = level.name || '';
             this.levelIdDraft = String(level.id ?? '');
-            this.creatorDraft = (level.creators?.length ? level.creators : (level.author ? [level.author] : [])).join(', ');
+            const creatorValues = Array.isArray(level.creators)
+                ? level.creators
+                : (typeof level.creators === 'string' && level.creators.trim()
+                    ? level.creators.split(',')
+                    : (level.author ? [level.author] : []));
+            this.creatorDraft = creatorValues
+                .map(creator => typeof creator === 'string'
+                    ? creator.trim()
+                    : String(creator?.name || creator?.username || '').trim())
+                .filter(Boolean)
+                .join(', ');
             this.publisherDraft = level.publisher || '';
         },
         recordKey(record) {
