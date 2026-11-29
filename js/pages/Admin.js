@@ -1,6 +1,6 @@
 import { supabase } from '../supabase.js';
 import { store } from '../store.js';
-import { fetchList, LOCKED_PLACEMENT_KEYS, LOCKED_PLACEMENT_POSITIONS, isPlacementLockedPath } from '../content.js?v=snagd-admin-levels-refresh-20261129';
+import { fetchList, LOCKED_PLACEMENT_KEYS, LOCKED_PLACEMENT_POSITIONS, isPlacementLockedPath } from '../content.js?v=snalist-admin-level-template-fix-20261129';
 
 export default {
     template: `
@@ -98,13 +98,13 @@ export default {
                                         <button v-if="!isPlacementLocked(level)" class="admin-level-settings-button" type="button"
                                             :aria-label="'Lock placement for ' + level.name" title="Lock this level's current placement"
                                             :disabled="busy" @click="lockLevel(level)">🔒</button>
-                                        <button class="admin-level-settings-button" type="button" :aria-label="LOCKED_PLACEMENT_KEYS.has(level.path) ? 'Settings locked for ' + level.name : 'Settings for ' + level.name"
-                                            :aria-expanded="selectedRecordLevel === level.path" :title="LOCKED_PLACEMENT_KEYS.has(level.path) ? 'Level settings are locked by the list owner' : 'Level settings'"
-                                            :disabled="LOCKED_PLACEMENT_KEYS.has(level.path)"
-                                            @click="toggleLevelSettings(level)">{{ LOCKED_PLACEMENT_KEYS.has(level.path) ? '🔒' : '⚙' }}</button>
+                                        <button class="admin-level-settings-button" type="button" :aria-label="isSettingsLocked(level) ? 'Settings locked for ' + level.name : 'Settings for ' + level.name"
+                                            :aria-expanded="selectedRecordLevel === level.path" :title="isSettingsLocked(level) ? 'Level settings are locked by the list owner' : 'Level settings'"
+                                            :disabled="isSettingsLocked(level)"
+                                            @click="toggleLevelSettings(level)">{{ isSettingsLocked(level) ? '🔒' : '⚙' }}</button>
                                     </div>
                                 </div>
-                                <div v-if="selectedRecordLevel === level.path && !LOCKED_PLACEMENT_KEYS.has(level.path)" class="admin-level-side-panel">
+                                <div v-if="selectedRecordLevel === level.path && !isSettingsLocked(level)" class="admin-level-side-panel">
                                     <div class="admin-level-panel-heading">
                                         <div><h3>{{ level.name }}</h3><p class="submission-intro">Level details and records</p></div>
                                         <button class="admin-level-close" type="button" aria-label="Close settings" @click="toggleLevelSettings(level)">×</button>
@@ -437,6 +437,9 @@ export default {
             } else if (this.selectedVideoLevel) {
                 this.loadVideoDraft();
             }
+        },
+        isSettingsLocked(level) {
+            return !!level && LOCKED_PLACEMENT_KEYS.has(level.path);
         },
         isPlacementLocked(level) {
             return !!level && isPlacementLockedPath(level.path);
