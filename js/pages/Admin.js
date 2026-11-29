@@ -1,6 +1,6 @@
 import { supabase } from '../supabase.js';
 import { store } from '../store.js';
-import { fetchList, LOCKED_PLACEMENT_KEYS } from '../content.js?v=placement-locks-20261128';
+import { fetchList, LOCKED_PLACEMENT_KEYS, LOCKED_PLACEMENT_POSITIONS, isPlacementLockedPath } from '../content.js?v=placement-lock-button-20261128';
 
 export default {
     template: `
@@ -48,6 +48,9 @@ export default {
                                         <small v-if="level.aredlRank" class="aredl-rank-badge">AREDL #{{ level.aredlRank }}</small>
                                         <small v-if="level.idlRank" class="idl-rank-badge">IDL {{ level.idlTier }} #{{ level.idlRank }}</small>
                                     </div>
+                                    <button v-if="!isPlacementLocked(level)" class="admin-level-settings-button" type="button"
+                                        :aria-label="'Lock placement for ' + level.name" title="Lock this level's current placement"
+                                        :disabled="busy" @click="lockLevel(level)">🔒</button>
                                     <button class="admin-level-settings-button" type="button" :aria-label="'Settings for ' + level.name"
                                         :aria-expanded="selectedRecordLevel === level.path" title="Level settings"
                                         @click="toggleLevelSettings(level)">⚙</button>
@@ -327,7 +330,7 @@ export default {
             }
         },
         isPlacementLocked(level) {
-            return !!level && LOCKED_PLACEMENT_KEYS.has(level.path);
+            return !!level && isPlacementLockedPath(level.path);
         },
         startLevelDrag(index, event) {
             if (this.busy || this.isPlacementLocked(this.orderedLevels[index])) {
@@ -354,21 +357,47 @@ export default {
         moveLevel(fromIndex, toIndex) {
             if (toIndex < 0 || toIndex >= this.orderedLevels.length || fromIndex === toIndex) return;
             const moved = this.orderedLevels[fromIndex];
-            if (this.isPlacementLocked(moved)) return;
-            const unlockedCount = this.orderedLevels.filter(level => !this.isPlacementLocked(level)).length;
-            const safeTarget = Math.min(toIndex, Math.max(0, unlockedCount - 1));
-            this.orderedLevels.splice(fromIndex, 1);
-            this.orderedLevels.splice(safeTarget, 0, moved);
+            if (this.isPlacementLocked(moved) || this.isPlacementLocked(this.orderedLevels[toIndex])) return;
+            const fixedSlots = new Map();
+            this.orderedLevels.forEach((level, index) => {
+                if (this.isPlacementLocked(level)) fixedSlots.set(index, level);
+            });
+            const unlocked = this.orderedLevels.filter(level => !this.isPlacementLocked(level));
+            const fromUnlocked = this.orderedLevels.slice(0, fromIndex).filter(level => !this.isPlacementLocked(level)).length;
+            const toUnlocked = this.orderedLevels.slice(0, toIndex).filter(level => !this.isPlacementLocked(level)).length;
+            unlocked.splice(toUnlocked, 0, unlocked.splice(fromUnlocked, 1)[0]);
+            let cursor = 0;
+            this.orderedLevels = this.orderedLevels.map((level, index) =>
+                fixedSlots.has(index) ? fixedSlots.get(index) : unlocked[cursor++]
+            );
             if (!this.movedLevelPaths.includes(moved.path)) this.movedLevelPaths.push(moved.path);
             this.orderedLevels.forEach(level => { level.moveTo = null; });
+        },
+        async lockLevel(level) {
+            if (!level || this.isPlacementLocked(level) || this.busy) return;
+            this.error = '';
+            this.message = '';
+            this.busy = true;
+            try {
+                const position = this.orderedLevels.findIndex(item => item.path === level.path);
+                const { error } = await supabase.from('snagd_placement_locks').insert({
+                    level_key: level.path,
+                    position,
+                    locked_by: this.user.id,
+                });
+                if (error) throw error;
+                LOCKED_PLACEMENT_POSITIONS.set(level.path, position);
+                this.message = level.name + ' is now locked at placement #' + (position + 1) + '. To unlock it, ask the list owner in ChatGPT.';
+            } catch (error) {
+                this.error = error.message || 'Could not lock this placement. Run the placement-locks SQL setup in Supabase first.';
+            } finally {
+                this.busy = false;
+            }
         },
         async saveOrder() {
             this.error = ''; this.message = ''; this.busy = true;
             try {
-                // Keep code-locked placements fixed at the bottom before persisting.
-                const unlocked = this.orderedLevels.filter(level => !this.isPlacementLocked(level));
-                const locked = this.orderedLevels.filter(level => this.isPlacementLocked(level));
-                this.orderedLevels = [...unlocked, ...locked];
+                // Locked levels remain in their exact slots; unlocked levels reorder around them.
                 const previousPositions = new Map(this.originalOrder.map((path, index) => [path, index]));
                 const rows = this.orderedLevels.map((level, position) => ({ level_key: level.path, position }));
                 const { error } = await supabase.from('snagd_list_order').upsert(rows, { onConflict: 'level_key' });
