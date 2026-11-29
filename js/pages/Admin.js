@@ -1,6 +1,6 @@
 import { supabase } from '../supabase.js';
 import { store } from '../store.js';
-import { fetchList, LOCKED_PLACEMENT_KEYS, LOCKED_PLACEMENT_POSITIONS, isPlacementLockedPath } from '../content.js?v=placement-lock-button-20261128';
+import { fetchList, LOCKED_PLACEMENT_KEYS, LOCKED_PLACEMENT_POSITIONS, isPlacementLockedPath } from '../content.js?v=placement-confirm-save-20261128';
 
 export default {
     template: `
@@ -397,6 +397,31 @@ export default {
             }
         },
         async saveOrder() {
+            const previousPositions = new Map(this.originalOrder.map((path, index) => [path, index]));
+            const changedLevels = this.orderedLevels
+                .map((level, index) => ({
+                    name: level.name,
+                    from: previousPositions.has(level.path) ? previousPositions.get(level.path) + 1 : null,
+                    to: index + 1,
+                }))
+                .filter(item => item.from !== item.to);
+            if (!changedLevels.length) {
+                this.message = 'There are no placement changes to save.';
+                return;
+            }
+            const preview = changedLevels.slice(0, 8).map(item =>
+                item.name + ': ' + (item.from === null ? 'new' : '#' + item.from) + ' → #' + item.to
+            ).join('\\n');
+            const remaining = changedLevels.length > 8
+                ? '\\n…and ' + (changedLevels.length - 8) + ' more level(s).'
+                : '';
+            const reason = this.placementReasonDraft.trim();
+            const confirmation = 'Commit these ' + changedLevels.length + ' placement change(s) to the public list?\\n\\n'
+                + preview + remaining
+                + (reason ? '\\n\\nReason: ' + reason : '')
+                + '\\n\\nThis will update the live list and send placement announcements.';
+            if (!window.confirm(confirmation)) return;
+
             this.error = ''; this.message = ''; this.busy = true;
             try {
                 // Locked levels remain in their exact slots; unlocked levels reorder around them.
