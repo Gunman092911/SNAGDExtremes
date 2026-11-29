@@ -2,7 +2,7 @@ import { store } from "../store.js";
 import { supabase } from "../supabase.js";
 import { embed } from "../util.js";
 import { score } from "../score.js";
-import { fetchEditors, fetchList } from "../content.js?v=aquatic-auroras-unlocked-20261129";
+import { fetchEditors, fetchList } from "../content.js?v=aquatic-auroras-relocked-20261129";
 
 import Spinner from "../components/Spinner.js";
 import LevelAuthors from "../components/List/LevelAuthors.js";
