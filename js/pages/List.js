@@ -2,7 +2,7 @@ import { store } from "../store.js";
 import { supabase } from "../supabase.js";
 import { embed } from "../util.js";
 import { score } from "../score.js";
-import { fetchEditors, fetchList } from "../content.js?v=aquatic-auroras-relocked-20261129";
+import { fetchEditors, fetchList } from "../content.js?v=aquatic-auroras-relocked-20261129&view=aquatic-arcticlights-ragebait-20261129";
 
 import Spinner from "../components/Spinner.js";
 import LevelAuthors from "../components/List/LevelAuthors.js";
@@ -74,6 +74,13 @@ export default {
                             <div><strong>#1</strong><span>In Shepster's totally unofficial personal ranking</span></div>
                         </div>
                         <p class="aquatic-chaos-footnote">SHEPSTER APPROVED™ — approval not actually confirmed.</p>
+                        <div class="aquatic-difficulty-verdict" aria-label="Unofficial joke difficulty verdict">
+                            <span class="aquatic-chaos-eyebrow">THE TOTALLY UNBIASED DIFFICULTY COUNCIL</span>
+                            <strong>AQUATIC AURORAS &gt; ARCTIC LIGHTS</strong>
+                            <span class="aquatic-difficulty-stamp">CASE CLOSED. NO APPEALS.</span>
+                            <p>According to absolutely nobody qualified, Aquatic Auroras is harder than Arctic Lights. The council has reviewed zero evidence and remains extremely confident.</p>
+                            <small>PARODY CLAIM — not an actual SNAGD difficulty verdict. Arctic Lights is not being re-ranked.</small>
+                        </div>
                     </section>
                     <div v-if="isAquaticAuroras" class="aquatic-eternal-notice" role="status">
                         <span aria-hidden="true">🔒</span>
