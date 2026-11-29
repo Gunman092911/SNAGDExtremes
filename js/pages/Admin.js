@@ -42,19 +42,6 @@ export default {
                         <p v-if="personalAvatarPreviewError" class="submission-error">That image could not be previewed. Check the direct image URL.</p>
                         <button class="btn" type="button" @click="savePersonalProfile" :disabled="busy">Save My Profile</button>
                     </section>
-                    <section class="admin-section site-profile-settings">
-                        <div class="site-profile-heading">
-                            <div><h2>List Appearance</h2><p class="submission-intro">Customize the profile picture shown beside List Editors on the public sidebar.</p></div>
-                            <img v-if="siteAvatarDraft" :src="siteAvatarDraft" class="site-profile-preview" alt="List profile picture preview" @error="avatarPreviewError = true" @load="avatarPreviewError = false">
-                            <div v-else class="site-profile-preview site-profile-preview-empty">S</div>
-                        </div>
-                        <label class="site-profile-url-label">List profile picture URL
-                            <input v-model.trim="siteAvatarDraft" type="url" maxlength="1000" placeholder="https://example.com/your-list-avatar.png">
-                        </label>
-                        <p class="submission-footnote">Use a direct image link (PNG, JPG, WEBP, or GIF). A square image works best.</p>
-                        <p v-if="avatarPreviewError" class="submission-error">That image could not be previewed. Check that the URL is a direct, publicly accessible image.</p>
-                        <button class="btn" type="button" @click="saveSiteProfile" :disabled="busy">Save List Appearance</button>
-                    </section>
                     <p v-if="error" class="submission-error">{{ error }}</p>
                     <p v-if="message" class="submission-success">{{ message }}</p>
 
@@ -168,7 +155,6 @@ export default {
     `,
     data: () => ({
         email: '', password: '', user: null, submissions: [], levelRequests: [], levels: [], orderedLevels: [],
-        siteAvatarDraft: '', avatarPreviewError: false,
         personalNameDraft: '', personalAvatarDraft: '', personalAvatarPreviewError: false,
         originalOrder: [], movedLevelPaths: [],
         dragIndex: null, dragOverIndex: null,
@@ -228,7 +214,7 @@ export default {
             }
             this.user = user;
             store.staff = true;
-            await Promise.all([this.loadSubmissions(), this.loadLevels(), this.loadLevelRequests(), this.loadSiteProfile(), this.loadPersonalProfile()]);
+            await Promise.all([this.loadSubmissions(), this.loadLevels(), this.loadLevelRequests(), this.loadPersonalProfile()]);
             this.restoreAdminDrafts();
         },
         async loadPersonalProfile() {
@@ -265,39 +251,6 @@ export default {
             } catch (error) {
                 this.error = error.message || 'Could not save your profile. Check the user-profile SQL setup.';
             } finally { this.busy = false; }
-        },
-        async loadSiteProfile() {
-            try {
-                const { data, error } = await supabase.from('snagd_site_profile').select('avatar_url').eq('id', 1).maybeSingle();
-                if (error) throw error;
-                this.siteAvatarDraft = data?.avatar_url || '';
-            } catch (error) {
-                console.warn('Could not load list appearance settings:', error.message);
-            }
-        },
-        async saveSiteProfile() {
-            this.error = ''; this.message = '';
-            const avatarUrl = this.siteAvatarDraft.trim();
-            if (avatarUrl && !/^https?:\/\//i.test(avatarUrl)) {
-                this.error = 'Please enter a valid public image URL beginning with https://.';
-                return;
-            }
-            this.busy = true;
-            try {
-                const { error } = await supabase.from('snagd_site_profile').upsert({
-                    id: 1,
-                    avatar_url: avatarUrl || null,
-                    updated_by: this.user.id,
-                    updated_at: new Date().toISOString(),
-                }, { onConflict: 'id' });
-                if (error) throw error;
-                this.message = avatarUrl ? 'List profile picture updated for everyone.' : 'List profile picture removed.';
-                this.avatarPreviewError = false;
-            } catch (error) {
-                this.error = error.message || 'Could not save the list appearance. Check the site-profile SQL setup in Supabase.';
-            } finally {
-                this.busy = false;
-            }
         },
         async login() {
             this.error = ''; this.message = ''; this.busy = true;
