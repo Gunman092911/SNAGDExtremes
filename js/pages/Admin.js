@@ -22,10 +22,31 @@ export default {
                 </div>
                 <div v-else>
                     <div class="admin-toolbar">
-                        <p>Signed in as {{ user.email }}</p>
+                        <div class="admin-toolbar-identity"><span class="admin-status-dot"></span><div><strong>SNAGD Control Center</strong><small>Signed in as {{ user.email }}</small></div></div>
                         <button class="btn btn-secondary" @click="logout">Sign Out</button>
                     </div>
-                    <section class="admin-section site-profile-settings">
+                    <div class="admin-workspace">
+                        <aside class="admin-sidebar" aria-label="Admin sections">
+                            <div class="admin-sidebar-label">WORKSPACE</div>
+                            <button type="button" :class="{ active: activeAdminTab === 'overview' }" @click="activeAdminTab = 'overview'"><span>⌂</span> Overview</button>
+                            <button type="button" :class="{ active: activeAdminTab === 'levels' }" @click="activeAdminTab = 'levels'"><span>▤</span> Levels <em>{{ orderedLevels.length }}</em></button>
+                            <button type="button" :class="{ active: activeAdminTab === 'submissions' }" @click="activeAdminTab = 'submissions'"><span>◷</span> Submissions <em v-if="submissions.length">{{ submissions.length }}</em></button>
+                            <button type="button" :class="{ active: activeAdminTab === 'requests' }" @click="activeAdminTab = 'requests'"><span>＋</span> Level requests <em v-if="levelRequests.length">{{ levelRequests.length }}</em></button>
+                            <div class="admin-sidebar-label admin-sidebar-account-label">ACCOUNT</div>
+                            <button type="button" :class="{ active: activeAdminTab === 'profile' }" @click="activeAdminTab = 'profile'"><span>◎</span> My Profile</button>
+                            <div class="admin-sidebar-footer"><span class="admin-status-dot"></span> Staff access active</div>
+                        </aside>
+                        <div class="admin-content">
+                            <section v-if="activeAdminTab === 'overview'" class="admin-section admin-overview">
+                                <div class="admin-page-heading"><div><span class="admin-eyebrow">WORKSPACE OVERVIEW</span><h2>Welcome back</h2><p class="submission-intro">Here's what's happening across the SNAGD list.</p></div><span class="admin-live-indicator"><i></i> LIVE WORKSPACE</span></div>
+                                <div class="admin-stat-grid">
+                                    <button type="button" class="admin-stat-card" @click="activeAdminTab = 'levels'"><span>Total levels</span><strong>{{ orderedLevels.length }}</strong><small>Manage public placements →</small></button>
+                                    <button type="button" class="admin-stat-card" @click="activeAdminTab = 'submissions'"><span>Pending submissions</span><strong>{{ submissions.length }}</strong><small>Review record proofs →</small></button>
+                                    <button type="button" class="admin-stat-card" @click="activeAdminTab = 'requests'"><span>Level requests</span><strong>{{ levelRequests.length }}</strong><small>Review unlisted levels →</small></button>
+                                </div>
+                                <div class="admin-quick-panel"><div><span class="admin-eyebrow">QUICK ACTIONS</span><h3>Jump back into managing SNAGD</h3></div><div class="admin-quick-actions"><button class="btn" @click="activeAdminTab = 'submissions'">Review submissions</button><button class="btn btn-secondary" @click="activeAdminTab = 'levels'">Manage levels</button></div></div>
+                            </section>
+                    <section v-if="activeAdminTab === 'profile'" class="admin-section site-profile-settings">
                         <h2>My Profile</h2>
                         <p class="submission-intro">Your personal SNAGD identity. These details are separate from the official list profile and only affect your account.</p>
                         <div class="site-profile-heading">
@@ -45,8 +66,8 @@ export default {
                     <p v-if="error" class="submission-error">{{ error }}</p>
                     <p v-if="message" class="submission-success">{{ message }}</p>
 
-                    <section class="admin-section">
-                        <h2>Manage Public List ({{ orderedLevels.length }} levels)</h2>
+                    <section v-if="activeAdminTab === 'levels'" class="admin-section">
+                        <div class="admin-page-heading"><div><span class="admin-eyebrow">CONTENT MANAGEMENT</span><h2>Manage Public List ({{ orderedLevels.length }} levels)</h2></div><span class="admin-section-chip">{{ orderedLevels.length }} LEVELS</span></div>
                         <p class="submission-intro">Drag levels to reorder them. Use the settings cog beside a level to edit its details, manage records, or remove it.</p>
                         <button class="btn" @click="saveOrder" :disabled="busy || !orderedLevels.length">Save List Order</button>
                         <transition-group name="level-sort" tag="div" class="level-sort-list">
@@ -111,8 +132,8 @@ export default {
                         </transition-group>
                     </section>
 
-                    <section class="admin-section">
-                        <h2>Unlisted Level Requests ({{ levelRequests.length }})</h2>
+                    <section v-if="activeAdminTab === 'requests'" class="admin-section">
+                        <div class="admin-page-heading"><div><span class="admin-eyebrow">INCOMING CONTENT</span><h2>Unlisted Level Requests ({{ levelRequests.length }})</h2></div></div>
                         <p v-if="!levelRequests.length">There are no pending level requests.</p>
                         <article v-for="request in levelRequests" :key="request.id" class="submission-card level-request-card">
                             <div class="level-request-details">
@@ -132,7 +153,8 @@ export default {
                         </article>
                     </section>
 
-                    <h2>Pending Submissions ({{ submissions.length }})</h2>
+                    <section v-if="activeAdminTab === 'submissions'" class="admin-section admin-submissions-section">
+                    <div class="admin-page-heading"><div><span class="admin-eyebrow">RECORD MODERATION</span><h2>Pending Submissions ({{ submissions.length }})</h2></div><span class="admin-section-chip">{{ submissions.length }} PENDING</span></div>
                     <p v-if="loading">Loading submissions...</p>
                     <p v-else-if="!submissions.length">There are no pending submissions.</p>
                     <article v-for="item in submissions" :key="item.id" class="submission-card">
@@ -149,12 +171,15 @@ export default {
                             <button class="btn btn-danger" @click="review(item, 'rejected')" :disabled="busy">Reject</button>
                         </div>
                     </article>
+                    </section>
+                        </div>
+                    </div>
                 </div>
             </section>
         </main>
     `,
     data: () => ({
-        email: '', password: '', user: null, submissions: [], levelRequests: [], levels: [], orderedLevels: [],
+        email: '', password: '', user: null, submissions: [], levelRequests: [], levels: [], orderedLevels: [], activeAdminTab: 'overview',
         personalNameDraft: '', personalAvatarDraft: '', personalAvatarPreviewError: false,
         originalOrder: [], movedLevelPaths: [],
         dragIndex: null, dragOverIndex: null,
