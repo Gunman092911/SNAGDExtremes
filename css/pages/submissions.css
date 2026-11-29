@@ -459,3 +459,27 @@
   .admin-level-side-panel { padding: .9rem; }
   .admin-level-summary { gap: .5rem; }
 }
+
+
+/* List identity editor in the staff dashboard. */
+.site-profile-settings { display:grid; gap:.9rem; }
+.site-profile-heading { display:flex; align-items:center; justify-content:space-between; gap:1rem; }
+.site-profile-heading h2 { margin:0 0 .3rem; }
+.site-profile-preview {
+    display:block; flex:none; width:4.25rem; height:4.25rem;
+    object-fit:cover; border-radius:1rem;
+    border:1px solid color-mix(in srgb, var(--color-on-background) 14%, transparent);
+    box-shadow:0 5px 18px rgba(0,0,0,.14);
+}
+.site-profile-preview-empty {
+    display:grid; place-items:center; color:var(--color-primary);
+    background:color-mix(in srgb, var(--color-primary) 12%, var(--color-background));
+    font-size:1.5rem; font-weight:800;
+}
+.site-profile-url-label { display:flex; flex-direction:column; gap:.45rem; font-size:.85rem; font-weight:650; }
+.site-profile-url-label input {
+    box-sizing:border-box; width:100%; min-height:2.8rem; padding:.75rem .9rem;
+    border:1px solid color-mix(in srgb, var(--color-on-background) 18%, transparent);
+    border-radius:.65rem; background:var(--color-background); color:var(--color-on-background);
+}
+@media(max-width:600px) { .site-profile-heading { align-items:flex-start; } }
