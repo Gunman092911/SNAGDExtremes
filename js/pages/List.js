@@ -32,60 +32,14 @@ export default {
         </main>
         <main v-else class="page-list">
             <div class="list-container">
-                <section class="list-tools" aria-label="Search and filter levels">
-                    <div class="list-tools-heading">
-                        <span>Browse levels</span>
-                        <small>{{ visibleList.length }} of {{ list.length }} levels</small>
-                    </div>
+                <section class="list-tools" aria-label="Search levels">
                     <label class="level-search">
                         <span class="level-search-icon" aria-hidden="true">⌕</span>
-                        <input v-model.trim="searchQuery" type="search" aria-label="Search by level name, creator, verifier, or publisher" placeholder="Search levels, creators, verifiers..." />
+                        <input v-model.trim="searchQuery" type="search" aria-label="Search by level name, creator, verifier, or publisher" placeholder="Search levels, creators, or verifiers..." />
                         <button v-if="searchQuery" type="button" aria-label="Clear search" @click="searchQuery = ''">×</button>
                     </label>
-                    <div class="filter-row">
-                        <label class="list-filter-field placement-filter">
-                            <span>Placement</span>
-                            <select v-model="placementFilter" aria-label="Placement">
-                                <option value="all">All placements</option>
-                                <option value="top75">Main · #1–75</option>
-                                <option value="legacy">Legacy · #76+</option>
-                            </select>
-                        </label>
-                        <label class="list-filter-field">
-                            <span>Category</span>
-                            <select v-model="categoryFilter" aria-label="List category">
-                                <option value="all">All categories</option>
-                                <option value="aredl">AREDL ranked</option>
-                                <option value="idl">IDL ranked</option>
-                                <option value="unranked">Unranked on both</option>
-                            </select>
-                        </label>
-                        <label class="list-filter-field">
-                            <span>Difficulty</span>
-                            <select v-model="difficultyFilter" aria-label="Difficulty">
-                                <option value="all">All difficulties</option>
-                                <option value="extreme">Extreme Demon</option>
-                                <option value="other">Other / unspecified</option>
-                            </select>
-                        </label>
-                    </div>
-                    <div class="list-tools-bottom">
-                        <div class="list-tool-actions" aria-label="Quick filters and actions">
-                            <button type="button" :class="{ active: quickFilter === 'favorites' }" :aria-pressed="quickFilter === 'favorites'" @click="quickFilter = quickFilter === 'favorites' ? 'all' : 'favorites'">☆ Favorites</button>
-                            <button type="button" :class="{ active: quickFilter === 'recent' }" :aria-pressed="quickFilter === 'recent'" @click="quickFilter = quickFilter === 'recent' ? 'all' : 'recent'">Recently viewed</button>
-                            <button type="button" @click="chooseRandomLevel">Random level</button>
-                            <button type="button" :class="{ active: compactMode }" :aria-pressed="compactMode" @click="compactMode = !compactMode">Compact</button>
-                        </div>
-                        <div class="jump-row">
-                            <label for="jump-to-rank">Jump to rank</label>
-                            <div class="jump-controls">
-                                <input id="jump-to-rank" v-model.number="jumpRank" type="number" min="1" :max="list.length" placeholder="#" @keyup.enter="jumpToRank" />
-                                <button type="button" @click="jumpToRank">Go</button>
-                            </div>
-                        </div>
-                    </div>
                 </section>
-                <table class="list" :class="{ 'compact-list': compactMode }" v-if="list">
+                <table class="list" v-if="list">
                     <tr v-for="item in visibleList" :key="item.level?.path || item.index">
                         <td class="rank">
                             <p v-if="item.index + 1 <= 75" class="type-label-lg">#{{ item.index + 1 }}</p>
@@ -224,12 +178,6 @@ export default {
         loading: true,
         selected: 0,
         searchQuery: '',
-        placementFilter: 'all',
-        categoryFilter: 'all',
-        difficultyFilter: 'all',
-        quickFilter: 'all',
-        compactMode: false,
-        jumpRank: '',
         favorites: readStoredArray('snagd-favorites'),
         recentlyViewed: readStoredArray('snagd-recent-levels'),
         recordSortKey: 'percent',
@@ -271,19 +219,15 @@ export default {
             return this.list.map(([level, err], index) => ({ level, err, index })).filter(item => {
                 const level = item.level;
                 if (!level) return false;
-                const searchable = [level.name, level.author, ...(level.creators || []), level.verifier, level.publisher].join(' ').toLowerCase();
-                if (query && !searchable.includes(query)) return false;
-                if (this.placementFilter === 'top75' && item.index + 1 > 75) return false;
-                if (this.placementFilter === 'legacy' && item.index + 1 <= 75) return false;
-                if (this.categoryFilter === 'aredl' && !level.aredlRank) return false;
-                if (this.categoryFilter === 'idl' && !level.idlRank) return false;
-                if (this.categoryFilter === 'unranked' && (level.aredlRank || level.idlRank)) return false;
-                const difficulty = String(level.difficulty || level.demonDifficulty || '').toLowerCase();
-                if (this.difficultyFilter === 'extreme' && difficulty && !difficulty.includes('extreme')) return false;
-                if (this.difficultyFilter === 'other' && (!difficulty || difficulty.includes('extreme'))) return false;
-                if (this.quickFilter === 'favorites' && !this.favorites.includes(level.path)) return false;
-                if (this.quickFilter === 'recent' && !this.recentlyViewed.includes(level.path)) return false;
-                return true;
+                if (!query) return true;
+                const searchable = [
+                    level.name,
+                    level.author,
+                    ...(level.creators || []),
+                    level.verifier,
+                    level.publisher,
+                ].join(' ').toLowerCase();
+                return searchable.includes(query);
             });
         },
         levelBackgroundStyle() {
@@ -489,16 +433,6 @@ export default {
         toggleFavorite(path) {
             this.favorites = this.favorites.includes(path) ? this.favorites.filter(item => item !== path) : [...this.favorites, path];
             localStorage.setItem('snagd-favorites', JSON.stringify(this.favorites));
-        },
-        chooseRandomLevel() {
-            const choices = this.visibleList.filter(item => item.level);
-            if (choices.length) this.setSelected(choices[Math.floor(Math.random() * choices.length)].index);
-        },
-        jumpToRank() {
-            const rank = Number(this.jumpRank);
-            if (!Number.isInteger(rank) || rank < 1 || rank > this.list.length) return;
-            this.setSelected(rank - 1);
-            this.searchQuery = ''; this.placementFilter = 'all'; this.categoryFilter = 'all'; this.difficultyFilter = 'all'; this.quickFilter = 'all';
         },
         async loadPlacementHistory(levelPath) {
             this.placementHistoryPath = levelPath;
