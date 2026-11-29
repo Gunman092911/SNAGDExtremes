@@ -1214,3 +1214,57 @@ header .theme-trigger:hover { transform: none !important; }
 @media (max-width: 520px) {
     .page-list .aquatic-chaos-stats { grid-template-columns: minmax(0, 1fr); }
 }
+
+
+/* Compact SNAGD Extremes wordmark. */
+header .logo h2 {
+    display: flex;
+    align-items: baseline;
+    gap: .34rem;
+    margin: 0;
+    font-size: .98rem;
+    line-height: 1;
+    font-weight: 800;
+    letter-spacing: .025em;
+}
+header .logo .logo-primary {
+    color: #fff;
+    font-size: 1em;
+    letter-spacing: .015em;
+}
+header .logo .logo-secondary {
+    color: rgba(255,255,255,.66);
+    font-size: .56em;
+    font-weight: 700;
+    letter-spacing: .16em;
+}
+
+/* Admin level list loading, retry, and compact action row. */
+.admin-level-toolbar-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .65rem;
+    margin-bottom: .85rem;
+}
+.admin-level-load-state {
+    margin: .65rem 0 1rem;
+}
+.admin-level-load-error {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .8rem;
+    margin: .65rem 0 1rem;
+    padding: .85rem 1rem;
+    border: 1px solid color-mix(in srgb, #d97706 38%, transparent);
+    border-radius: .75rem;
+    background: color-mix(in srgb, #d97706 9%, var(--color-background));
+    color: var(--color-on-background);
+}
+@media (max-width: 520px) {
+    header .logo h2 { font-size: .9rem; }
+    header .logo .logo-secondary { font-size: .52em; }
+    .admin-level-toolbar-actions { align-items: stretch; }
+}
