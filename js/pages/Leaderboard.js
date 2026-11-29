@@ -1,4 +1,4 @@
-import { fetchLeaderboard } from '../content.js';
+import { fetchLeaderboard } from '../content.js?v=aquatic-auroras-unlocked-20261129';
 import { localize } from '../util.js';
 
 import Spinner from '../components/Spinner.js';
