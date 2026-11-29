@@ -1095,3 +1095,28 @@ button:active:not(:disabled), .btn:active:not(:disabled) {
         overflow-y: auto;
     }
 }
+
+/* Site-wide button feedback: never shift controls when hovered or pressed. */
+button:not(.theme-trigger):not(.favorite-toggle),
+.btn,
+[role="button"] {
+    transform-origin: center;
+    transition: transform 150ms cubic-bezier(.2,.8,.2,1), background-color 150ms ease,
+        border-color 150ms ease, color 150ms ease, box-shadow 150ms ease, filter 150ms ease;
+}
+button:not(:disabled):not(.theme-trigger):not(.favorite-toggle):hover,
+.btn:not(:disabled):hover,
+[role="button"]:hover {
+    transform: none !important;
+}
+button:not(:disabled):not(.theme-trigger):not(.favorite-toggle):active,
+.btn:not(:disabled):active,
+[role="button"]:active {
+    transform: scale(.975) !important;
+    filter: brightness(.96);
+    box-shadow: none;
+}
+header .theme-trigger:hover { transform: none !important; }
+@media (prefers-reduced-motion: reduce) {
+    button, .btn, [role="button"] { transition: none !important; }
+}
