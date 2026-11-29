@@ -2,7 +2,7 @@ import List from './pages/List.js?v=aquatic-shepster-chaos-20261129';
 import Leaderboard from './pages/Leaderboard.js?v=top-three-trophies-20261111';
 import Roulette from './pages/Roulette.js';
 import Submit from './pages/Submit.js';
-import Admin from './pages/Admin.js?v=admin-control-center-20261129';
+import Admin from './pages/Admin.js?v=snagd-admin-levels-refresh-20261129';
 import ResetPassword from './pages/ResetPassword.js';
 
 export default [
