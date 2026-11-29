@@ -397,3 +397,171 @@
     border: 1px solid var(--snagd-border);
     background: var(--snagd-panel);
 }
+
+
+/* Simple, hand-tuned controls for the main level directory. */
+.page-list .list-tools {
+    gap: .85rem;
+    padding: .95rem;
+}
+.page-list .list-tools-heading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: .75rem;
+}
+.page-list .list-tools-heading > span {
+    color: var(--color-on-background);
+    font-size: .9rem;
+    font-weight: 700;
+    letter-spacing: -.01em;
+}
+.page-list .list-tools-heading small {
+    color: var(--snagd-muted);
+    font-size: .7rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+.page-list .level-search {
+    min-height: 2.8rem;
+    padding-inline: .8rem;
+    gap: .65rem;
+}
+.page-list .level-search-icon {
+    color: var(--snagd-muted);
+    font-size: 1.1rem;
+    line-height: 1;
+}
+.page-list .level-search input {
+    min-width: 0;
+    font-size: .82rem;
+}
+.page-list .level-search input::placeholder {
+    color: var(--snagd-muted);
+    opacity: .82;
+}
+.page-list .level-search button {
+    display: grid;
+    place-items: center;
+    flex: 0 0 1.7rem;
+    width: 1.7rem;
+    height: 1.7rem;
+    padding: 0;
+    border-radius: .45rem;
+    font-size: 1rem;
+}
+.page-list .filter-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .7rem;
+}
+.page-list .list-filter-field {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: .35rem;
+}
+.page-list .list-filter-field > span {
+    color: var(--snagd-muted);
+    font-size: .65rem;
+    font-weight: 700;
+    letter-spacing: .045em;
+    text-transform: uppercase;
+}
+.page-list .list-filter-field.placement-filter {
+    grid-column: 1 / -1;
+}
+.page-list .list-filter-field select {
+    width: 100%;
+    min-width: 0;
+    min-height: 2.55rem;
+    padding: .55rem 1.8rem .55rem .7rem;
+    border-radius: .6rem;
+    font-size: .76rem;
+}
+.page-list .list-tools-bottom {
+    display: grid;
+    gap: .8rem;
+    padding-top: .1rem;
+}
+.page-list .list-tool-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .45rem;
+}
+.page-list .list-tool-actions button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    min-height: 2.45rem;
+    padding: .55rem .6rem;
+    border: 1px solid var(--snagd-border);
+    border-radius: .58rem;
+    background: transparent;
+    color: var(--color-on-background);
+    font-size: .72rem;
+    font-weight: 600;
+    line-height: 1.25;
+    text-align: center;
+    cursor: pointer;
+    transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+.page-list .list-tool-actions button:hover {
+    border-color: var(--snagd-accent-border);
+    background: var(--snagd-panel-soft);
+}
+.page-list .list-tool-actions button.active {
+    border-color: var(--snagd-accent-border);
+    background: var(--snagd-accent-soft);
+    color: var(--color-primary);
+}
+.page-list .jump-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    padding-top: .75rem;
+    border-top: 1px solid var(--snagd-border);
+}
+.page-list .jump-row > label {
+    color: var(--snagd-muted);
+    font-size: .72rem;
+    font-weight: 600;
+}
+.page-list .jump-controls {
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+}
+.page-list .jump-row input {
+    width: 4rem;
+    min-height: 2.25rem;
+    box-sizing: border-box;
+    padding: .35rem .5rem;
+    border-radius: .55rem;
+    font-size: .78rem;
+}
+.page-list .jump-row button {
+    min-height: 2.25rem;
+    padding: .4rem .75rem;
+    border: 1px solid var(--snagd-border);
+    border-radius: .55rem;
+    background: var(--snagd-panel-soft);
+    color: var(--color-on-background);
+    font-size: .74rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+.page-list .jump-row button:hover {
+    border-color: var(--snagd-accent-border);
+    color: var(--color-primary);
+}
+@media (max-width: 420px) {
+    .page-list .filter-row {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .page-list .list-filter-field.placement-filter {
+        grid-column: auto;
+    }
+}
