@@ -1,6 +1,6 @@
 import { supabase } from '../supabase.js';
 import { store } from '../store.js';
-import { fetchList, LOCKED_PLACEMENT_KEYS, LOCKED_PLACEMENT_POSITIONS, isPlacementLockedPath } from '../content.js?v=aquatic-auroras-relocked-20261129';
+import { fetchList, LOCKED_PLACEMENT_KEYS, LOCKED_PLACEMENT_POSITIONS, isPlacementLockedPath } from '../content.js?v=aquatic-auroras-settings-locked-20261129';
 
 export default {
     template: `
@@ -89,12 +89,13 @@ export default {
                                         <button v-if="!isPlacementLocked(level)" class="admin-level-settings-button" type="button"
                                             :aria-label="'Lock placement for ' + level.name" title="Lock this level's current placement"
                                             :disabled="busy" @click="lockLevel(level)">🔒</button>
-                                        <button class="admin-level-settings-button" type="button" :aria-label="'Settings for ' + level.name"
-                                            :aria-expanded="selectedRecordLevel === level.path" title="Level settings"
-                                            @click="toggleLevelSettings(level)">⚙</button>
+                                        <button class="admin-level-settings-button" type="button" :aria-label="LOCKED_PLACEMENT_KEYS.has(level.path) ? 'Settings locked for ' + level.name : 'Settings for ' + level.name"
+                                            :aria-expanded="selectedRecordLevel === level.path" :title="LOCKED_PLACEMENT_KEYS.has(level.path) ? 'Level settings are locked by the list owner' : 'Level settings'"
+                                            :disabled="LOCKED_PLACEMENT_KEYS.has(level.path)"
+                                            @click="toggleLevelSettings(level)">{{ LOCKED_PLACEMENT_KEYS.has(level.path) ? '🔒' : '⚙' }}</button>
                                     </div>
                                 </div>
-                                <div v-if="selectedRecordLevel === level.path" class="admin-level-side-panel">
+                                <div v-if="selectedRecordLevel === level.path && !LOCKED_PLACEMENT_KEYS.has(level.path)" class="admin-level-side-panel">
                                     <div class="admin-level-panel-heading">
                                         <div><h3>{{ level.name }}</h3><p class="submission-intro">Level details and records</p></div>
                                         <button class="admin-level-close" type="button" aria-label="Close settings" @click="toggleLevelSettings(level)">×</button>
@@ -609,6 +610,7 @@ export default {
             this.loadVideoDraft();
         },
         toggleLevelSettings(level) {
+            if (LOCKED_PLACEMENT_KEYS.has(level.path)) return;
             if (this.selectedRecordLevel === level.path) {
                 this.selectedRecordLevel = '';
                 this.recordOrderDirty = false;
