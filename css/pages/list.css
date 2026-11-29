@@ -385,3 +385,15 @@
     display:grid; place-items:center; color:var(--color-primary);
     background:var(--snagd-accent-soft); font-size:1.05rem; font-weight:800;
 }
+
+
+/* Personal account profile avatar */
+.page-list .welcome-profile-avatar {
+    width: 30px;
+    height: 30px;
+    flex: 0 0 30px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1px solid var(--snagd-border);
+    background: var(--snagd-panel);
+}
