@@ -1268,3 +1268,39 @@ header .logo .logo-secondary {
     header .logo .logo-secondary { font-size: .52em; }
     .admin-level-toolbar-actions { align-items: stretch; }
 }
+
+
+/* Keep admin navigation above the animated level list and its drag surfaces. */
+.admin-workspace {
+    position: relative;
+    isolation: isolate;
+}
+.admin-workspace > .admin-sidebar {
+    position: sticky;
+    top: 1rem;
+    z-index: 30;
+    align-self: start;
+    pointer-events: auto;
+}
+.admin-workspace > .admin-sidebar button {
+    position: relative;
+    z-index: 1;
+    pointer-events: auto;
+    cursor: pointer;
+}
+.admin-workspace > .admin-content {
+    position: relative;
+    z-index: 0;
+    min-width: 0;
+}
+.admin-workspace .level-sort-list,
+.admin-workspace .level-sort-list > article {
+    position: relative;
+    z-index: 0;
+}
+@media (max-width: 900px) {
+    .admin-workspace > .admin-sidebar {
+        position: relative;
+        top: auto;
+    }
+}
