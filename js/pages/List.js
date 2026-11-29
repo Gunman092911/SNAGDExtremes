@@ -147,8 +147,16 @@ export default {
                     <div class="og">
                         <p class="type-label-md">Website layout made by <a href="https://tsl.pages.dev/" target="_blank">TheShittyList</a></p>
                     </div>
+                    <div v-if="welcomeName" class="sidebar-welcome">
+                        <span class="sidebar-welcome-mark">✦</span>
+                        <span>Welcome, <strong>{{ welcomeName }}</strong></span>
+                    </div>
                     <template v-if="editors">
-                        <h3>List Editors</h3>
+                        <div class="editors-heading">
+                            <img v-if="siteAvatarUrl" :src="siteAvatarUrl" class="list-profile-avatar" alt="SNAGD list profile picture" @error="siteAvatarUrl = ''">
+                            <div v-else class="list-profile-avatar list-profile-avatar-fallback">S</div>
+                            <h3>List Editors</h3>
+                        </div>
                         <ol class="editors">
                             <li v-for="editor in editors">
                                 <img :src="\`./assets/\${roleIconMap[editor.role]}\${store.dark ? '-dark' : ''}.svg\`" :alt="editor.role">
@@ -193,6 +201,8 @@ export default {
         placementHistoryLoading: false,
         placementHistoryPath: '',
         errors: [],
+        welcomeName: '',
+        siteAvatarUrl: '',
         removedRecordsChannel: null,
         aredlRefreshInterval: null,
         idlRefreshInterval: null,
@@ -258,6 +268,18 @@ export default {
         // Hide loading spinner
         this.list = await fetchList();
         this.editors = await fetchEditors();
+        const [{ data: sessionData }, { data: profileData, error: profileError }] = await Promise.all([
+            supabase.auth.getSession(),
+            supabase.from('snagd_site_profile').select('avatar_url').eq('id', 1).maybeSingle(),
+        ]);
+        const signedInUser = sessionData?.session?.user;
+        if (signedInUser) {
+            this.welcomeName = signedInUser.user_metadata?.full_name
+                || signedInUser.user_metadata?.name
+                || signedInUser.email?.split('@')[0]
+                || 'there';
+        }
+        if (!profileError) this.siteAvatarUrl = profileData?.avatar_url || '';
 
         // Error handling
         if (!this.list) {
