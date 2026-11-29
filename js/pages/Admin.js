@@ -1,6 +1,6 @@
 import { supabase } from '../supabase.js';
 import { store } from '../store.js';
-import { fetchList } from '../content.js';
+import { fetchList, LOCKED_PLACEMENT_KEYS } from '../content.js';
 
 export default {
     template: `
@@ -40,9 +40,11 @@ export default {
                                 @dragover.prevent="dragOverIndex = index" @drop.prevent="dropLevel(index)">
                                 <div class="admin-level-main">
                                     <div class="admin-level-summary">
-                                        <span draggable="true" role="button" tabindex="0" title="Hold and drag to reorder" class="admin-level-drag"
+                                        <span v-if="!isPlacementLocked(level)" draggable="true" role="button" tabindex="0" title="Hold and drag to reorder" class="admin-level-drag"
                                             @dragstart="startLevelDrag(index, $event)" @dragend="endLevelDrag">⠿</span>
+                                        <span v-else class="admin-level-drag placement-lock-indicator" title="Placement locked — ask the list owner in ChatGPT to change it">🔒</span>
                                         <strong>#{{ index + 1 }} — {{ level.name }}</strong>
+                                        <small v-if="isPlacementLocked(level)" class="placement-locked-badge">PLACEMENT LOCKED</small>
                                         <small v-if="level.aredlRank" class="aredl-rank-badge">AREDL #{{ level.aredlRank }}</small>
                                         <small v-if="level.idlRank" class="idl-rank-badge">IDL {{ level.idlTier }} #{{ level.idlRank }}</small>
                                     </div>
@@ -324,8 +326,11 @@ export default {
                 this.loadVideoDraft();
             }
         },
+        isPlacementLocked(level) {
+            return !!level && LOCKED_PLACEMENT_KEYS.has(level.path);
+        },
         startLevelDrag(index, event) {
-            if (this.busy) {
+            if (this.busy || this.isPlacementLocked(this.orderedLevels[index])) {
                 event.preventDefault();
                 return;
             }
@@ -339,7 +344,7 @@ export default {
         dropLevel(toIndex) {
             const fromIndex = this.dragIndex;
             this.endLevelDrag();
-            if (fromIndex === null || fromIndex === toIndex) return;
+            if (fromIndex === null || fromIndex === toIndex || this.isPlacementLocked(this.orderedLevels[fromIndex])) return;
             this.moveLevel(fromIndex, toIndex);
         },
         endLevelDrag() {
@@ -348,14 +353,22 @@ export default {
         },
         moveLevel(fromIndex, toIndex) {
             if (toIndex < 0 || toIndex >= this.orderedLevels.length || fromIndex === toIndex) return;
-            const moved = this.orderedLevels.splice(fromIndex, 1)[0];
-            this.orderedLevels.splice(toIndex, 0, moved);
+            const moved = this.orderedLevels[fromIndex];
+            if (this.isPlacementLocked(moved)) return;
+            const unlockedCount = this.orderedLevels.filter(level => !this.isPlacementLocked(level)).length;
+            const safeTarget = Math.min(toIndex, Math.max(0, unlockedCount - 1));
+            this.orderedLevels.splice(fromIndex, 1);
+            this.orderedLevels.splice(safeTarget, 0, moved);
             if (!this.movedLevelPaths.includes(moved.path)) this.movedLevelPaths.push(moved.path);
             this.orderedLevels.forEach(level => { level.moveTo = null; });
         },
         async saveOrder() {
             this.error = ''; this.message = ''; this.busy = true;
             try {
+                // Keep code-locked placements fixed at the bottom before persisting.
+                const unlocked = this.orderedLevels.filter(level => !this.isPlacementLocked(level));
+                const locked = this.orderedLevels.filter(level => this.isPlacementLocked(level));
+                this.orderedLevels = [...unlocked, ...locked];
                 const previousPositions = new Map(this.originalOrder.map((path, index) => [path, index]));
                 const rows = this.orderedLevels.map((level, position) => ({ level_key: level.path, position }));
                 const { error } = await supabase.from('snagd_list_order').upsert(rows, { onConflict: 'level_key' });
