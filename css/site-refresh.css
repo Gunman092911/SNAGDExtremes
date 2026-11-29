@@ -844,3 +844,75 @@ button:active:not(:disabled), .btn:active:not(:disabled) { transform: translateY
 @media (max-width: 420px) {
     .admin-panel .admin-sidebar { grid-template-columns: minmax(0, 1fr); }
 }
+
+
+/* Main list row controls: reserve space for favorites and keep placement badges clear. */
+.page-list .list .level {
+    position: relative;
+    min-width: 0;
+}
+.page-list .list .level > button:first-child {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: .42rem .6rem;
+    width: 100%;
+    min-width: 0;
+    min-height: 2.9rem;
+    box-sizing: border-box;
+    padding: .68rem 3.25rem .68rem .85rem !important;
+    text-align: left;
+    line-height: 1.35;
+}
+.page-list .list .level > button:first-child > span.type-label-lg {
+    flex: 1 1 10rem;
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
+.page-list .list .level > button:first-child > .aredl-rank-badge,
+.page-list .list .level > button:first-child > .idl-rank-badge {
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 100%;
+    margin: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.25;
+}
+.page-list .list .level > .favorite-toggle {
+    position: absolute;
+    top: 50%;
+    right: .45rem;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 2.15rem;
+    min-width: 2.15rem;
+    height: 2.15rem;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    border: 1px solid transparent;
+    border-radius: .65rem;
+    background: transparent;
+    color: var(--snagd-muted);
+    font-size: 1.15rem;
+    line-height: 1;
+    transform: translateY(-50%);
+}
+.page-list .list .level > .favorite-toggle:hover,
+.page-list .list .level > .favorite-toggle.saved {
+    border-color: var(--snagd-accent-border);
+    background: var(--snagd-accent-soft);
+    color: var(--color-primary);
+}
+.page-list .list .level > .favorite-toggle:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+.page-list .list.compact-list .level > button:first-child {
+    min-height: 2.55rem;
+    padding-block: .45rem !important;
+}
