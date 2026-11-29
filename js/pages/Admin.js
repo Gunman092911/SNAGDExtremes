@@ -225,7 +225,7 @@ export default {
         async saveSiteProfile() {
             this.error = ''; this.message = '';
             const avatarUrl = this.siteAvatarDraft.trim();
-            if (avatarUrl && !/^https?:\\/\\//i.test(avatarUrl)) {
+            if (avatarUrl && !/^https?:\/\//i.test(avatarUrl)) {
                 this.error = 'Please enter a valid public image URL beginning with https://.';
                 return;
             }
