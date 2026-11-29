@@ -2,6 +2,10 @@ import { supabase } from './supabase.js';
 
 import { round, score } from './score.js';
 
+// Placement locks are controlled in source, not from the staff dashboard.
+// To unlock a level, its owner must explicitly request the change in ChatGPT.
+export const LOCKED_PLACEMENT_KEYS = new Set(['aquaticauroras']);
+
 const dir = './data';
 
 export async function fetchList() {
@@ -200,6 +204,8 @@ export async function fetchList() {
         } catch (error) {
             if (error.code !== '42P01' && error.code !== 'PGRST205') console.warn('Could not load custom level order:', error.message);
         }
+        // Locked placements always remain after every unlocked level.
+        levels.sort((a, b) => Number(LOCKED_PLACEMENT_KEYS.has(a[0]?.path)) - Number(LOCKED_PLACEMENT_KEYS.has(b[0]?.path)));
         for (const [level] of levels) {
             if (level) level.records.sort((a, b) => Number(b.percent) - Number(a.percent));
         }
