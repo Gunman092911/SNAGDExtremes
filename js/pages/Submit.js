@@ -22,9 +22,9 @@ export default {
                     <label>Video Proof URL
                         <input v-model.trim="form.proofUrl" type="url" required placeholder="https://youtu.be/...">
                     </label>
-                    <label>Raw Footage URL
-                        <input v-model.trim="form.rawFootageUrl" type="url" required placeholder="https://drive.google.com/...">
-                        <small>Required. Share the original, unedited recording with access set to Anyone with the link.</small>
+                    <label>Raw Footage URL (optional)
+                        <input v-model.trim="form.rawFootageUrl" type="url" placeholder="https://drive.google.com/...">
+                        <small>Optional. If available, share the original, unedited recording with access set to Anyone with the link.</small>
                     </label>
                     <label>Extra Information (optional)
                         <textarea v-model.trim="form.notes" maxlength="1000" rows="4" placeholder="Anything the staff should know"></textarea>
@@ -136,7 +136,7 @@ export default {
                     percent: this.form.percent,
                     hz: 1, // Hidden compatibility value; the database requires Hz to be between 1 and 10000.
                     proof_url: this.form.proofUrl,
-                    raw_footage_url: this.form.rawFootageUrl,
+                    raw_footage_url: this.form.rawFootageUrl || null,
                     notes: this.form.notes || null,
                     status: 'pending',
                 });
