@@ -148,7 +148,8 @@ export default {
                         <p class="type-label-md">Website layout made by <a href="https://tsl.pages.dev/" target="_blank">TheShittyList</a></p>
                     </div>
                     <div v-if="welcomeName" class="sidebar-welcome">
-                        <span class="sidebar-welcome-mark">✦</span>
+                        <img v-if="currentUserAvatar" :src="currentUserAvatar" class="welcome-profile-avatar" alt="Your profile picture" @error="currentUserAvatar = ''">
+                        <span v-else class="sidebar-welcome-mark">✦</span>
                         <span>Welcome, <strong>{{ welcomeName }}</strong></span>
                     </div>
                     <template v-if="editors">
@@ -202,6 +203,7 @@ export default {
         placementHistoryPath: '',
         errors: [],
         welcomeName: '',
+        currentUserAvatar: '',
         siteAvatarUrl: '',
         removedRecordsChannel: null,
         aredlRefreshInterval: null,
@@ -274,10 +276,14 @@ export default {
         ]);
         const signedInUser = sessionData?.session?.user;
         if (signedInUser) {
-            this.welcomeName = signedInUser.user_metadata?.full_name
+            const { data: personalProfile } = await supabase.from('snagd_user_profiles')
+                .select('display_name, avatar_url').eq('user_id', signedInUser.id).maybeSingle();
+            this.welcomeName = personalProfile?.display_name
+                || signedInUser.user_metadata?.full_name
                 || signedInUser.user_metadata?.name
                 || signedInUser.email?.split('@')[0]
                 || 'there';
+            this.currentUserAvatar = personalProfile?.avatar_url || '';
         }
         if (!profileError) this.siteAvatarUrl = profileData?.avatar_url || '';
 
