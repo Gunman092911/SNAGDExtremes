@@ -4,7 +4,7 @@ const accentColors = {
     teal: '#168b83',
     rose: '#c45b73',
 };
-const textScales = { small: 0.94, standard: 1, large: 1.08 };
+const textScales = { small: 0.88, standard: 1, large: 1.16 };
 
 export const store = Vue.reactive({
     dark: JSON.parse(localStorage.getItem('dark') || 'false') === true,
@@ -52,8 +52,10 @@ export const store = Vue.reactive({
     setReduceMotion(value) {
         this.reduceMotion = Boolean(value);
         localStorage.setItem('snagdReduceMotion', String(this.reduceMotion));
+        document.body.classList.toggle('reduce-motion', this.reduceMotion);
     },
 });
 
 document.documentElement.style.fontSize = `${16 * textScales[store.textSize]}px`;
+document.body.classList.toggle('reduce-motion', store.reduceMotion);
 
