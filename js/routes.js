@@ -1,5 +1,4 @@
 import List from './pages/List.js?v=snalist-qol-date-label-20261129';
-import Leaderboard from './pages/Leaderboard.js?v=snalist-public-safe-20261129';
 import Roulette from './pages/Roulette.js?v=snalist-public-safe-20261129';
 import Submit from './pages/Submit.js?v=snalist-completion-only-20261130';
 import Admin from './pages/Admin.js?v=snalist-qol-public-safe-20261129';
@@ -23,7 +22,7 @@ export default [
     { path: '/time-machine', name: 'timeMachine', component: TimeMachine },
     { path: '/changelog', name: 'changelog', component: Changelog },
     { path: '/account', name: 'account', component: Account },
-    { path: '/leaderboard', component: Leaderboard },
+    { path: '/leaderboard', redirect: '/players' },
     { path: '/roulette', component: Roulette },
     { path: '/submit', component: Submit },
     { path: '/admin', component: Admin },
