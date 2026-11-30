@@ -1,5 +1,5 @@
 import { supabase } from '../supabase.js';
-import { store } from '../store.js';
+import { store } from '../store.js?v=snagd-store-singleton-20261201';
 import { fetchList, LOCKED_PLACEMENT_KEYS, LOCKED_PLACEMENT_POSITIONS, isPlacementLockedPath } from '../content.js?v=snalist-public-records-20261129';
 
 export default {
@@ -28,21 +28,21 @@ export default {
                     <div class="admin-workspace">
                         <aside class="admin-sidebar" aria-label="Admin sections">
                             <div class="admin-sidebar-label">WORKSPACE</div>
-                            <button type="button" :class="{ active: activeAdminTab === 'overview' }" @click="activeAdminTab = 'overview'"><span>⌂</span> Overview</button>
-                            <button type="button" :class="{ active: activeAdminTab === 'levels' }" @click="activeAdminTab = 'levels'"><span>▤</span> Levels <em>{{ orderedLevels.length }}</em></button>
-                            <button type="button" :class="{ active: activeAdminTab === 'submissions' }" @click="activeAdminTab = 'submissions'"><span>◷</span> Submissions <em v-if="submissions.length">{{ submissions.length }}</em></button>
-                            <button type="button" :class="{ active: activeAdminTab === 'requests' }" @click="activeAdminTab = 'requests'"><span>＋</span> Level requests <em v-if="levelRequests.length">{{ levelRequests.length }}</em></button>
+                            <button type="button" :class="{ active: activeAdminTab === 'overview' }" @click="activeAdminTab = 'overview'"><span>âŒ‚</span> Overview</button>
+                            <button type="button" :class="{ active: activeAdminTab === 'levels' }" @click="activeAdminTab = 'levels'"><span>â–¤</span> Levels <em>{{ orderedLevels.length }}</em></button>
+                            <button type="button" :class="{ active: activeAdminTab === 'submissions' }" @click="activeAdminTab = 'submissions'"><span>â—·</span> Submissions <em v-if="submissions.length">{{ submissions.length }}</em></button>
+                            <button type="button" :class="{ active: activeAdminTab === 'requests' }" @click="activeAdminTab = 'requests'"><span>ï¼‹</span> Level requests <em v-if="levelRequests.length">{{ levelRequests.length }}</em></button>
                             <div class="admin-sidebar-label admin-sidebar-account-label">ACCOUNT</div>
-                            <button type="button" :class="{ active: activeAdminTab === 'profile' }" @click="activeAdminTab = 'profile'"><span>◎</span> My Profile</button>
+                            <button type="button" :class="{ active: activeAdminTab === 'profile' }" @click="activeAdminTab = 'profile'"><span>â—Ž</span> My Profile</button>
                             <div class="admin-sidebar-footer"><span class="admin-status-dot"></span> Staff access active</div>
                         </aside>
                         <div class="admin-content">
                             <section v-if="activeAdminTab === 'overview'" class="admin-section admin-overview">
                                 <div class="admin-page-heading"><div><span class="admin-eyebrow">WORKSPACE OVERVIEW</span><h2>Welcome back</h2><p class="submission-intro">Here's what's happening across the SNAGD list.</p></div><span class="admin-live-indicator"><i></i> LIVE WORKSPACE</span></div>
                                 <div class="admin-stat-grid">
-                                    <button type="button" class="admin-stat-card" @click="activeAdminTab = 'levels'"><span>Total levels</span><strong>{{ orderedLevels.length }}</strong><small>Manage public placements →</small></button>
-                                    <button type="button" class="admin-stat-card" @click="activeAdminTab = 'submissions'"><span>Pending submissions</span><strong>{{ submissions.length }}</strong><small>Review record proofs →</small></button>
-                                    <button type="button" class="admin-stat-card" @click="activeAdminTab = 'requests'"><span>Level requests</span><strong>{{ levelRequests.length }}</strong><small>Review unlisted levels →</small></button>
+                                    <button type="button" class="admin-stat-card" @click="activeAdminTab = 'levels'"><span>Total levels</span><strong>{{ orderedLevels.length }}</strong><small>Manage public placements â†’</small></button>
+                                    <button type="button" class="admin-stat-card" @click="activeAdminTab = 'submissions'"><span>Pending submissions</span><strong>{{ submissions.length }}</strong><small>Review record proofs â†’</small></button>
+                                    <button type="button" class="admin-stat-card" @click="activeAdminTab = 'requests'"><span>Level requests</span><strong>{{ levelRequests.length }}</strong><small>Review unlisted levels â†’</small></button>
                                 </div>
                                 <div class="admin-quick-panel"><div><span class="admin-eyebrow">QUICK ACTIONS</span><h3>Jump back into managing SNAGD</h3></div><div class="admin-quick-actions"><button class="btn" @click="activeAdminTab = 'submissions'">Review submissions</button><button class="btn btn-secondary" @click="activeAdminTab = 'levels'">Manage levels</button></div></div>
                             </section>
@@ -87,9 +87,9 @@ export default {
                                 <div class="admin-level-main">
                                     <div class="admin-level-summary">
                                         <span v-if="!isPlacementLocked(level)" draggable="true" role="button" tabindex="0" title="Hold and drag to reorder" class="admin-level-drag"
-                                            @dragstart="startLevelDrag(index, $event)" @dragend="endLevelDrag">⠿</span>
-                                        <span v-else class="admin-level-drag placement-lock-indicator" title="Placement locked — ask the list owner in ChatGPT to change it">🔒</span>
-                                        <strong>#{{ index + 1 }} — {{ level.name }}</strong>
+                                            @dragstart="startLevelDrag(index, $event)" @dragend="endLevelDrag">â ¿</span>
+                                        <span v-else class="admin-level-drag placement-lock-indicator" title="Placement locked â€” ask the list owner in ChatGPT to change it">ðŸ”’</span>
+                                        <strong>#{{ index + 1 }} â€” {{ level.name }}</strong>
                                         <small v-if="isPlacementLocked(level)" class="placement-locked-badge">PLACEMENT LOCKED</small>
                                         <small v-if="level.aredlRank" class="aredl-rank-badge">AREDL #{{ level.aredlRank }}</small>
                                         <small v-if="level.idlRank" class="idl-rank-badge">IDL {{ level.idlTier }} #{{ level.idlRank }}</small>
@@ -97,17 +97,17 @@ export default {
                                     <div class="admin-level-actions">
                                         <button v-if="!isPlacementLocked(level)" class="admin-level-settings-button" type="button"
                                             :aria-label="'Lock placement for ' + level.name" title="Lock this level's current placement"
-                                            :disabled="busy" @click="lockLevel(level)">🔒</button>
+                                            :disabled="busy" @click="lockLevel(level)">ðŸ”’</button>
                                         <button class="admin-level-settings-button" type="button" :aria-label="isSettingsLocked(level) ? 'Settings locked for ' + level.name : 'Settings for ' + level.name"
                                             :aria-expanded="selectedRecordLevel === level.path" :title="isSettingsLocked(level) ? 'Level settings are locked by the list owner' : 'Level settings'"
                                             :disabled="isSettingsLocked(level)"
-                                            @click="toggleLevelSettings(level)">{{ isSettingsLocked(level) ? '🔒' : '⚙' }}</button>
+                                            @click="toggleLevelSettings(level)">{{ isSettingsLocked(level) ? 'ðŸ”’' : 'âš™' }}</button>
                                     </div>
                                 </div>
                                 <div v-if="selectedRecordLevel === level.path && !isSettingsLocked(level)" class="admin-level-side-panel">
                                     <div class="admin-level-panel-heading">
                                         <div><h3>{{ level.name }}</h3><p class="submission-intro">Level details and records</p></div>
-                                        <button class="admin-level-close" type="button" aria-label="Close settings" @click="toggleLevelSettings(level)">×</button>
+                                        <button class="admin-level-close" type="button" aria-label="Close settings" @click="toggleLevelSettings(level)">Ã—</button>
                                     </div>
                                     <div class="level-settings-grid">
                                         <label>Level name<input v-model.trim="levelNameDraft" maxlength="100" placeholder="Level name"></label>
@@ -130,8 +130,8 @@ export default {
                                                 :class="{ 'record-dragging': recordDragIndex === recordIndex, 'record-drop-target': recordDragOverIndex === recordIndex }"
                                                 @dragover.prevent="recordDragOverIndex = recordIndex" @drop.prevent="dropRecord(recordIndex)">
                                                 <span class="record-drag-handle" draggable="true" title="Hold and drag to reorder"
-                                                    @dragstart="startRecordDrag(recordIndex, $event)" @dragend="endRecordDrag">⠿</span>
-                                                <div class="record-sort-details"><strong>{{ record.user }} — {{ record.percent }}%</strong><p><a :href="record.link" target="_blank" rel="noopener">Proof video</a></p></div>
+                                                    @dragstart="startRecordDrag(recordIndex, $event)" @dragend="endRecordDrag">â ¿</span>
+                                                <div class="record-sort-details"><strong>{{ record.user }} â€” {{ record.percent }}%</strong><p><a :href="record.link" target="_blank" rel="noopener">Proof video</a></p></div>
                                                 <button class="btn btn-danger" @click="deleteRecord(record)" :disabled="busy">Remove</button>
                                             </article>
                                         </transition-group>
@@ -153,7 +153,7 @@ export default {
                                     <span><strong>Verifier</strong> {{ request.verifier }}</span>
                                     <span v-if="request.aredl_rank"><strong>AREDL</strong> #{{ request.aredl_rank }}</span>
                                 </div>
-                                <a class="level-request-video" :href="request.verification_url" target="_blank" rel="noopener">Watch verification video ↗</a>
+                                <a class="level-request-video" :href="request.verification_url" target="_blank" rel="noopener">Watch verification video â†—</a>
                                 <small class="level-request-date">Requested {{ new Date(request.created_at).toLocaleString() }}</small>
                             </div>
                             <div class="submission-actions level-request-actions">
@@ -169,7 +169,7 @@ export default {
                     <p v-else-if="!submissions.length">There are no pending submissions.</p>
                     <article v-for="item in submissions" :key="item.id" class="submission-card">
                         <div>
-                            <h3>{{ item.username }} — {{ item.level_name }}</h3>
+                            <h3>{{ item.username }} â€” {{ item.level_name }}</h3>
                             <p>{{ item.percent }}%</p>
                             <p><a :href="item.proof_url" target="_blank" rel="noopener">Open video proof</a></p>
                             <p v-if="item.raw_footage_url"><a :href="item.raw_footage_url" target="_blank" rel="noopener">Open raw footage</a></p>
@@ -177,7 +177,7 @@ export default {
                             <div v-if="item.response_notes || item.response_proof_url" class="admin-player-response">
                                 <strong>Player response</strong>
                                 <p v-if="item.response_notes">{{ item.response_notes }}</p>
-                                <p v-if="item.response_proof_url"><a :href="item.response_proof_url" target="_blank" rel="noopener">Open updated proof ↗</a></p>
+                                <p v-if="item.response_proof_url"><a :href="item.response_proof_url" target="_blank" rel="noopener">Open updated proof â†—</a></p>
                                 <small v-if="item.responded_at">Sent {{ new Date(item.responded_at).toLocaleString() }}</small>
                             </div>
                             <small>Submitted {{ new Date(item.created_at).toLocaleString() }}</small>
@@ -563,10 +563,10 @@ export default {
                 return;
             }
             const preview = changedLevels.slice(0, 8).map(item =>
-                item.name + ': ' + (item.from === null ? 'new' : '#' + item.from) + ' → #' + item.to
+                item.name + ': ' + (item.from === null ? 'new' : '#' + item.from) + ' â†’ #' + item.to
             ).join('\n');
             const remaining = changedLevels.length > 8
-                ? '\n…and ' + (changedLevels.length - 8) + ' more level(s).'
+                ? '\nâ€¦and ' + (changedLevels.length - 8) + ' more level(s).'
                 : '';
             const confirmation = 'Commit these ' + changedLevels.length + ' placement change(s) to the public list?\n\n'
                 + preview + remaining
@@ -1128,3 +1128,4 @@ export default {
         },
     },
 };
+
