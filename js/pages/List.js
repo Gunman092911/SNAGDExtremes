@@ -80,6 +80,7 @@ export default {
                 <div class="level-background-image" aria-hidden="true"></div>
                 <div class="level" v-if="level" :key="level.path">
                     <div class="level-heading"><h1>{{ level.name }}</h1><div class="level-heading-actions"><button type="button" class="qol-inline-button" @click="copyLevelLink">Copy link</button><button type="button" class="qol-inline-button" @click="goCompare">Compare</button><button class="detail-favorite" type="button" :class="{ saved: favorites.includes(level.path) }" @click="toggleFavorite(level.path)">{{ favorites.includes(level.path) ? '★ Saved' : '☆ Favorite' }}</button></div></div>
+                    <p v-if="copyFeedback" class="qol-copy-feedback">{{ copyFeedback }}</p>
                     <div v-if="level.path === 'aquaticauroras' || level.aredlRank || level.idlRank" class="aredl-placement-badges">
                         <span v-if="level.path === 'aquaticauroras' || level.aredlRank" class="aredl-rank-badge">{{ level.path === 'aquaticauroras' ? 'free demon' : 'AREDL #' + level.aredlRank }}</span>
                         <span v-if="level.idlRank" class="idl-rank-badge">IDL {{ level.idlTier }} #{{ level.idlRank }}</span>
@@ -147,7 +148,7 @@ export default {
                             <th><button type="button" @click="sortRecords('percent')">Progress / points {{ recordSortKey === 'percent' ? (recordSortDirection === 'asc' ? '↑' : '↓') : '↕' }}</button></th>
                             <th><button type="button" @click="sortRecords('id')">Player ID {{ recordSortKey === 'id' ? (recordSortDirection === 'asc' ? '↑' : '↓') : '↕' }}</button></th>
                             <th><button type="button" @click="sortRecords('user')">Player {{ recordSortKey === 'user' ? (recordSortDirection === 'asc' ? '↑' : '↓') : '↕' }}</button></th>
-                            <th>Proof</th><th>Date</th><th>Details</th>
+                            <th>Proof</th><th><button type="button" @click="sortRecords('date')">Date {{ recordSortKey === 'date' ? (recordSortDirection === 'asc' ? '↑' : '↓') : '↕' }}</button></th><th>Details</th>
                         </tr></thead>
                         <tbody>
                             <template v-for="record in sortedRecords" :key="recordKey(record)">
@@ -233,6 +234,7 @@ export default {
         recentlyViewed: readStoredArray('snagd-recent-levels'),
         recordSortKey: 'percent',
         recordSortDirection: 'desc',
+        copyFeedback: '',
         expandedRecordKey: null,
         placementHistory: [],
         placementHistoryLoading: false,
@@ -534,8 +536,8 @@ export default {
             const url = window.location.origin + window.location.pathname + '#/level/' + encodeURIComponent(this.level.path);
             try {
                 await navigator.clipboard.writeText(url);
-                this.message = 'Level link copied.';
-            } catch { this.message = 'Copy failed. You can copy this URL: ' + url; }
+                this.copyFeedback = 'Level link copied to clipboard.';
+            } catch { this.copyFeedback = 'Copy this link: ' + url; }
         },
         goCompare() {
             if (this.level?.path) this.$router.push({ name: 'compare', query: { first: this.level.path } });
