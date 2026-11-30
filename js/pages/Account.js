@@ -3,7 +3,7 @@ import { supabase } from '../supabase.js';
 export default {
     data:()=>({
         user:null,email:'',password:'',displayName:'',avatarUrl:'',bio:'',submissions:[],submissionChannel:null,
-        loading:true,busy:false,error:'',message:'',mode:'signin',
+        loading:true,busy:false,error:'',message:'',notification:'',mode:'signin',
     }),
     computed:{playerProfileUrl(){return this.displayName?'/player/'+encodeURIComponent(this.displayName):'';}},
     async mounted(){
@@ -28,7 +28,7 @@ export default {
             this.bio=profile.data?.bio||'';
             if(this.submissionChannel) supabase.removeChannel(this.submissionChannel);
             this.submissionChannel=supabase.channel('account-submissions-'+user.id)
-                .on('postgres_changes',{event:'*',schema:'public',table:'snagd_submissions',filter:'user_id=eq.'+user.id},()=>this.refreshSubmissions())
+                .on('postgres_changes',{event:'UPDATE',schema:'public',table:'snagd_submissions',filter:'user_id=eq.'+user.id},payload=>this.handleSubmissionUpdate(payload))
                 .subscribe();
             if(submissions.error) this.error=submissions.error.message;
             else this.submissions=submissions.data||[];
@@ -70,6 +70,25 @@ export default {
             if(!this.user)return;
             const {data,error}=await supabase.from('snagd_submissions').select('id,username,level_name,percent,status,reviewer_notes,response_notes,response_proof_url,responded_at,created_at,reviewed_at,requested_changes_at,proof_url').eq('user_id',this.user.id).order('created_at',{ascending:false});
             if(error)this.error=error.message;else this.submissions=data||[];
+        },
+        async handleSubmissionUpdate(payload){
+            const changed = this.submissions.find(item => item.id === payload?.new?.id);
+            const next = payload?.new || {};
+            if(changed){
+                if(changed.status !== next.status){
+                    const labels = {
+                        under_review: 'is now under consideration',
+                        needs_info: 'needs additional proof or clarification',
+                        approved: 'has been accepted',
+                        rejected: 'has been rejected',
+                    };
+                    const label = labels[next.status];
+                    if(label) this.notification = next.level_name + ' (' + next.percent + '%) ' + label + '.';
+                } else if(next.status === 'needs_info' && next.requested_changes_at && next.requested_changes_at !== changed.requested_changes_at){
+                    this.notification = 'A moderator requested more proof for ' + next.level_name + '. Check the review note below.';
+                }
+            }
+            await this.refreshSubmissions();
         },
         async respondToRequest(item){
             if(!this.user || item.status!=='needs_info') return;
@@ -130,6 +149,7 @@ export default {
                         <router-link v-if="playerProfileUrl" :to="playerProfileUrl">View public stats profile ↗</router-link>
                     </div>
                 </div>
+                <p v-if="notification" class="qol-notification-banner" role="status">{{ notification }}</p>
                 <div class="qol-section-heading"><h2>My record submissions</h2><button class="qol-button qol-button-subtle" @click="refreshSubmissions">Refresh</button></div>
                 <p v-if="!submissions.length" class="qol-muted">No submissions are linked to this account yet. Sign in before submitting a record to track it here.</p>
                 <div v-else class="qol-table-wrap"><table class="qol-table"><thead><tr><th>Level</th><th>Progress</th><th>Status</th><th>Submitted</th><th>Reviewed</th><th>Proof</th></tr></thead>
