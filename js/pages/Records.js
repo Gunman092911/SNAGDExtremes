@@ -32,7 +32,7 @@ export default {
         <main class="qol-page"><section class="qol-shell">
             <div class="qol-heading"><div><span class="qol-eyebrow">COMMUNITY RECORDS</span><h1>Record browser</h1><p>Search every currently listed completion and progress record.</p></div><span class="qol-pill">{{ records.length }} RECORDS</span></div>
             <div class="qol-filter-bar">
-                <label class="qol-search"><span>⌕</span><input v-model.trim="query" type="search" placeholder="Search players or levels..."></label>
+                <label class="qol-search"><svg class="level-search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><input v-model.trim="query" type="search" placeholder="Search players or levels..."></label>
                 <label>Record type<select v-model="progressFilter"><option value="all">All records</option><option value="victories">Victories only</option><option value="progress">Progress only</option></select></label>
                 <label>Sort by<select v-model="sortKey"><option value="rank">Level placement</option><option value="percent">Progress</option><option value="player">Player</option></select></label>
             </div>
