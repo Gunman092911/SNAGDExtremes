@@ -76,7 +76,7 @@ export default {
                     <div><span class="qol-eyebrow">COMMUNITY</span><h1>Player Stats Viewer</h1><p>Explore player points, completions, and hardest SNALIST records.</p></div>
                     <span class="qol-pill">{{ players.length }} PLAYERS</span>
                 </div>
-                <label class="qol-search"><span>⌕</span><input v-model.trim="query" type="search" placeholder="Search players..." aria-label="Search players"></label>
+                <label class="qol-search"><svg class="level-search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><input v-model.trim="query" type="search" placeholder="Search players..." aria-label="Search players"></label>
                 <p v-if="loading" class="qol-muted">Calculating player statistics...</p>
                 <p v-else-if="error" class="qol-error">{{ error }}</p>
                 <p v-else-if="!visiblePlayers.length" class="qol-muted">No player records match your search yet.</p>
