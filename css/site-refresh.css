@@ -1912,3 +1912,256 @@ header > .nav__actions .nav__icon:hover {
         height: 2.65rem;
     }
 }
+
+
+/* Header actions: stable side-by-side Discord and settings controls. */
+header {
+    z-index: 40;
+    overflow: visible;
+}
+header .header-actions {
+    position: absolute;
+    top: .78rem;
+    right: clamp(1rem, 2.5vw, 2.25rem);
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: .55rem;
+}
+header .discord-cta,
+header .site-settings > summary {
+    box-sizing: border-box;
+    display: inline-flex;
+    min-height: 2.55rem;
+    align-items: center;
+    justify-content: center;
+    gap: .55rem;
+    padding: 0 .9rem;
+    border: 1px solid rgba(255,255,255,.15);
+    border-radius: .8rem;
+    background: rgba(255,255,255,.075);
+    color: #f7f7ff;
+    font: inherit;
+    font-size: .78rem;
+    font-weight: 700;
+    line-height: 1;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+}
+header .discord-cta:hover,
+header .site-settings > summary:hover,
+header .site-settings[open] > summary {
+    background: rgba(255,255,255,.15);
+    border-color: rgba(255,255,255,.26);
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(0,0,0,.14);
+}
+header .discord-cta img {
+    display: block;
+    width: 1.12rem;
+    height: 1.12rem;
+    object-fit: contain;
+}
+header .site-settings {
+    position: relative;
+}
+header .site-settings > summary {
+    list-style: none;
+}
+header .site-settings > summary::-webkit-details-marker { display: none; }
+header .site-settings > summary > svg:first-child {
+    width: 1.08rem;
+    height: 1.08rem;
+    flex: none;
+}
+header .site-settings > summary .settings-chevron {
+    width: .8rem;
+    height: .8rem;
+    opacity: .65;
+    transition: transform 150ms ease;
+}
+header .site-settings[open] > summary .settings-chevron { transform: rotate(180deg); }
+header .site-settings__menu {
+    position: absolute;
+    top: calc(100% + .65rem);
+    right: 0;
+    z-index: 60;
+    box-sizing: border-box;
+    width: min(21.5rem, calc(100vw - 2rem));
+    padding: 1.15rem;
+    border: 1px solid var(--snagd-border, #30384b);
+    border-radius: 1rem;
+    background: var(--snagd-panel, #171c29);
+    color: var(--color-on-background, #f3f4fa);
+    box-shadow: 0 18px 48px rgba(0,0,0,.28);
+    text-align: left;
+}
+.settings-menu-heading {
+    padding: .1rem .1rem .85rem;
+    border-bottom: 1px solid var(--snagd-border);
+}
+.settings-eyebrow {
+    color: var(--color-primary);
+    font-size: .62rem;
+    font-weight: 800;
+    letter-spacing: .14em;
+}
+.settings-menu-heading h2 {
+    margin: .22rem 0 .15rem;
+    color: inherit;
+    font-size: 1.2rem;
+    letter-spacing: -.035em;
+}
+.settings-menu-heading p {
+    margin: 0;
+    color: var(--snagd-muted);
+    font-size: .72rem;
+    line-height: 1.45;
+}
+.settings-group {
+    display: grid;
+    gap: .62rem;
+    padding: .9rem .05rem;
+    border-bottom: 1px solid var(--snagd-border);
+}
+.settings-group--last { padding-bottom: .1rem; border-bottom: 0; }
+.settings-group-heading {
+    display: grid;
+    gap: .16rem;
+}
+.settings-group-heading strong { color: inherit; font-size: .78rem; }
+.settings-group-heading small { color: var(--snagd-muted); font-size: .67rem; }
+.settings-segment {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: .35rem;
+    padding: .22rem;
+    border: 1px solid var(--snagd-border);
+    border-radius: .7rem;
+    background: var(--snagd-control-bg);
+}
+.settings-segment button {
+    display: inline-flex;
+    min-height: 2.15rem;
+    align-items: center;
+    justify-content: center;
+    gap: .35rem;
+    padding: .45rem .55rem;
+    border: 1px solid transparent;
+    border-radius: .5rem;
+    background: transparent;
+    color: var(--snagd-muted);
+    font: inherit;
+    font-size: .7rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease;
+}
+.settings-segment button svg { width: .95rem; height: .95rem; }
+.settings-segment button.active {
+    border-color: var(--snagd-accent-border, color-mix(in srgb, var(--color-primary) 30%, transparent));
+    background: var(--snagd-accent-soft, color-mix(in srgb, var(--color-primary) 10%, transparent));
+    color: var(--color-on-background);
+}
+.settings-segment button:hover:not(.active) {
+    background: var(--snagd-control-hover);
+    color: var(--color-on-background);
+}
+.settings-swatches {
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+}
+.settings-swatch {
+    position: relative;
+    width: 1.85rem;
+    height: 1.85rem;
+    padding: 0;
+    border: 2px solid transparent;
+    border-radius: 50%;
+    cursor: pointer;
+    box-shadow: inset 0 0 0 1px rgba(0,0,0,.12);
+    transition: transform 140ms ease, outline-color 140ms ease;
+}
+.settings-swatch:hover { transform: scale(1.08); }
+.settings-swatch.active { outline: 2px solid var(--color-on-background); outline-offset: 3px; }
+.settings-swatch--violet { background: #6654d9; }
+.settings-swatch--blue { background: #3976d5; }
+.settings-swatch--teal { background: #168b83; }
+.settings-swatch--rose { background: #c45b73; }
+main.compact .page-list .list { border-spacing: 0 .12rem; }
+main.compact .page-list .list .level button:first-child {
+    min-height: 2.25rem;
+    padding-block: .38rem;
+}
+main.compact .page-list .list-container { padding: .7rem; }
+
+@media (max-width: 1100px) and (min-width: 901px) {
+    header .nav { max-width: calc(100% - 24rem); }
+    header .nav .nav__tab { padding-inline: .55rem; font-size: .78rem; }
+    header .header-actions { right: 1rem; gap: .35rem; }
+    header .discord-cta, header .site-settings > summary { padding-inline: .7rem; }
+}
+@media (max-width: 900px) {
+    header {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+        gap: .35rem;
+        width: 100%;
+        height: auto;
+        min-height: 0;
+        padding: .7rem 1rem .45rem;
+    }
+    header .logo {
+        position: static;
+        top: auto;
+        left: auto;
+        transform: none;
+        order: 0;
+        justify-self: auto;
+        margin: 0;
+    }
+    header .header-actions {
+        position: static;
+        order: 1;
+        justify-content: center;
+        margin: .15rem 0 .2rem;
+    }
+    header .nav {
+        position: static;
+        left: auto;
+        bottom: auto;
+        transform: none;
+        order: 2;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        width: 100%;
+        max-width: 100%;
+        height: auto;
+        min-height: 0;
+        gap: .1rem .25rem;
+    }
+    header .nav .nav__tab {
+        min-height: 2.45rem;
+        padding: 0 .5rem;
+        font-size: .77rem;
+        white-space: nowrap;
+    }
+    header .site-settings__menu {
+        top: calc(100% + .45rem);
+        right: 0;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    header .discord-cta,
+    header .site-settings > summary,
+    header .site-settings > summary .settings-chevron,
+    .settings-segment button,
+    .settings-swatch { transition: none; }
+}
