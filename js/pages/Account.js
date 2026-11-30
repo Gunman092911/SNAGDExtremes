@@ -3,6 +3,7 @@ import { supabase } from '../supabase.js';
 export default {
     data:()=>({
         user:null,email:'',password:'',displayName:'',avatarUrl:'',bio:'',submissions:[],submissionChannel:null,
+        avatarPreview:'',avatarImage:null,avatarZoom:1,avatarOffset:{x:0,y:0},avatarDrag:null,
         loading:true,busy:false,error:'',message:'',notification:'',mode:'signin',
     }),
     computed:{playerProfileUrl(){return this.displayName?'/player/'+encodeURIComponent(this.displayName):'';}},
@@ -14,8 +15,46 @@ export default {
     beforeUnmount(){
         if(this.submissionChannel) supabase.removeChannel(this.submissionChannel);
         this.submissionChannel=null;
+        if(this.avatarPreview) URL.revokeObjectURL(this.avatarPreview);
     },
     methods:{
+        chooseAvatar(file){
+            if(!file)return;
+            if(!['image/jpeg','image/png','image/webp'].includes(file.type)){this.error='Choose a JPG, PNG, or WebP image.';return;}
+            if(file.size>10*1024*1024){this.error='Choose an image smaller than 10 MB.';return;}
+            this.error='';
+            const url=URL.createObjectURL(file),image=new Image();
+            image.onload=()=>{this.avatarPreview=url;this.avatarImage=image;this.avatarZoom=1;this.avatarOffset={x:0,y:0};};
+            image.onerror=()=>{URL.revokeObjectURL(url);this.error='That image could not be opened.';};
+            image.src=url;
+        },
+        onAvatarDrop(event){event.preventDefault();this.chooseAvatar(event.dataTransfer?.files?.[0]);},
+        cropPreviewStyle(){
+            if(!this.avatarImage)return {};
+            const scale=Math.max(280/this.avatarImage.naturalWidth,280/this.avatarImage.naturalHeight)*this.avatarZoom;
+            return {width:(this.avatarImage.naturalWidth*scale)+'px',height:(this.avatarImage.naturalHeight*scale)+'px',transform:`translate(calc(-50% + ${this.avatarOffset.x}px), calc(-50% + ${this.avatarOffset.y}px))`};
+        },
+        startAvatarDrag(event){this.avatarDrag={x:event.clientX,y:event.clientY,offsetX:this.avatarOffset.x,offsetY:this.avatarOffset.y};event.currentTarget.setPointerCapture(event.pointerId);},
+        moveAvatarDrag(event){if(!this.avatarDrag)return;this.avatarOffset={x:this.avatarDrag.offsetX+event.clientX-this.avatarDrag.x,y:this.avatarDrag.offsetY+event.clientY-this.avatarDrag.y};},
+        endAvatarDrag(){this.avatarDrag=null;},
+        async uploadAvatar(){
+            if(!this.user||!this.avatarImage)return;
+            this.busy=true;this.error='';this.message='';
+            try{
+                const size=512,scale=Math.max(280/this.avatarImage.naturalWidth,280/this.avatarImage.naturalHeight)*this.avatarZoom,canvas=document.createElement('canvas');
+                canvas.width=size;canvas.height=size;
+                const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,size,size);ctx.scale(size/280,size/280);
+                ctx.drawImage(this.avatarImage,(280-this.avatarImage.naturalWidth*scale)/2+this.avatarOffset.x,(280-this.avatarImage.naturalHeight*scale)/2+this.avatarOffset.y,this.avatarImage.naturalWidth*scale,this.avatarImage.naturalHeight*scale);
+                const blob=await new Promise((resolve,reject)=>canvas.toBlob(value=>value?resolve(value):reject(new Error('Could not crop that image.')),'image/jpeg',.9));
+                const path=this.user.id+'/avatar.jpg';
+                const {error}=await supabase.storage.from('snagd-avatars').upload(path,blob,{upsert:true,contentType:'image/jpeg',cacheControl:'3600'});
+                if(error)throw error;
+                this.avatarUrl=supabase.storage.from('snagd-avatars').getPublicUrl(path).data.publicUrl+'?v='+Date.now();
+                await this.saveProfile();
+                if(!this.error)this.message='Your cropped profile picture has been saved.';
+            }catch(error){this.error=error.message||'Could not upload your profile picture.';}
+            finally{this.busy=false;}
+        },
         async loadAccount(user){
             this.user=user;
             const [profile,submissions]=await Promise.all([
@@ -117,7 +156,7 @@ export default {
         },
         statusLabel(item){if(item.responded_at && item.status==='needs_info') return 'Response sent';const status=item.status;return status==='approved'?'Accepted':status==='rejected'?'Rejected':status==='under_review'?'Under consideration':status==='needs_info'?'More proof requested':'Pending review';},
         statusHelp(item){if(item.responded_at && item.status==='needs_info') return 'Your response is waiting for staff to review it.';const status=item.status;return status==='needs_info'?'Staff requested additional proof or clarification.':status==='under_review'?'A moderator is reviewing this submission.':status==='approved'?'This record has been accepted.':status==='rejected'?'This submission was declined.':'Waiting for a moderator to review this submission.';},
-        formatDate(value){return value?new Date(value).toLocaleString():'—';},
+        formatDate(value){return value?new Date(value).toLocaleString():'â€”';},
     },
     template:`
         <main class="qol-page"><section class="qol-shell">
@@ -141,12 +180,24 @@ export default {
                         <span v-else class="qol-profile-avatar qol-avatar-fallback">{{(displayName||'S').slice(0,1).toUpperCase()}}</span>
                         <div><span class="qol-eyebrow">SIGNED IN</span><h2>{{displayName||user.email}}</h2><p>{{user.email}}</p></div>
                     </div>
+                    <section class="avatar-editor">
+                        <label class="avatar-dropzone" @dragover.prevent @drop="onAvatarDrop">
+                            <input type="file" accept="image/jpeg,image/png,image/webp" @change="chooseAvatar($event.target.files[0]); $event.target.value=''">
+                            <strong>Drop a profile picture here</strong><span>or choose a JPG, PNG, or WebP image (up to 10 MB)</span>
+                        </label>
+                        <div v-if="avatarPreview" class="avatar-crop-tools">
+                            <div class="avatar-crop-stage" @pointerdown="startAvatarDrag" @pointermove="moveAvatarDrag" @pointerup="endAvatarDrag" @pointercancel="endAvatarDrag">
+                                <img :src="avatarPreview" :style="cropPreviewStyle()" alt="Crop preview">
+                            </div>
+                            <label class="avatar-zoom">Zoom <input type="range" min="1" max="3" step="0.01" v-model.number="avatarZoom"></label>
+                            <button class="qol-button" type="button" @click="uploadAvatar" :disabled="busy">{{busy?'Uploadingâ€¦':'Crop and save picture'}}</button>
+                        </div>
+                    </section>
                     <div class="qol-form">
                         <label>Public display name<input v-model.trim="displayName" maxlength="32"></label>
-                        <label>Profile picture URL<input v-model.trim="avatarUrl" type="url" placeholder="https://..."></label>
                         <label>Biography <textarea v-model.trim="bio" maxlength="240" rows="3" placeholder="A little about your Geometry Dash journey..."></textarea><small>{{ bio.length }}/240 characters</small></label>
                         <button class="qol-button" type="button" @click="saveProfile" :disabled="busy">Save profile</button>
-                        <router-link v-if="playerProfileUrl" :to="playerProfileUrl">View public stats profile ↗</router-link>
+                        <router-link v-if="playerProfileUrl" :to="playerProfileUrl">View public stats profile â†—</router-link>
                     </div>
                 </div>
                 <p v-if="notification" class="qol-notification-banner" role="status">{{ notification }}</p>
@@ -156,14 +207,14 @@ export default {
                     <tbody><tr v-for="item in submissions" :key="item.id"><td>{{item.level_name}}</td><td>{{item.percent}}%</td>
                     <td><span class="qol-status" :class="item.responded_at && item.status==='needs_info' ? 'under_review' : item.status">{{statusLabel(item)}}</span><small class="qol-status-help">{{statusHelp(item)}}</small><p v-if="item.reviewer_notes" class="qol-reviewer-note">{{item.reviewer_notes}}</p>
                         <p v-if="item.response_notes" class="qol-reviewer-note"><strong>Your response:</strong> {{item.response_notes}}</p>
-                        <p v-if="item.response_proof_url" class="qol-reviewer-note"><a :href="item.response_proof_url" target="_blank" rel="noopener">Open updated proof ↗</a></p>
+                        <p v-if="item.response_proof_url" class="qol-reviewer-note"><a :href="item.response_proof_url" target="_blank" rel="noopener">Open updated proof â†—</a></p>
                         <div v-if="item.status==='needs_info' && !item.responded_at" class="qol-response-form">
                             <label>Your response<textarea v-model.trim="item.response_notes" maxlength="1000" rows="2" placeholder="Reply to the moderator..."></textarea></label>
                             <label>Updated proof link<input v-model.trim="item.response_proof_url" type="url" placeholder="https://..."></label>
                             <button class="qol-button" type="button" @click="respondToRequest(item)" :disabled="busy">Send response</button>
                         </div></td>
                     <td>{{formatDate(item.created_at)}}</td><td>{{formatDate(item.reviewed_at)}}</td>
-                    <td><a :href="item.proof_url" target="_blank" rel="noopener">Watch ↗</a></td></tr></tbody>
+                    <td><a :href="item.proof_url" target="_blank" rel="noopener">Watch â†—</a></td></tr></tbody>
                 </table></div>
                 <button class="qol-button qol-button-subtle" type="button" @click="logout">Sign out</button>
             </template>
@@ -172,3 +223,4 @@ export default {
         </section></main>
     `,
 };
+
