@@ -117,11 +117,10 @@ export default {
     }),
     async mounted() {
         try {
-            // Use the same saved public ordering as the main list and only accept
-            // submissions for the top 75 Main placements.
+            // Use the full visible public list so every level can be selected.
             const publicLevels = await fetchList();
             if (!publicLevels) throw new Error('Could not load the level list.');
-            this.levels = publicLevels.slice(0, 75).flatMap(([level]) =>
+            this.levels = publicLevels.flatMap(([level]) =>
                 level?.path ? [{ key: level.path, name: level.name }] : []
             );
         } catch (error) {
