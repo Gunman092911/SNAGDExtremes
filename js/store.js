@@ -1,19 +1,22 @@
-const baseTheme = { primary: '#6654d9', background: '#f5f6fa', panel: '#ffffff', text: '#202638', header: '#191d2d' };
-
-// Discard old saved theme selections so every visitor returns to SNAGD Classic.
-localStorage.removeItem('snagdTheme');
+const accentColors = {
+    violet: '#6654d9',
+    blue: '#3976d5',
+    teal: '#168b83',
+    rose: '#c45b73',
+};
 
 export const store = Vue.reactive({
-    dark: JSON.parse(localStorage.getItem('dark')) || false,
+    dark: JSON.parse(localStorage.getItem('dark') || 'false') === true,
+    accent: accentColors[localStorage.getItem('snagdAccent')] ? localStorage.getItem('snagdAccent') : 'violet',
+    compact: localStorage.getItem('snagdCompact') === 'true',
     staff: false,
     get themeStyle() {
-        const t = baseTheme;
         return {
-            '--color-primary': t.primary,
-            '--color-background': this.dark ? '#07090f' : t.background,
-            '--color-on-background': this.dark ? '#edf0f8' : t.text,
-            '--snagd-panel': this.dark ? '#10131c' : t.panel,
-            '--snagd-header': this.dark ? '#080a11' : t.header,
+            '--color-primary': accentColors[this.accent] || accentColors.violet,
+            '--color-background': this.dark ? '#07090f' : '#f5f6fa',
+            '--color-on-background': this.dark ? '#edf0f8' : '#202638',
+            '--snagd-panel': this.dark ? '#10131c' : '#ffffff',
+            '--snagd-header': this.dark ? '#080a11' : '#191d2d',
             '--snagd-border': this.dark ? '#252b3a' : '#e5e7ef',
             '--snagd-muted': this.dark ? '#a6aec2' : '#737b8e',
             '--snagd-control-bg': this.dark ? '#0d1018' : '#ffffff',
@@ -21,8 +24,20 @@ export const store = Vue.reactive({
             '--snagd-control-hover': this.dark ? '#181d29' : '#f7f7fc',
         };
     },
-    toggleDark() {
-        this.dark = !this.dark;
+    setDark(value) {
+        this.dark = Boolean(value);
         localStorage.setItem('dark', JSON.stringify(this.dark));
+    },
+    toggleDark() {
+        this.setDark(!this.dark);
+    },
+    setAccent(value) {
+        if (!Object.prototype.hasOwnProperty.call(accentColors, value)) return;
+        this.accent = value;
+        localStorage.setItem('snagdAccent', value);
+    },
+    setCompact(value) {
+        this.compact = Boolean(value);
+        localStorage.setItem('snagdCompact', String(this.compact));
     },
 });
