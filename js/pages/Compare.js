@@ -1,7 +1,7 @@
 import { fetchList } from '../content.js?v=snalist-qol-20261129';
 
 export default {
-    data: () => ({ list: [], firstKey: '', secondKey: '', loading: true, error: '' }),
+    data: () => ({ list: [], firstKey: '', secondKey: '', loading: true, error: '', copied: false }),
     computed: {
         first() { return this.list.find(([level]) => level?.path === this.firstKey)?.[0] || null; },
         second() { return this.list.find(([level]) => level?.path === this.secondKey)?.[0] || null; },
@@ -31,11 +31,17 @@ export default {
     },
     methods: {
         updateUrl() { this.$router.replace({query:{first:this.firstKey,second:this.secondKey}}); },
-        copyCompareLink() { navigator.clipboard?.writeText(window.location.href).then(()=>{this.copied=true;}).catch(()=>{}); },
+        async copyCompareLink() {
+            try {
+                if (!navigator.clipboard?.writeText) throw new Error('Clipboard is unavailable');
+                await navigator.clipboard.writeText(window.location.href);
+                this.copied = true;
+            } catch { this.error = 'Could not copy automatically. You can copy the page URL from your address bar.'; }
+        },
     },
     template: `
         <main class="qol-page"><section class="qol-shell">
-            <div class="qol-heading"><div><span class="qol-eyebrow">LIST TOOLS</span><h1>Compare levels</h1><p>Compare placements and public record totals side by side.</p></div><button class="qol-button" @click="copyCompareLink">Copy comparison link</button></div>
+            <div class="qol-heading"><div><span class="qol-eyebrow">LIST TOOLS</span><h1>Compare levels</h1><p>Compare placements and public record totals side by side.</p></div><button class="qol-button" @click="copyCompareLink">{{ copied ? 'Link copied' : 'Copy comparison link' }}</button></div>
             <p v-if="loading" class="qol-muted">Loading levels...</p><p v-else-if="error" class="qol-error">{{ error }}</p>
             <template v-else>
                 <div class="qol-compare-selects">
