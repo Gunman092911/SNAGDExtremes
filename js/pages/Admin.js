@@ -1,6 +1,6 @@
 import { supabase } from '../supabase.js';
 import { store } from '../store.js';
-import { fetchList, LOCKED_PLACEMENT_KEYS, LOCKED_PLACEMENT_POSITIONS, isPlacementLockedPath } from '../content.js?v=snalist-admin-level-template-fix-20261129';
+import { fetchList, LOCKED_PLACEMENT_KEYS, LOCKED_PLACEMENT_POSITIONS, isPlacementLockedPath } from '../content.js?v=snalist-qol-20261129';
 
 export default {
     template: `
@@ -333,6 +333,7 @@ export default {
                 } else {
                     this.levels = data || [];
                 }
+                await this.captureSnapshot();
                 if (!this.orderedLevels.length) {
                     this.levelLoadError = 'The public list returned no levels. Check the list data files and try refreshing.';
                 }
@@ -341,6 +342,29 @@ export default {
                 this.levelLoadError = error.message || 'Could not load the public levels. Try refreshing.';
             } finally {
                 this.levelsLoading = false;
+            }
+        },
+        async captureSnapshot() {
+            if (!this.user || !this.orderedLevels.length) return;
+            const snapshotDate = new Date().toISOString().slice(0, 10);
+            const levels = this.orderedLevels.map((level, index) => ({
+                path: level.path,
+                name: level.name,
+                rank: index + 1,
+                aredlRank: Number(level.aredlRank) || null,
+                idlRank: Number(level.idlRank) || null,
+                victors: (level.records || []).filter(record => Number(record.percent) >= 100).length,
+                records: (level.records || []).length,
+            }));
+            const { error } = await supabase.from('snagd_list_snapshots').upsert({
+                snapshot_date: snapshotDate,
+                snapshot_at: new Date().toISOString(),
+                level_count: levels.length,
+                levels,
+                created_by: this.user.id,
+            }, { onConflict: 'snapshot_date' });
+            if (error) {
+                console.warn('Could not capture the daily SNALIST snapshot:', error.message);
             }
         },
         async refreshAredlRanks() {
@@ -593,6 +617,7 @@ export default {
 
                 this.originalOrder = this.orderedLevels.map(level => level.path);
                 this.movedLevelPaths = [];
+                await this.captureSnapshot();
                 this.message = 'The public list order has been saved.' + historyMessage + announcementMessage;
                 this.orderedLevels.forEach(level => { level.moveTo = null; });
             } catch (error) {
@@ -990,6 +1015,7 @@ export default {
                 this.orderedLevels = this.orderedLevels.filter(item => item.path !== level.path);
                 this.originalOrder = this.orderedLevels.map(item => item.path);
                 this.movedLevelPaths = [];
+                await this.captureSnapshot();
                 this.selectedRecordLevel = '';
                 const announcementSent = await this.announceActivity({
                     eventType: 'level_removed',
