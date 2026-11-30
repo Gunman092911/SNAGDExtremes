@@ -1,5 +1,5 @@
-import { supabase } from '../supabase.js?v=snagd-auth-avatar-fix-20261130;
-import { fetchList } from '../content.js?v=snalist-public-records-20261129';
+import { supabase } from '../supabase.js?v=snagd-list-script-repair-20261130';
+import { fetchList } from '../content.js?v=snagd-list-script-repair-20261130';
 
 // Reject the protected level name and close variants before they reach the database.
 function aquaticAurorasDistance(left, right) {

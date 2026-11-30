@@ -1,5 +1,5 @@
-import { fetchList } from '../content.js?v=snalist-public-records-20261129';
-import { supabase } from '../supabase.js?v=snagd-auth-avatar-fix-20261130;
+import { fetchList } from '../content.js?v=snagd-list-script-repair-20261130';
+import { supabase } from '../supabase.js?v=snagd-list-script-repair-20261130';
 import { score } from '../score.js';
 
 const normalize = value => String(value || '').trim().toLowerCase();

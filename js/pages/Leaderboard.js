@@ -1,4 +1,4 @@
-import { fetchLeaderboard } from '../content.js?v=snalist-public-records-20261129';
+import { fetchLeaderboard } from '../content.js?v=snagd-list-script-repair-20261130';
 import { localize } from '../util.js';
 
 import Spinner from '../components/Spinner.js';
