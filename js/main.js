@@ -1,5 +1,5 @@
 import { store } from './store.js';
-import routes from './routes.js?v=snalist-qol-final-8-20261129';
+import routes from './routes.js?v=snalist-completion-only-20261130';
 import { supabase, authRecoveryReady } from './supabase.js';
 
 // Finish exchanging a password-recovery code before the app checks auth state.
