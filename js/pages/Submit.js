@@ -17,9 +17,10 @@ export default {
                             <option v-for="level in levels" :key="level.key" :value="level.key">{{ level.name }}</option>
                         </select>
                     </label>
-                    <label>Progress (%)
-                        <input v-model.number="form.percent" type="number" min="1" max="100" step="1" required>
-                    </label>
+                    <div class="submission-completion-only" role="note">
+                        <strong>100% completions only</strong>
+                        <span>Only fully completed levels can be submitted. Progress runs are not accepted.</span>
+                    </div>
                     <label>Video Proof URL
                         <input v-model.trim="form.proofUrl" type="url" required placeholder="https://youtu.be/...">
                     </label>
@@ -63,7 +64,7 @@ export default {
         levelRequest: { name: '', id: '', verifier: '', verification: '', aredlRank: null },
         error: '',
         success: '',
-        form: { username: '', levelKey: '', percent: 100, proofUrl: '', rawFootageUrl: '', notes: '' },
+        form: { username: '', levelKey: '', proofUrl: '', rawFootageUrl: '', notes: '' },
     }),
     async mounted() {
         try {
@@ -108,9 +109,7 @@ export default {
             this.error = ''; this.success = '';
             const level = this.levels.find(item => item.key === this.form.levelKey);
             if (!level) { this.error = 'Please select a valid level.'; return; }
-            if (!Number.isInteger(this.form.percent) || this.form.percent < 1 || this.form.percent > 100) {
-                this.error = 'Progress must be a whole number from 1 to 100.'; return;
-            }
+            // Completions only: 100% is fixed here and enforced again by the database.
             this.sending = true;
             try {
                 const { data: sessionData } = await supabase.auth.getUser();
@@ -119,7 +118,7 @@ export default {
                     username: this.form.username,
                     level_key: level.key,
                     level_name: level.name,
-                    percent: this.form.percent,
+                    percent: 100,
                     hz: 1, // Hidden compatibility value; the database requires Hz to be between 1 and 10000.
                     proof_url: this.form.proofUrl,
                     raw_footage_url: this.form.rawFootageUrl || null,
@@ -128,7 +127,7 @@ export default {
                 });
                 if (error) throw error;
                 this.success = 'Submission received! List staff will review it.';
-                this.form = { username: '', levelKey: '', percent: 100, proofUrl: '', rawFootageUrl: '', notes: '' };
+                this.form = { username: '', levelKey: '', proofUrl: '', rawFootageUrl: '', notes: '' };
             } catch (error) {
                 this.error = error.message || 'Submission failed. Please try again.';
             } finally { this.sending = false; }
