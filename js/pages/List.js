@@ -2,7 +2,7 @@ import { store } from "../store.js";
 import { supabase } from "../supabase.js";
 import { embed } from "../util.js";
 import { score } from "../score.js";
-import { fetchEditors, fetchList } from "../content.js?v=aquatic-auroras-relocked-20261129&view=aquatic-free-demon-20261129";
+import { fetchEditors, fetchList } from "../content.js?v=snalist-qol-20261129";
 
 import Spinner from "../components/Spinner.js";
 import LevelAuthors from "../components/List/LevelAuthors.js";
@@ -32,12 +32,31 @@ export default {
         </main>
         <main v-else class="page-list">
             <div class="list-container">
-                <section class="list-tools" aria-label="Search levels">
+                <section class="list-tools" aria-label="Search and filter levels">
                     <label class="level-search">
                         <span class="level-search-icon" aria-hidden="true">⌕</span>
                         <input v-model.trim="searchQuery" type="search" aria-label="Search by level name, creator, verifier, or publisher" placeholder="Search levels, creators, or verifiers..." />
                         <button v-if="searchQuery" type="button" aria-label="Clear search" @click="searchQuery = ''">×</button>
                     </label>
+                    <div class="list-tools-actions">
+                        <button type="button" class="qol-inline-button" @click="showAdvancedFilters = !showAdvancedFilters">{{ showAdvancedFilters ? 'Hide filters' : 'Filters' }}</button>
+                        <router-link class="qol-inline-button" to="/records">Records</router-link>
+                        <router-link class="qol-inline-button" to="/players">Players</router-link>
+                    </div>
+                    <div v-if="showAdvancedFilters" class="list-advanced-filters">
+                        <label>Placement<select v-model="placementFilter"><option value="all">All placements</option><option value="main">Main · #1–75</option><option value="legacy">Legacy · #76+</option></select></label>
+                        <label>External ranking<select v-model="rankingFilter"><option value="all">All levels</option><option value="ranked">Ranked on AREDL or IDL</option><option value="aredl">AREDL ranked</option><option value="idl">IDL ranked</option><option value="unranked">Unranked on both</option></select></label>
+                        <label>Victors<select v-model="victoryFilter"><option value="all">All levels</option><option value="with">Has a victor</option><option value="without">No victors yet</option></select></label>
+                    </div>
+                    <div v-if="recentlyViewedLevels.length" class="list-recently-viewed">
+                        <span>Recently viewed</span>
+                        <button v-for="item in recentlyViewedLevels" :key="item.path" type="button" @click="setSelected(item.index)">{{ item.name }}</button>
+                    </div>
+                    <div v-if="recentChanges.length" class="list-recent-changes">
+                        <span>Recently updated</span>
+                        <router-link v-for="item in recentChanges.slice(0,3)" :key="item.id" :to="'/level/' + item.level_key">{{ item.level_name }} · {{ item.event_type === 'added' ? 'added' : item.event_type === 'removed' ? 'removed' : 'moved' }}</router-link>
+                        <router-link to="/changelog">All updates ↗</router-link>
+                    </div>
                 </section>
                 <table class="list" v-if="list">
                     <tr v-for="item in visibleList" :key="item.level?.path || item.index">
@@ -60,7 +79,7 @@ export default {
             <div class="level-container" :style="levelBackgroundStyle">
                 <div class="level-background-image" aria-hidden="true"></div>
                 <div class="level" v-if="level" :key="level.path">
-                    <div class="level-heading"><h1>{{ level.name }}</h1><button class="detail-favorite" type="button" :class="{ saved: favorites.includes(level.path) }" @click="toggleFavorite(level.path)">{{ favorites.includes(level.path) ? '★ Saved' : '☆ Favorite' }}</button></div>
+                    <div class="level-heading"><h1>{{ level.name }}</h1><div class="level-heading-actions"><button type="button" class="qol-inline-button" @click="copyLevelLink">Copy link</button><button type="button" class="qol-inline-button" @click="goCompare">Compare</button><button class="detail-favorite" type="button" :class="{ saved: favorites.includes(level.path) }" @click="toggleFavorite(level.path)">{{ favorites.includes(level.path) ? '★ Saved' : '☆ Favorite' }}</button></div></div>
                     <div v-if="level.path === 'aquaticauroras' || level.aredlRank || level.idlRank" class="aredl-placement-badges">
                         <span v-if="level.path === 'aquaticauroras' || level.aredlRank" class="aredl-rank-badge">{{ level.path === 'aquaticauroras' ? 'free demon' : 'AREDL #' + level.aredlRank }}</span>
                         <span v-if="level.idlRank" class="idl-rank-badge">IDL {{ level.idlTier }} #{{ level.idlRank }}</span>
@@ -116,7 +135,11 @@ export default {
                             </li>
                         </ol>
                     </section>
-                    <h2>Records</h2>
+                    <div class="qol-record-toolbar">
+                        <h2>Records</h2>
+                        <label class="qol-record-search"><span>⌕</span><input v-model.trim="recordSearch" type="search" placeholder="Find a player..." aria-label="Filter records by player"></label>
+                        <select v-model="recordFilter" aria-label="Filter record type"><option value="all">All records</option><option value="victories">Victories only</option><option value="progress">Progress only</option></select>
+                    </div>
                     <p v-if="selected + 1 <= 75"><strong>{{ level.percentToQualify }}%</strong> or better to qualify</p>
                     <p v-else>This level is in the Legacy section and does not accept new records.</p>
                     <table class="records interactive-records">
@@ -124,7 +147,7 @@ export default {
                             <th><button type="button" @click="sortRecords('percent')">Progress / points {{ recordSortKey === 'percent' ? (recordSortDirection === 'asc' ? '↑' : '↓') : '↕' }}</button></th>
                             <th><button type="button" @click="sortRecords('id')">Player ID {{ recordSortKey === 'id' ? (recordSortDirection === 'asc' ? '↑' : '↓') : '↕' }}</button></th>
                             <th><button type="button" @click="sortRecords('user')">Player {{ recordSortKey === 'user' ? (recordSortDirection === 'asc' ? '↑' : '↓') : '↕' }}</button></th>
-                            <th>Proof</th><th>Details</th>
+                            <th>Proof</th><th>Date</th><th>Details</th>
                         </tr></thead>
                         <tbody>
                             <template v-for="record in sortedRecords" :key="recordKey(record)">
@@ -132,13 +155,13 @@ export default {
                                     <td class="percent"><strong>{{ record.percent }}%</strong><small>{{ score(selected + 1, record.percent, level.percentToQualify) }} pts</small></td>
                                     <td class="record-id">{{ record.playerId || record.player_id || record.accountId || record.account_id || '—' }}</td>
                                     <td class="user"><span class="player-avatar">{{ String(record.user || '?').slice(0, 1).toUpperCase() }}</span>
-                                        <a v-if="record.profileUrl || record.profile_url || record.playerUrl || record.player_url" :href="record.profileUrl || record.profile_url || record.playerUrl || record.player_url" target="_blank" rel="noopener noreferrer" class="type-label-lg">{{ record.user }}</a>
-                                        <span v-else class="type-label-lg">{{ record.user }}</span>
+                                        <router-link class="type-label-lg" :to="'/player/' + encodeURIComponent(record.user || '')">{{ record.user }}</router-link>
                                     </td>
                                     <td><a v-if="record.link" :href="record.link" target="_blank" rel="noopener noreferrer">Watch ↗</a><span v-else>—</span></td>
+                                    <td>{{ formatDate(record.createdAt) }}</td>
                                     <td><button type="button" class="record-expand" @click="toggleRecordDetails(record)" :aria-expanded="expandedRecordKey === recordKey(record)">{{ expandedRecordKey === recordKey(record) ? 'Hide' : 'View' }}</button></td>
                                 </tr>
-                                <tr v-if="expandedRecordKey === recordKey(record)" class="record-expanded"><td colspan="5">
+                                <tr v-if="expandedRecordKey === recordKey(record)" class="record-expanded"><td colspan="6">
                                     <span v-if="record.hz">FPS: {{ record.hz }}</span><span v-if="record.mobile">Mobile player</span>
                                     <span v-if="record.device">Device: {{ record.device }}</span>
                                     <span v-if="!record.hz && !record.mobile && !record.device">No additional record details.</span>
@@ -199,6 +222,13 @@ export default {
         loading: true,
         selected: 0,
         searchQuery: '',
+        showAdvancedFilters: false,
+        placementFilter: 'all',
+        rankingFilter: 'all',
+        victoryFilter: 'all',
+        recordSearch: '',
+        recordFilter: 'all',
+        recentChanges: [],
         favorites: readStoredArray('snagd-favorites'),
         recentlyViewed: readStoredArray('snagd-recent-levels'),
         recordSortKey: 'percent',
@@ -221,6 +251,11 @@ export default {
         visibleList(items) {
             if (items.length && !items.some(item => item.index === this.selected)) this.setSelected(items[0].index);
         },
+        '$route.params.levelKey'(path) {
+            if (!path || !this.list.length) return;
+            const index = this.list.findIndex(([level]) => level?.path === path);
+            if (index >= 0 && index !== this.selected) this.setSelected(index, false);
+        },
     },
     computed: {
         level() {
@@ -231,10 +266,15 @@ export default {
             return key === 'aquaticauroras';
         },
         sortedRecords() {
-            const records = [...(this.level?.records || [])];
+            const query = this.recordSearch.toLowerCase();
             const direction = this.recordSortDirection === 'asc' ? 1 : -1;
+            const records = [...(this.level?.records || [])].filter(record => {
+                if (this.recordFilter === 'victories' && Number(record.percent) < 100) return false;
+                if (this.recordFilter === 'progress' && Number(record.percent) >= 100) return false;
+                return !query || String(record.user || '').toLowerCase().includes(query);
+            });
             return records.sort((a, b) => {
-                const get = record => this.recordSortKey === 'percent' ? Number(record.percent) : this.recordSortKey === 'id' ? Number(record.playerId || record.player_id || record.accountId || record.account_id || 0) : String(record.user || '').toLowerCase();
+                const get = record => this.recordSortKey === 'percent' ? Number(record.percent) : this.recordSortKey === 'id' ? Number(record.playerId || record.player_id || record.accountId || record.account_id || 0) : this.recordSortKey === 'date' ? new Date(record.createdAt || 0).getTime() : String(record.user || '').toLowerCase();
                 const av = get(a), bv = get(b);
                 return (typeof av === 'string' ? av.localeCompare(bv) : av - bv) * direction;
             });
@@ -244,16 +284,34 @@ export default {
             return this.list.map(([level, err], index) => ({ level, err, index })).filter(item => {
                 const level = item.level;
                 if (!level) return false;
+                if (this.placementFilter === 'main' && indexOfLevel(item.index) > 75) return false;
+                if (this.placementFilter === 'legacy' && indexOfLevel(item.index) <= 75) return false;
+                const aredl = !!level.aredlRank;
+                const idl = !!level.idlRank;
+                if (this.rankingFilter === 'ranked' && !aredl && !idl) return false;
+                if (this.rankingFilter === 'aredl' && !aredl) return false;
+                if (this.rankingFilter === 'idl' && !idl) return false;
+                if (this.rankingFilter === 'unranked' && (aredl || idl)) return false;
+                const victors = (level.records || []).filter(record => Number(record.percent) >= 100).length;
+                if (this.victoryFilter === 'with' && !victors) return false;
+                if (this.victoryFilter === 'without' && victors) return false;
                 if (!query) return true;
                 const searchable = [
                     level.name,
                     level.author,
-                    ...(level.creators || []),
+                    ...(Array.isArray(level.creators) ? level.creators : [level.creators || '']),
                     level.verifier,
                     level.publisher,
                 ].join(' ').toLowerCase();
                 return searchable.includes(query);
             });
+        },
+        recentlyViewedLevels() {
+            return this.recentlyViewed.map(path => {
+                const index = this.list.findIndex(([level]) => level?.path === path);
+                const level = index >= 0 ? this.list[index][0] : null;
+                return level ? { path, index, name: level.name } : null;
+            }).filter(Boolean).slice(0, 5);
         },
         levelBackgroundStyle() {
             const url = this.level?.background_image || this.youtubeThumbnail(this.level?.verification);
@@ -272,9 +330,14 @@ export default {
         },
     },
     async mounted() {
-        // Hide loading spinner
+        // Hide loading spinner after the list data is ready.
         this.list = await fetchList();
         this.editors = await fetchEditors();
+        const routeLevelKey = this.$route?.params?.levelKey;
+        if (routeLevelKey && this.list) {
+            const routeIndex = this.list.findIndex(([level]) => level?.path === routeLevelKey);
+            if (routeIndex >= 0) this.selected = routeIndex;
+        }
         const [{ data: sessionData }, { data: profileData, error: profileError }] = await Promise.all([
             supabase.auth.getSession(),
             supabase.from('snagd_site_profile').select('avatar_url').eq('id', 1).maybeSingle(),
@@ -311,7 +374,14 @@ export default {
         }
 
         this.loading = false;
-        if (this.level?.path) this.setSelected(this.selected);
+        if (this.level?.path) this.setSelected(this.selected, false);
+        window.addEventListener('keydown', this.onLevelKeydown);
+        try {
+            const { data: changes } = await supabase.from('snagd_placement_history')
+                .select('id, level_key, level_name, event_type, changed_at')
+                .order('changed_at', { ascending: false }).limit(5);
+            this.recentChanges = changes || [];
+        } catch (error) { console.warn('Could not load recent list changes:', error); }
 
         // Refresh AREDL placements on load and every 15 minutes.
         await Promise.all([this.refreshAredlRanks(), this.refreshIdlRanks()]);
@@ -336,6 +406,7 @@ export default {
             .subscribe();
     },
     beforeUnmount() {
+        window.removeEventListener('keydown', this.onLevelKeydown);
         if (this.aredlRefreshInterval) {
             clearInterval(this.aredlRefreshInterval);
             this.aredlRefreshInterval = null;
@@ -447,13 +518,46 @@ export default {
                 console.warn('Could not refresh IDL placements:', error);
             }
         },
-        setSelected(index) {
+        setSelected(index, navigate = true) {
             if (!this.list[index]?.[0]) return;
             this.selected = index;
             const path = this.list[index][0].path;
             if (path !== this.placementHistoryPath) this.loadPlacementHistory(path);
             this.recentlyViewed = [path, ...this.recentlyViewed.filter(item => item !== path)].slice(0, 8);
             localStorage.setItem('snagd-recent-levels', JSON.stringify(this.recentlyViewed));
+            if (navigate && (this.$route.name !== 'level' || this.$route.params.levelKey !== path)) {
+                this.$router.replace({ name: 'level', params: { levelKey: path } }).catch(() => {});
+            }
+        },
+        async copyLevelLink() {
+            if (!this.level?.path) return;
+            const url = window.location.origin + window.location.pathname + '#/level/' + encodeURIComponent(this.level.path);
+            try {
+                await navigator.clipboard.writeText(url);
+                this.message = 'Level link copied.';
+            } catch { this.message = 'Copy failed. You can copy this URL: ' + url; }
+        },
+        goCompare() {
+            if (this.level?.path) this.$router.push({ name: 'compare', query: { first: this.level.path } });
+        },
+        onLevelKeydown(event) {
+            if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+            const target = event.target;
+            if (target && (['INPUT','TEXTAREA','SELECT','BUTTON'].includes(target.tagName) || target.isContentEditable)) return;
+            if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+            const items = this.visibleList;
+            if (!items.length) return;
+            const current = items.findIndex(item => item.index === this.selected);
+            const next = Math.max(0, Math.min(items.length - 1, (current < 0 ? 0 : current) + (event.key === 'ArrowDown' ? 1 : -1)));
+            if (items[next]) {
+                event.preventDefault();
+                this.setSelected(items[next].index);
+            }
+        },
+        formatDate(value) {
+            if (!value) return '—';
+            const date = new Date(value);
+            return Number.isNaN(date.getTime()) ? '—' : date.toLocaleDateString();
         },
         toggleFavorite(path) {
             this.favorites = this.favorites.includes(path) ? this.favorites.filter(item => item !== path) : [...this.favorites, path];
