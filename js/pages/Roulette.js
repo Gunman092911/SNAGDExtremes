@@ -1,4 +1,4 @@
-import { fetchList } from '../content.js';
+import { fetchList } from '../content.js?v=snalist-public-records-20261129';
 import { getThumbnailFromId, getYoutubeIdFromUrl, shuffle } from '../util.js';
 
 import Spinner from '../components/Spinner.js';
