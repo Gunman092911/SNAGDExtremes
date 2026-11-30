@@ -1,7 +1,56 @@
 import { supabase } from '../supabase.js';
 import { fetchList } from '../content.js?v=snalist-public-records-20261129';
 
+// Reject the protected level name and close variants before they reach the database.
+function aquaticAurorasDistance(left, right) {
+    const rows = Array.from({ length: left.length + 1 }, () => []);
+    for (let i = 0; i <= left.length; i++) rows[i][0] = i;
+    for (let j = 0; j <= right.length; j++) rows[0][j] = j;
+    for (let i = 1; i <= left.length; i++) {
+        for (let j = 1; j <= right.length; j++) {
+            const cost = left[i - 1] === right[j - 1] ? 0 : 1;
+            rows[i][j] = Math.min(rows[i - 1][j] + 1, rows[i][j - 1] + 1, rows[i - 1][j - 1] + cost);
+        }
+    }
+    return rows[left.length][right.length];
+}
+
+function resemblesAquaticAuroras(value) {
+    const replacements = { '0': 'o', '1': 'i', '3': 'e', '4': 'a', '5': 's', '7': 't', '8': 'b' };
+    const normalized = String(value || '').toLowerCase()
+        .replace(/[0134578]/g, digit => replacements[digit])
+        .replace(/(.)\\1+/g, '$1');
+    const compact = normalized.replace(/[^a-z0-9]/g, '');
+    const target = 'aquaticauroras';
+
+    if (compact.includes(target)) return true;
+    if (compact.length >= 11 && compact.length <= 17 && aquaticAurorasDistance(compact, target) <= 2) return true;
+
+    const tokens = normalized.match(/[a-z0-9]+/g) || [];
+    let hasAquatic = false;
+    let hasAuroras = false;
+
+    for (let i = 0; i < tokens.length; i++) {
+        const token = tokens[i];
+        if (token.startsWith('aqua') || (token.length >= 5 && token.length <= 10 && aquaticAurorasDistance(token, 'aquatic') <= 2)) {
+            hasAquatic = true;
+        }
+        if (token.startsWith('aur') || (token.length >= 5 && token.length <= 10 && aquaticAurorasDistance(token, 'auroras') <= 2)) {
+            hasAuroras = true;
+        }
+        let phrase = '';
+        for (let j = i; j < Math.min(i + 3, tokens.length); j++) {
+            phrase += tokens[j];
+            if (phrase.length >= 10 && phrase.length <= 18 && aquaticAurorasDistance(phrase, target) <= 3) {
+                return true;
+            }
+        }
+    }
+    return hasAquatic && hasAuroras;
+}
+
 export default {
+
     template: `
         <main class="submission-page">
             <section class="submission-panel">
@@ -83,6 +132,7 @@ export default {
         async requestLevel() {
             this.error = ''; this.success = '';
             const id = Number(this.levelRequest.id);
+            if (resemblesAquaticAuroras(this.levelRequest.name)) { this.error = 'Aquatic Auroras and names resembling it cannot be requested.'; return; }
             if (!this.levelRequest.name.trim() || !this.levelRequest.verifier.trim() || !this.levelRequest.verification.trim()) {
                 this.error = 'Please complete all required level request fields.'; return;
             }
@@ -109,6 +159,7 @@ export default {
             this.error = ''; this.success = '';
             const level = this.levels.find(item => item.key === this.form.levelKey);
             if (!level) { this.error = 'Please select a valid level.'; return; }
+            if (resemblesAquaticAuroras(level.name) || resemblesAquaticAuroras(level.key)) { this.error = 'Aquatic Auroras and levels resembling it cannot be submitted.'; return; }
             // Completions only: 100% is fixed here and enforced again by the database.
             this.sending = true;
             try {
