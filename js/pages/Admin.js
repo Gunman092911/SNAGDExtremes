@@ -174,6 +174,12 @@ export default {
                             <p><a :href="item.proof_url" target="_blank" rel="noopener">Open video proof</a></p>
                             <p v-if="item.raw_footage_url"><a :href="item.raw_footage_url" target="_blank" rel="noopener">Open raw footage</a></p>
                             <p v-if="item.notes">{{ item.notes }}</p>
+                            <div v-if="item.response_notes || item.response_proof_url" class="admin-player-response">
+                                <strong>Player response</strong>
+                                <p v-if="item.response_notes">{{ item.response_notes }}</p>
+                                <p v-if="item.response_proof_url"><a :href="item.response_proof_url" target="_blank" rel="noopener">Open updated proof ↗</a></p>
+                                <small v-if="item.responded_at">Sent {{ new Date(item.responded_at).toLocaleString() }}</small>
+                            </div>
                             <small>Submitted {{ new Date(item.created_at).toLocaleString() }}</small>
                             <label class="admin-review-note">Moderator note / request for more proof
                                 <textarea v-model.trim="item.reviewer_notes" maxlength="1000" rows="2" placeholder="Explain the decision or what additional proof is needed..."></textarea>
