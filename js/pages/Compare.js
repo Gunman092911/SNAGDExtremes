@@ -22,8 +22,39 @@ export default {
     },
     async mounted() {
         try {
-            const list=await fetchList(); if(!list) throw new Error('Could not load levels.');
-            this.list=list.filter(([level])=>!!level);
+            const [rawList, aredlResult, idlResult] = await Promise.all([
+                fetchList(),
+                fetch('https://api.aredl.net/v2/api/aredl/levels', { headers: { Accept: 'application/json' } })
+                    .then(response => response.ok ? response.json() : Promise.reject(new Error('AREDL returned ' + response.status)))
+                    .catch(error => { console.warn('Comparison AREDL data unavailable:', error); return null; }),
+                fetch('./data/idl-levels.json', { cache: 'no-cache' })
+                    .then(response => response.ok ? response.json() : Promise.reject(new Error('IDL snapshot unavailable')))
+                    .catch(() => fetch('https://insanedemonlist.com/api/levels', { headers: { Accept: 'application/json' }, cache: 'no-cache' })
+                        .then(response => response.ok ? response.json() : Promise.reject(new Error('IDL returned ' + response.status)))
+                        .catch(error => { console.warn('Comparison IDL data unavailable:', error); return null; })),
+            ]);
+            if(!rawList) throw new Error('Could not load levels.');
+            const arrayFrom = payload => Array.isArray(payload) ? payload : (payload?.data || payload?.levels || payload?.items || payload?.results || []);
+            const normalize = value => String(value || '').toLowerCase().replace(/\([^)]*\)/g,' ').replace(/[^a-z0-9]/g,'');
+            const aredlById = new Map(), aredlByName = new Map(), idlByName = new Map();
+            for(const item of arrayFrom(aredlResult)){
+                const id=item.level_id ?? item.gd_level_id ?? item.gd_id ?? item.levelId ?? item.id;
+                const rank=Number(item.position ?? item.rank ?? item.placement);
+                if(!Number.isFinite(rank)||rank<=0) continue;
+                if(id!==null && id!==undefined) aredlById.set(String(id),rank);
+                const name=normalize(item.name ?? item.title ?? item.level_name);
+                if(name) aredlByName.set(name,rank);
+            }
+            for(const item of arrayFrom(idlResult)){
+                const rank=Number(item.position ?? item.rank ?? item.placement);
+                const name=normalize(item.name ?? item.title ?? item.level_name);
+                if(name && Number.isFinite(rank) && rank>0) idlByName.set(name,rank);
+            }
+            this.list=rawList.filter(([level])=>!!level).map(([level,error])=>{
+                const aredlRank=aredlById.get(String(level.id)) ?? aredlByName.get(normalize(level.name)) ?? null;
+                const idlRank=idlByName.get(normalize(level.name)) ?? null;
+                return [{...level,aredlRank,idlRank,idlTier:idlRank===null?null:idlRank<=75?'Main':idlRank<=150?'Extended':'Legacy'},error];
+            });
             this.firstKey=this.$route.query.first || this.list[0]?.[0]?.path || '';
             this.secondKey=this.$route.query.second || this.list[1]?.[0]?.path || this.firstKey;
         } catch(error) { this.error=error.message || 'Could not load comparison data.'; }
