@@ -1,5 +1,5 @@
 import { supabase } from '../supabase.js';
-import { fetchList } from '../content.js';
+import { fetchList } from '../content.js?v=snalist-public-records-20261129';
 
 export default {
     template: `
