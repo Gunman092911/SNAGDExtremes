@@ -17,7 +17,7 @@ export default {
         try {
             const [list, profileResult] = await Promise.all([
                 fetchList(),
-                supabase.from('snagd_user_profiles').select('display_name, avatar_url'),
+                supabase.from('snagd_user_profiles').select('display_name, avatar_url, bio'),
             ]);
             if (!list) throw new Error('The level list could not be loaded.');
             const profiles = profileResult.error ? [] : (profileResult.data || []);
