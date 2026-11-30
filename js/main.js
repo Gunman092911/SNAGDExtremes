@@ -1,4 +1,4 @@
-import { store } from './store.js?v=snalist-settings-panel-20261130';
+import { store } from './store.js?v=snalist-avatar-accessibility-20261130';
 import routes from './routes.js?v=snalist-completion-only-20261130';
 import { supabase, authRecoveryReady } from './supabase.js';
 
@@ -44,3 +44,4 @@ router.isReady().then(() => {
     const params = new URLSearchParams(window.location.search);
     if (params.get('reset-password') === '1') router.replace('/reset-password');
 });
+
