@@ -161,7 +161,7 @@ export default {
         },
         statusLabel(item){if(item.responded_at && item.status==='needs_info') return 'Response sent';const status=item.status;return status==='approved'?'Accepted':status==='rejected'?'Rejected':status==='under_review'?'Under consideration':status==='needs_info'?'More proof requested':'Pending review';},
         statusHelp(item){if(item.responded_at && item.status==='needs_info') return 'Your response is waiting for staff to review it.';const status=item.status;return status==='needs_info'?'Staff requested additional proof or clarification.':status==='under_review'?'A moderator is reviewing this submission.':status==='approved'?'This record has been accepted.':status==='rejected'?'This submission was declined.':'Waiting for a moderator to review this submission.';},
-        formatDate(value){return value?new Date(value).toLocaleString():'â€”';},
+        formatDate(value){return value?new Date(value).toLocaleString():'—';},
     },
     template:`
         <main class="qol-page"><section class="qol-shell">
@@ -195,14 +195,14 @@ export default {
                                 <img :src="avatarPreview" :style="cropPreviewStyle()" alt="Crop preview">
                             </div>
                             <label class="avatar-zoom">Zoom <input type="range" min="1" max="3" step="0.01" v-model.number="avatarZoom"></label>
-                            <button class="qol-button" type="button" @click="uploadAvatar" :disabled="busy">{{busy?'Uploadingâ€¦':'Crop and save picture'}}</button>
+                            <button class="qol-button" type="button" @click="uploadAvatar" :disabled="busy">{{busy?'Uploading…':'Crop and save picture'}}</button>
                         </div>
                     </section>
                     <div class="qol-form">
                         <label>Public display name<input v-model.trim="displayName" maxlength="32"></label>
                         <label>Biography <textarea v-model.trim="bio" maxlength="240" rows="3" placeholder="A little about your Geometry Dash journey..."></textarea><small>{{ bio.length }}/240 characters</small></label>
                         <button class="qol-button" type="button" @click="saveProfile" :disabled="busy">Save profile</button>
-                        <router-link v-if="playerProfileUrl" :to="playerProfileUrl">View public stats profile â†—</router-link>
+                        <router-link v-if="playerProfileUrl" :to="playerProfileUrl">View public stats profile ↗</router-link>
                     </div>
                 </div>
                 <p v-if="notification" class="qol-notification-banner" role="status">{{ notification }}</p>
@@ -212,14 +212,14 @@ export default {
                     <tbody><tr v-for="item in submissions" :key="item.id"><td>{{item.level_name}}</td><td>{{item.percent}}%</td>
                     <td><span class="qol-status" :class="item.responded_at && item.status==='needs_info' ? 'under_review' : item.status">{{statusLabel(item)}}</span><small class="qol-status-help">{{statusHelp(item)}}</small><p v-if="item.reviewer_notes" class="qol-reviewer-note">{{item.reviewer_notes}}</p>
                         <p v-if="item.response_notes" class="qol-reviewer-note"><strong>Your response:</strong> {{item.response_notes}}</p>
-                        <p v-if="item.response_proof_url" class="qol-reviewer-note"><a :href="item.response_proof_url" target="_blank" rel="noopener">Open updated proof â†—</a></p>
+                        <p v-if="item.response_proof_url" class="qol-reviewer-note"><a :href="item.response_proof_url" target="_blank" rel="noopener">Open updated proof ↗</a></p>
                         <div v-if="item.status==='needs_info' && !item.responded_at" class="qol-response-form">
                             <label>Your response<textarea v-model.trim="item.response_notes" maxlength="1000" rows="2" placeholder="Reply to the moderator..."></textarea></label>
                             <label>Updated proof link<input v-model.trim="item.response_proof_url" type="url" placeholder="https://..."></label>
                             <button class="qol-button" type="button" @click="respondToRequest(item)" :disabled="busy">Send response</button>
                         </div></td>
                     <td>{{formatDate(item.created_at)}}</td><td>{{formatDate(item.reviewed_at)}}</td>
-                    <td><a :href="item.proof_url" target="_blank" rel="noopener">Watch â†—</a></td></tr></tbody>
+                    <td><a :href="item.proof_url" target="_blank" rel="noopener">Watch ↗</a></td></tr></tbody>
                 </table></div>
                 <button class="qol-button qol-button-subtle" type="button" @click="logout">Sign out</button>
             </template>
@@ -228,4 +228,3 @@ export default {
         </section></main>
     `,
 };
-
