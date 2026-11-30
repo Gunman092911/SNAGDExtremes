@@ -1777,3 +1777,15 @@ header .theme-trigger {
     .qol-response-form { min-width:0; }
     .qol-directory-player > small { max-width:12rem; }
 }
+
+.qol-notification-banner {
+    margin: .6rem 0 1rem;
+    padding: .8rem .95rem;
+    border: 1px solid color-mix(in srgb, var(--color-primary) 28%, transparent);
+    border-radius: .7rem;
+    background: var(--snagd-accent-soft);
+    color: var(--color-on-background);
+    font-size: .8rem;
+    font-weight: 650;
+    line-height: 1.5;
+}
