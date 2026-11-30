@@ -1,4 +1,4 @@
-import { store } from './store.js?v=snagd-store-singleton-20261201';
+import { store } from './store.js?v=snagd-theme-switch-20261202';
 import routes from './routes.js?v=snagd-settings-store-fix-20261201';
 import { supabase, authRecoveryReady } from './supabase.js';
 
@@ -44,4 +44,3 @@ router.isReady().then(() => {
     const params = new URLSearchParams(window.location.search);
     if (params.get('reset-password') === '1') router.replace('/reset-password');
 });
-
