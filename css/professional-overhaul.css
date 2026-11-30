@@ -659,3 +659,43 @@ main.page-leaderboard-container .page-leaderboard .player .table tr td:not(:last
     main.page-leaderboard-container .page-leaderboard .player .table p,
     main.page-leaderboard-container .page-leaderboard .player .table a { font-size:.78rem; }
 }
+
+/* Favorite controls: one quick-save star per level, with a restrained, anchored hover animation. */
+.page-list .list .level > .favorite-toggle {
+    transform:translateY(-50%) scale(1);
+    transform-origin:center;
+    transition:
+        transform .18s cubic-bezier(.2,.8,.2,1),
+        background-color .18s ease,
+        border-color .18s ease,
+        color .18s ease,
+        box-shadow .18s ease;
+}
+.page-list .list .level > .favorite-toggle:hover {
+    transform:translateY(-50%) scale(1.1);
+    border-color:var(--snagd-accent-border);
+    background:var(--snagd-accent-soft);
+    color:var(--color-primary);
+    box-shadow:0 4px 12px rgb(106 88 220 / 16%);
+}
+.page-list .list .level > .favorite-toggle:active {
+    transform:translateY(-50%) scale(.92);
+}
+.page-list .list .level > .favorite-toggle svg {
+    transition:transform .2s cubic-bezier(.2,.8,.2,1),fill .18s ease;
+}
+.page-list .list .level > .favorite-toggle:hover svg {
+    transform:rotate(-8deg) scale(1.04);
+}
+.page-list .list .level > .favorite-toggle.saved {
+    border-color:var(--snagd-accent-border);
+    background:var(--snagd-accent-soft);
+    color:var(--color-primary);
+}
+@media (prefers-reduced-motion:reduce) {
+    .page-list .list .level > .favorite-toggle,
+    .page-list .list .level > .favorite-toggle svg {
+        transition:none !important;
+    }
+}
+
