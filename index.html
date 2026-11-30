@@ -34,7 +34,7 @@
         <link rel="stylesheet" type="text/css" href="./css/professional-overhaul.css?v=snagd-theme-switch-20261202" />
         <script src="https://unpkg.com/vue@3.2.31/dist/vue.global.js"></script>
         <script src="https://unpkg.com/vue-router@4.0.14/dist/vue-router.global.prod.js"></script>
-        <script type="module" src="./js/main.js?v=snagd-leaderboard-restore-20261130"></script>
+        <script type="module" src="./js/main.js?v=snagd-leaderboard-restore2-20261130"></script>
     </head>
     <body id="app">
         <header :class="{ dark: store.dark }" :style="store.themeStyle">
@@ -45,8 +45,8 @@
                 <router-link class="nav__tab" to="/">
                     <span class="type-label-lg">List</span>
                 </router-link>
-                <router-link class="nav__tab" to="/players">
-                    <span class="type-label-lg">Player Stats</span>
+                <router-link class="nav__tab" to="/leaderboard">
+                    <span class="type-label-lg">Leaderboard</span>
                 </router-link>
                 <router-link class="nav__tab" to="/roulette">
                     <span class="type-label-lg">Roulette</span>
@@ -60,6 +60,7 @@
                 <details class="nav__more">
                     <summary class="nav__tab nav__more-trigger">More <svg class="nav-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
                     <div class="nav__more-menu">
+                        <router-link to="/players">Player Stats</router-link>
                         <router-link to="/records">Record browser</router-link>
                         <router-link to="/compare">Compare levels</router-link>
                         <router-link to="/time-machine">Time Machine</router-link>
