@@ -148,7 +148,7 @@ export default {
                             <th><button type="button" @click="sortRecords('percent')">Progress / points {{ recordSortKey === 'percent' ? (recordSortDirection === 'asc' ? '↑' : '↓') : '↕' }}</button></th>
                             <th><button type="button" @click="sortRecords('id')">Player ID {{ recordSortKey === 'id' ? (recordSortDirection === 'asc' ? '↑' : '↓') : '↕' }}</button></th>
                             <th><button type="button" @click="sortRecords('user')">Player {{ recordSortKey === 'user' ? (recordSortDirection === 'asc' ? '↑' : '↓') : '↕' }}</button></th>
-                            <th>Proof</th><th><button type="button" @click="sortRecords('date')">Date {{ recordSortKey === 'date' ? (recordSortDirection === 'asc' ? '↑' : '↓') : '↕' }}</button></th><th>Details</th>
+                            <th>Proof</th><th><button type="button" @click="sortRecords('date')">Submitted {{ recordSortKey === 'date' ? (recordSortDirection === 'asc' ? '↑' : '↓') : '↕' }}</button></th><th>Details</th>
                         </tr></thead>
                         <tbody>
                             <template v-for="record in sortedRecords" :key="recordKey(record)">
