@@ -164,7 +164,7 @@ export default {
                     </section>
 
                     <section v-if="activeAdminTab === 'submissions'" class="admin-section admin-submissions-section">
-                    <div class="admin-page-heading"><div><span class="admin-eyebrow">RECORD MODERATION</span><h2>Pending Submissions ({{ submissions.length }})</h2></div><span class="admin-section-chip">{{ submissions.length }} PENDING</span></div>
+                    <div class="admin-page-heading"><div><span class="admin-eyebrow">RECORD MODERATION</span><h2>Submission Review ({{ submissions.length }})</h2></div><span class="admin-section-chip">ACTIVE REVIEWS</span></div>
                     <p v-if="loading">Loading submissions...</p>
                     <p v-else-if="!submissions.length">There are no pending submissions.</p>
                     <article v-for="item in submissions" :key="item.id" class="submission-card">
@@ -175,8 +175,14 @@ export default {
                             <p v-if="item.raw_footage_url"><a :href="item.raw_footage_url" target="_blank" rel="noopener">Open raw footage</a></p>
                             <p v-if="item.notes">{{ item.notes }}</p>
                             <small>Submitted {{ new Date(item.created_at).toLocaleString() }}</small>
+                            <label class="admin-review-note">Moderator note / request for more proof
+                                <textarea v-model.trim="item.reviewer_notes" maxlength="1000" rows="2" placeholder="Explain the decision or what additional proof is needed..."></textarea>
+                            </label>
                         </div>
                         <div class="submission-actions">
+                            <span class="qol-status" :class="item.status">{{ item.status === 'under_review' ? 'Under consideration' : item.status === 'needs_info' ? 'Needs more proof' : 'Pending' }}</span>
+                            <button class="btn btn-secondary" @click="review(item, 'under_review')" :disabled="busy">Under consideration</button>
+                            <button class="btn btn-secondary" @click="review(item, 'needs_info')" :disabled="busy">Request more proof</button>
                             <button class="btn" @click="review(item, 'approved')" :disabled="busy">Approve</button>
                             <button class="btn btn-danger" @click="review(item, 'rejected')" :disabled="busy">Reject</button>
                         </div>
@@ -931,7 +937,7 @@ export default {
         },
         async loadSubmissions() {
             this.loading = true;
-            const { data, error } = await supabase.from('snagd_submissions').select('*').eq('status', 'pending').order('created_at', { ascending: true });
+            const { data, error } = await supabase.from('snagd_submissions').select('*').in('status', ['pending', 'under_review', 'needs_info']).order('created_at', { ascending: true });
             if (error) this.error = error.message;
             else this.submissions = data || [];
             this.loading = false;
@@ -1072,21 +1078,39 @@ export default {
             } finally { this.busy = false; }
         },
         async review(item, status) {
-            this.error = ''; this.message = ''; this.busy = true;
+            this.error = ''; this.message = '';
+            const reviewerNotes = String(item.reviewer_notes || '').trim();
+            if (status === 'needs_info' && !reviewerNotes) {
+                this.error = 'Add a moderator note explaining what additional proof is needed.';
+                return;
+            }
+            this.busy = true;
             try {
-                const { error } = await supabase.from('snagd_submissions').update({ status, reviewed_at: new Date().toISOString() }).eq('id', item.id);
+                const terminal = status === 'approved' || status === 'rejected';
+                const { error } = await supabase.from('snagd_submissions').update({
+                    status,
+                    reviewer_notes: reviewerNotes || null,
+                    reviewed_at: terminal ? new Date().toISOString() : null,
+                    requested_changes_at: status === 'needs_info' ? new Date().toISOString() : null,
+                }).eq('id', item.id);
                 if (error) throw error;
-                const announcementSent = await this.announceActivity({
-                    eventType: status === 'approved' ? 'record_added' : 'record_rejected',
-                    username: item.username,
-                    levelName: item.level_name,
-                    percent: item.percent,
-                    proofUrl: item.proof_url,
-                });
-                this.message = (status === 'approved'
-                    ? 'Record approved. It will appear on the public list.'
-                    : 'Submission rejected.') +
-                    (announcementSent ? ' Discord announcement sent!' : ' Discord announcement failed.');
+                if (terminal) {
+                    const announcementSent = await this.announceActivity({
+                        eventType: status === 'approved' ? 'record_added' : 'record_rejected',
+                        username: item.username,
+                        levelName: item.level_name,
+                        percent: item.percent,
+                        proofUrl: item.proof_url,
+                    });
+                    this.message = (status === 'approved'
+                        ? 'Record approved. It will appear on the public list.'
+                        : 'Submission rejected.') +
+                        (announcementSent ? ' Discord announcement sent!' : ' Discord announcement failed.');
+                } else {
+                    this.message = status === 'needs_info'
+                        ? 'Additional proof requested. The note is visible in the player submission tracker.'
+                        : 'Submission marked as under consideration.';
+                }
                 await this.loadSubmissions();
             } catch (error) {
                 this.error = error.message || 'Could not update this submission.';
