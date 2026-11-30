@@ -81,7 +81,7 @@
             <transition name="tab-fade" mode="out-in">
                 <component
                     :is="Component"
-                    :key="$route.name || $route.path"
+                    :key="$route.name === 'level' || $route.name === 'list' ? 'list' : ($route.name || $route.path)"
                     :class="{ dark: store.dark }"
                     :style="store.themeStyle"
                 ></component>
