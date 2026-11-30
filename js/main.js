@@ -1,5 +1,5 @@
 import { store } from './store.js?v=snagd-theme-switch-20261202';
-import routes from './routes.js?v=snagd-settings-store-fix-20261201';
+import routes from './routes.js?v=snagd-icons-20261202';
 import { supabase, authRecoveryReady } from './supabase.js';
 
 // Finish exchanging a password-recovery code before the app checks auth state.
