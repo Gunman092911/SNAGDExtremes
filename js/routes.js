@@ -1,4 +1,4 @@
-import List from './pages/List.js?v=snagd-icons-final2-20261202';
+import List from './pages/List.js?v=snagd-icons-final2-20261202';\nimport Leaderboard from './pages/Leaderboard.js?v=snagd-leaderboard-restore-20261130';
 import Roulette from './pages/Roulette.js?v=snalist-public-safe-20261129';
 import Submit from './pages/Submit.js?v=snalist-completion-only-20261130';
 import Admin from './pages/Admin.js?v=snagd-utf8-icons-20261202';
@@ -22,7 +22,7 @@ export default [
     { path: '/time-machine', name: 'timeMachine', component: TimeMachine },
     { path: '/changelog', name: 'changelog', component: Changelog },
     { path: '/account', name: 'account', component: Account },
-    { path: '/leaderboard', redirect: '/players' },
+    { path: '/leaderboard', name: 'leaderboard', component: Leaderboard },
     { path: '/roulette', component: Roulette },
     { path: '/submit', component: Submit },
     { path: '/admin', component: Admin },
