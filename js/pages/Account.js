@@ -135,6 +135,8 @@ export default {
                 <div v-else class="qol-table-wrap"><table class="qol-table"><thead><tr><th>Level</th><th>Progress</th><th>Status</th><th>Submitted</th><th>Reviewed</th><th>Proof</th></tr></thead>
                     <tbody><tr v-for="item in submissions" :key="item.id"><td>{{item.level_name}}</td><td>{{item.percent}}%</td>
                     <td><span class="qol-status" :class="item.responded_at && item.status==='needs_info' ? 'under_review' : item.status">{{statusLabel(item)}}</span><small class="qol-status-help">{{statusHelp(item)}}</small><p v-if="item.reviewer_notes" class="qol-reviewer-note">{{item.reviewer_notes}}</p>
+                        <p v-if="item.response_notes" class="qol-reviewer-note"><strong>Your response:</strong> {{item.response_notes}}</p>
+                        <p v-if="item.response_proof_url" class="qol-reviewer-note"><a :href="item.response_proof_url" target="_blank" rel="noopener">Open updated proof ↗</a></p>
                         <div v-if="item.status==='needs_info' && !item.responded_at" class="qol-response-form">
                             <label>Your response<textarea v-model.trim="item.response_notes" maxlength="1000" rows="2" placeholder="Reply to the moderator..."></textarea></label>
                             <label>Updated proof link<input v-model.trim="item.response_proof_url" type="url" placeholder="https://..."></label>
