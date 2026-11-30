@@ -1,4 +1,4 @@
-import { store } from './store.js';
+import { store } from './store.js?v=snalist-settings-panel-20261130';
 import routes from './routes.js?v=snalist-completion-only-20261130';
 import { supabase, authRecoveryReady } from './supabase.js';
 
