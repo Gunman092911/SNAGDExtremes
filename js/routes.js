@@ -1,16 +1,16 @@
-import List from './pages/List.js?v=snalist-qol-final-20261129';
-import Leaderboard from './pages/Leaderboard.js?v=top-three-trophies-20261111';
+import List from './pages/List.js?v=snalist-qol-final-2-20261129';
+import Leaderboard from './pages/Leaderboard.js?v=snalist-player-pages-20261129';
 import Roulette from './pages/Roulette.js';
-import Submit from './pages/Submit.js';
-import Admin from './pages/Admin.js?v=snalist-qol-final-20261129';
+import Submit from './pages/Submit.js?v=snalist-account-tracking-20261129';
+import Admin from './pages/Admin.js?v=snalist-qol-final-2-20261129';
 import ResetPassword from './pages/ResetPassword.js';
-import Players from './pages/Players.js?v=snalist-qol-20261129';
-import Player from './pages/Player.js?v=snalist-qol-20261129';
-import Compare from './pages/Compare.js?v=snalist-qol-20261129';
-import Records from './pages/Records.js?v=snalist-qol-20261129';
-import TimeMachine from './pages/TimeMachine.js?v=snalist-qol-20261129';
-import Changelog from './pages/Changelog.js?v=snalist-qol-20261129';
-import Account from './pages/Account.js?v=snalist-qol-20261129';
+import Players from './pages/Players.js?v=snalist-qol-final-20261129';
+import Player from './pages/Player.js?v=snalist-qol-final-20261129';
+import Compare from './pages/Compare.js?v=snalist-qol-final-20261129';
+import Records from './pages/Records.js?v=snalist-qol-final-20261129';
+import TimeMachine from './pages/TimeMachine.js?v=snalist-qol-final-20261129';
+import Changelog from './pages/Changelog.js?v=snalist-qol-final-20261129';
+import Account from './pages/Account.js?v=snalist-qol-final-20261129';
 
 
 export default [
