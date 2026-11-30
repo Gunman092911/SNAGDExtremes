@@ -284,8 +284,8 @@ export default {
             return this.list.map(([level, err], index) => ({ level, err, index })).filter(item => {
                 const level = item.level;
                 if (!level) return false;
-                if (this.placementFilter === 'main' && indexOfLevel(item.index) > 75) return false;
-                if (this.placementFilter === 'legacy' && indexOfLevel(item.index) <= 75) return false;
+                if (this.placementFilter === 'main' && (item.index + 1) > 75) return false;
+                if (this.placementFilter === 'legacy' && (item.index + 1) <= 75) return false;
                 const aredl = !!level.aredlRank;
                 const idl = !!level.idlRank;
                 if (this.rankingFilter === 'ranked' && !aredl && !idl) return false;
