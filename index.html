@@ -30,17 +30,13 @@
             type="text/css"
             href="./css/components/tabs.css"
         />
-        <link rel="stylesheet" type="text/css" href="./css/site-refresh.css?v=snalist-completion-only-20261130" />
+        <link rel="stylesheet" type="text/css" href="./css/site-refresh.css?v=snalist-settings-panel-20261130" />
         <script src="https://unpkg.com/vue@3.2.31/dist/vue.global.js"></script>
         <script src="https://unpkg.com/vue-router@4.0.14/dist/vue-router.global.prod.js"></script>
-        <script type="module" src="./js/main.js?v=snalist-completion-only-20261130"></script>
+        <script type="module" src="./js/main.js?v=snalist-settings-panel-20261130"></script>
     </head>
     <body id="app">
         <header :class="{ dark: store.dark }" :style="store.themeStyle">
-                    <button class="theme-trigger" type="button" @click.prevent="store.toggleDark()" :aria-label="store.dark ? 'Switch to light mode' : 'Switch to dark mode'" :title="store.dark ? 'Switch to light mode' : 'Switch to dark mode'">
-                        <svg v-if="store.dark" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-                        <svg v-else viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5 8.5 8.5 0 1 0 20.5 15.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                    </button>
             <div class="logo" aria-label="SNALIST">
                 <h2><span class="logo-primary">SNALIST</span></h2>
             </div>
@@ -72,8 +68,54 @@
                     </div>
                 </details>
             </nav>
-            <div class="nav__actions">
-                <a class="nav__icon" href="https://discord.gg/f6r4Qh9Xj" target="_blank" rel="noopener noreferrer" aria-label="Join the SNALIST Discord"><img src="./assets/discord.svg" alt="" /></a>
+            <div class="header-actions">
+                <a class="discord-cta" href="https://discord.gg/f6r4Qh9Xj" target="_blank" rel="noopener noreferrer">
+                    <img src="./assets/discord.svg" alt="" />
+                    <span>Join our Discord</span>
+                </a>
+                <details class="site-settings">
+                    <summary aria-label="Open site settings">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6Z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="m19.4 13.5 1.1.8-1.5 2.6-1.3-.5a7.9 7.9 0 0 1-1.6.9l-.2 1.4h-3l-.2-1.4a7.9 7.9 0 0 1-1.6-.9l-1.3.5-1.5-2.6 1.1-.8a7 7 0 0 1 0-1.9l-1.1-.8 1.5-2.6 1.3.5a7.9 7.9 0 0 1 1.6-.9l.2-1.4h3l.2 1.4a7.9 7.9 0 0 1 1.6.9l1.3-.5 1.5 2.6-1.1.8a7 7 0 0 1 0 1.9Z" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/></svg>
+                        <span>Settings</span>
+                        <svg class="settings-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </summary>
+                    <div class="site-settings__menu">
+                        <div class="settings-menu-heading">
+                            <span class="settings-eyebrow">PERSONALIZE</span>
+                            <h2>Site settings</h2>
+                            <p>Your preferences are saved on this device.</p>
+                        </div>
+                        <section class="settings-group">
+                            <div class="settings-group-heading"><strong>Appearance</strong><small>Choose your color mode</small></div>
+                            <div class="settings-segment">
+                                <button type="button" :class="{ active: !store.dark }" :aria-pressed="!store.dark" @click="store.setDark(false)">
+                                    <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 1.8v2M10 16.2v2M1.8 10h2m12.4 0h2M4.2 4.2l1.4 1.4m8.8 8.8 1.4 1.4m0-11.6-1.4 1.4m-8.8 8.8-1.4 1.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                                    Light
+                                </button>
+                                <button type="button" :class="{ active: store.dark }" :aria-pressed="store.dark" @click="store.setDark(true)">
+                                    <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16.8 12.6A7 7 0 0 1 7.4 3.2a7.2 7.2 0 1 0 9.4 9.4Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                                    Dark
+                                </button>
+                            </div>
+                        </section>
+                        <section class="settings-group">
+                            <div class="settings-group-heading"><strong>Accent color</strong><small>Choose your highlight color</small></div>
+                            <div class="settings-swatches" aria-label="Accent color">
+                                <button type="button" class="settings-swatch settings-swatch--violet" :class="{ active: store.accent === 'violet' }" :aria-pressed="store.accent === 'violet'" aria-label="Violet accent" title="Violet" @click="store.setAccent('violet')"></button>
+                                <button type="button" class="settings-swatch settings-swatch--blue" :class="{ active: store.accent === 'blue' }" :aria-pressed="store.accent === 'blue'" aria-label="Blue accent" title="Blue" @click="store.setAccent('blue')"></button>
+                                <button type="button" class="settings-swatch settings-swatch--teal" :class="{ active: store.accent === 'teal' }" :aria-pressed="store.accent === 'teal'" aria-label="Teal accent" title="Teal" @click="store.setAccent('teal')"></button>
+                                <button type="button" class="settings-swatch settings-swatch--rose" :class="{ active: store.accent === 'rose' }" :aria-pressed="store.accent === 'rose'" aria-label="Rose accent" title="Rose" @click="store.setAccent('rose')"></button>
+                            </div>
+                        </section>
+                        <section class="settings-group settings-group--last">
+                            <div class="settings-group-heading"><strong>List spacing</strong><small>Choose how compact level rows appear</small></div>
+                            <div class="settings-segment">
+                                <button type="button" :class="{ active: !store.compact }" :aria-pressed="!store.compact" @click="store.setCompact(false)">Comfortable</button>
+                                <button type="button" :class="{ active: store.compact }" :aria-pressed="store.compact" @click="store.setCompact(true)">Compact</button>
+                            </div>
+                        </section>
+                    </div>
+                </details>
             </div>
         </header>
 
@@ -82,7 +124,7 @@
                 <component
                     :is="Component"
                     :key="$route.name === 'level' || $route.name === 'list' ? 'list' : ($route.name || $route.path)"
-                    :class="{ dark: store.dark }"
+                    :class="{ dark: store.dark, compact: store.compact }"
                     :style="store.themeStyle"
                 ></component>
             </transition>
