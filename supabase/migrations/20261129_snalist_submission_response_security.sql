@@ -1,15 +1,30 @@
 drop policy if exists "players_respond_to_proof_request" on public.snagd_submissions;
-create policy "players_respond_to_proof_request"
+drop policy if exists staff_review on public.snagd_submissions;
+drop policy if exists snagd_submissions_update_access on public.snagd_submissions;
+
+create policy snagd_submissions_update_access
     on public.snagd_submissions
     for update
     to authenticated
     using (
-        user_id = (select auth.uid())
-        and status = 'needs_info'
+        exists (
+            select 1 from public.snagd_staff staff
+            where staff.user_id = (select auth.uid())
+        )
+        or (
+            user_id = (select auth.uid())
+            and status = 'needs_info'
+        )
     )
     with check (
-        user_id = (select auth.uid())
-        and status = 'needs_info'
+        exists (
+            select 1 from public.snagd_staff staff
+            where staff.user_id = (select auth.uid())
+        )
+        or (
+            user_id = (select auth.uid())
+            and status = 'needs_info'
+        )
     );
 
 create or replace function public.guard_snagd_submission_moderation_fields()
