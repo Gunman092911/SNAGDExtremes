@@ -34,7 +34,7 @@ export default {
                     <p v-if="success" class="submission-success">{{ success }}</p>
                     <button class="btn" type="submit" :disabled="sending || !levels.length">{{ sending ? 'Submitting...' : 'Submit Record' }}</button>
                 </form>
-                <p class="submission-footnote">By submitting, you confirm that your record follows the list's submission requirements.</p>
+                <p class="submission-footnote">By submitting, you confirm that your record follows the list's submission requirements. <router-link to="/account">Sign in</router-link> before submitting to track its review status and manage your player profile.</p>
 
                 <section class="admin-section" style="width: calc(100% - 36px); max-width: 520px; box-sizing: border-box; margin: 22px auto 0; padding: 14px 18px; text-align: center;">
                     <p style="margin: 0; font-size: 0.9rem;">Verified a level not on the list?</p>
@@ -113,7 +113,9 @@ export default {
             }
             this.sending = true;
             try {
+                const { data: sessionData } = await supabase.auth.getUser();
                 const { error } = await supabase.from('snagd_submissions').insert({
+                    user_id: sessionData?.user?.id || null,
                     username: this.form.username,
                     level_key: level.key,
                     level_name: level.name,
