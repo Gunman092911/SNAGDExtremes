@@ -30,10 +30,10 @@
             type="text/css"
             href="./css/components/tabs.css"
         />
-        <link rel="stylesheet" type="text/css" href="./css/site-refresh.css?v=snalist-centered-wordmark-20261129" />
+        <link rel="stylesheet" type="text/css" href="./css/site-refresh.css?v=snalist-qol-20261129" />
         <script src="https://unpkg.com/vue@3.2.31/dist/vue.global.js"></script>
         <script src="https://unpkg.com/vue-router@4.0.14/dist/vue-router.global.prod.js"></script>
-        <script type="module" src="./js/main.js?v=snalist-admin-level-template-fix-20261129"></script>
+        <script type="module" src="./js/main.js?v=snalist-qol-20261129"></script>
     </head>
     <body id="app">
         <header :class="{ dark: store.dark }" :style="store.themeStyle">
@@ -60,6 +60,17 @@
                 <router-link class="nav__tab" to="/admin">
                     <span class="type-label-lg">Admin</span>
                 </router-link>
+                <div class="nav__more">
+                    <button type="button" class="nav__tab nav__more-trigger" aria-haspopup="true">More <span aria-hidden="true">⌄</span></button>
+                    <div class="nav__more-menu">
+                        <router-link to="/players">Player stats</router-link>
+                        <router-link to="/records">Record browser</router-link>
+                        <router-link to="/compare">Compare levels</router-link>
+                        <router-link to="/time-machine">Time Machine</router-link>
+                        <router-link to="/changelog">Changelog</router-link>
+                        <router-link to="/account">Account & submissions</router-link>
+                    </div>
+                </div>
                 <div class="nav__actions">
                     <a class="nav__icon" href="https://discord.gg/f6r4Qh9Xj" target="_blank" rel="noopener noreferrer"><img src="./assets/discord.svg" alt="Discord Logo" /></a>
                 </div>
@@ -70,7 +81,7 @@
             <transition name="tab-fade" mode="out-in">
                 <component
                     :is="Component"
-                    :key="$route.path"
+                    :key="$route.name || $route.path"
                     :class="{ dark: store.dark }"
                     :style="store.themeStyle"
                 ></component>
