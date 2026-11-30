@@ -1,21 +1,10 @@
-const accentColors = {
-    violet: '#6654d9',
-    blue: '#3976d5',
-    teal: '#168b83',
-    rose: '#c45b73',
-};
-const textScales = { small: 0.88, standard: 1, large: 1.16 };
-
 export const store = Vue.reactive({
     dark: JSON.parse(localStorage.getItem('dark') || 'false') === true,
-    accent: accentColors[localStorage.getItem('snagdAccent')] ? localStorage.getItem('snagdAccent') : 'violet',
-    compact: localStorage.getItem('snagdCompact') === 'true',
-    textSize: Object.prototype.hasOwnProperty.call(textScales, localStorage.getItem('snagdTextSize')) ? localStorage.getItem('snagdTextSize') : 'standard',
-    reduceMotion: localStorage.getItem('snagdReduceMotion') === 'true',
     staff: false,
     get themeStyle() {
         return {
-            '--color-primary': accentColors[this.accent] || accentColors.violet,
+            '--color-primary': '#6654d9',
+            '--color-on-primary': '#ffffff',
             '--color-background': this.dark ? '#07090f' : '#f5f6fa',
             '--color-on-background': this.dark ? '#edf0f8' : '#202638',
             '--snagd-panel': this.dark ? '#10131c' : '#ffffff',
@@ -28,34 +17,17 @@ export const store = Vue.reactive({
         };
     },
     setDark(value) {
-        this.dark = Boolean(value);
-        localStorage.setItem('dark', JSON.stringify(this.dark));
+        const next = Boolean(value);
+        if (next === this.dark) return;
+        this.dark = next;
+        localStorage.setItem('dark', JSON.stringify(next));
+        document.body.classList.add('theme-transitioning');
+        window.clearTimeout(this.themeTransitionTimer);
+        this.themeTransitionTimer = window.setTimeout(() => {
+            document.body.classList.remove('theme-transitioning');
+        }, 520);
     },
     toggleDark() {
         this.setDark(!this.dark);
     },
-    setAccent(value) {
-        if (!Object.prototype.hasOwnProperty.call(accentColors, value)) return;
-        this.accent = value;
-        localStorage.setItem('snagdAccent', value);
-    },
-    setCompact(value) {
-        this.compact = Boolean(value);
-        localStorage.setItem('snagdCompact', String(this.compact));
-    },
-    setTextSize(value) {
-        if (!Object.prototype.hasOwnProperty.call(textScales, value)) return;
-        this.textSize = value;
-        localStorage.setItem('snagdTextSize', value);
-        document.documentElement.style.fontSize = `${16 * textScales[value]}px`;
-    },
-    setReduceMotion(value) {
-        this.reduceMotion = Boolean(value);
-        localStorage.setItem('snagdReduceMotion', String(this.reduceMotion));
-        document.body.classList.toggle('reduce-motion', this.reduceMotion);
-    },
 });
-
-document.documentElement.style.fontSize = `${16 * textScales[store.textSize]}px`;
-document.body.classList.toggle('reduce-motion', store.reduceMotion);
-
