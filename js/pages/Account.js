@@ -1,0 +1,111 @@
+import { supabase } from '../supabase.js';
+
+export default {
+    data:()=>({
+        user:null,email:'',password:'',displayName:'',avatarUrl:'',submissions:[],
+        loading:true,busy:false,error:'',message:'',mode:'signin',
+    }),
+    computed:{playerProfileUrl(){return this.displayName?'/player/'+encodeURIComponent(this.displayName):'';}},
+    async mounted(){
+        const {data}=await supabase.auth.getSession();
+        if(data.session) await this.loadAccount(data.session.user);
+        this.loading=false;
+    },
+    methods:{
+        async loadAccount(user){
+            this.user=user;
+            const [profile,submissions]=await Promise.all([
+                supabase.from('snagd_user_profiles').select('display_name,avatar_url').eq('user_id',user.id).maybeSingle(),
+                supabase.from('snagd_submissions').select('id,username,level_name,percent,status,created_at,reviewed_at,proof_url').eq('user_id',user.id).order('created_at',{ascending:false}),
+            ]);
+            if(profile.error) this.error=profile.error.message;
+            this.displayName=profile.data?.display_name||user.user_metadata?.name||user.email?.split('@')[0]||'';
+            this.avatarUrl=profile.data?.avatar_url||'';
+            if(submissions.error) this.error=submissions.error.message;
+            else this.submissions=submissions.data||[];
+        },
+        async authenticate(){
+            this.error='';this.message='';this.busy=true;
+            try{
+                if(this.mode==='signup'){
+                    const {data,error}=await supabase.auth.signUp({email:this.email,password:this.password,options:{data:{name:this.displayName||this.email.split('@')[0]}}});
+                    if(error) throw error;
+                    if(data.session) await this.loadAccount(data.user);
+                    else this.message='Account created. Check your email for a confirmation link before signing in.';
+                }else{
+                    const {data,error}=await supabase.auth.signInWithPassword({email:this.email,password:this.password});
+                    if(error) throw error;
+                    await this.loadAccount(data.user);
+                }
+            }catch(error){this.error=error.message||'Could not authenticate.';}
+            finally{this.busy=false;}
+        },
+        async saveProfile(){
+            if(!this.user)return;
+            this.error='';this.message='';
+            const name=this.displayName.trim(),avatar=this.avatarUrl.trim();
+            if(!name||name.length>32){this.error='Display name must be between 1 and 32 characters.';return;}
+            if(avatar&&!/^https?:\/\//i.test(avatar)){this.error='Avatar URL must begin with https:// or http://.';return;}
+            this.busy=true;
+            try{
+                const {error}=await supabase.from('snagd_user_profiles').upsert({
+                    user_id:this.user.id,display_name:name,avatar_url:avatar||null,updated_at:new Date().toISOString(),
+                },{onConflict:'user_id'});
+                if(error)throw error;
+                this.message='Your public profile has been saved.';
+            }catch(error){this.error=error.message||'Could not save your profile.';}
+            finally{this.busy=false;}
+        },
+        async refreshSubmissions(){
+            if(!this.user)return;
+            const {data,error}=await supabase.from('snagd_submissions').select('id,username,level_name,percent,status,created_at,reviewed_at,proof_url').eq('user_id',this.user.id).order('created_at',{ascending:false});
+            if(error)this.error=error.message;else this.submissions=data||[];
+        },
+        async logout(){await supabase.auth.signOut();this.user=null;this.submissions=[];this.message='You have signed out.';},
+        statusLabel(status){return status==='approved'?'Accepted':status==='rejected'?'Rejected':'Pending review';},
+        formatDate(value){return value?new Date(value).toLocaleString():'—';},
+    },
+    template:`
+        <main class="qol-page"><section class="qol-shell">
+            <div class="qol-heading"><div><span class="qol-eyebrow">YOUR SNALIST</span><h1>Account & submissions</h1><p>Manage your public player identity and keep track of record submissions.</p></div></div>
+            <p v-if="loading" class="qol-muted">Checking your account...</p>
+            <template v-else-if="!user">
+                <div class="qol-account-auth">
+                    <div class="qol-segment"><button :class="{active:mode==='signin'}" @click="mode='signin'">Sign in</button><button :class="{active:mode==='signup'}" @click="mode='signup'">Create account</button></div>
+                    <form class="qol-form" @submit.prevent="authenticate">
+                        <label>Email<input v-model.trim="email" type="email" autocomplete="email" required></label>
+                        <label>Password<input v-model="password" type="password" autocomplete="current-password" minlength="6" required></label>
+                        <label v-if="mode==='signup'">Public display name<input v-model.trim="displayName" maxlength="32" placeholder="Your Geometry Dash name"></label>
+                        <button class="qol-button" type="submit" :disabled="busy">{{busy?(mode==='signup'?'Creating...':'Signing in...'):(mode==='signup'?'Create account':'Sign in')}}</button>
+                    </form>
+                </div>
+            </template>
+            <template v-else>
+                <div class="qol-account-card">
+                    <div class="qol-profile-hero">
+                        <img v-if="avatarUrl" :src="avatarUrl" alt="" class="qol-profile-avatar">
+                        <span v-else class="qol-profile-avatar qol-avatar-fallback">{{(displayName||'S').slice(0,1).toUpperCase()}}</span>
+                        <div><span class="qol-eyebrow">SIGNED IN</span><h2>{{displayName||user.email}}</h2><p>{{user.email}}</p></div>
+                    </div>
+                    <div class="qol-form">
+                        <label>Public display name<input v-model.trim="displayName" maxlength="32"></label>
+                        <label>Profile picture URL<input v-model.trim="avatarUrl" type="url" placeholder="https://..."></label>
+                        <button class="qol-button" type="button" @click="saveProfile" :disabled="busy">Save profile</button>
+                        <router-link v-if="playerProfileUrl" :to="playerProfileUrl">View public stats profile ↗</router-link>
+                    </div>
+                </div>
+                <div class="qol-section-heading"><h2>My record submissions</h2><button class="qol-button qol-button-subtle" @click="refreshSubmissions">Refresh</button></div>
+                <p v-if="!submissions.length" class="qol-muted">No submissions are linked to this account yet. Sign in before submitting a record to track it here.</p>
+                <div v-else class="qol-table-wrap"><table class="qol-table"><thead><tr><th>Level</th><th>Progress</th><th>Status</th><th>Submitted</th><th>Reviewed</th><th>Proof</th></tr></thead>
+                    <tbody><tr v-for="item in submissions" :key="item.id"><td>{{item.level_name}}</td><td>{{item.percent}}%</td>
+                    <td><span class="qol-status" :class="item.status">{{statusLabel(item.status)}}</span></td>
+                    <td>{{formatDate(item.created_at)}}</td><td>{{formatDate(item.reviewed_at)}}</td>
+                    <td><a :href="item.proof_url" target="_blank" rel="noopener">Watch ↗</a></td></tr></tbody>
+                </table></div>
+                <button class="qol-button qol-button-subtle" type="button" @click="logout">Sign out</button>
+            </template>
+            <p v-if="error" class="qol-error">{{error}}</p><p v-if="message" class="qol-success">{{message}}</p>
+            <p class="qol-footnote">You can still submit without an account, but only submissions linked to your signed-in account appear in this tracker.</p>
+        </section></main>
+    `,
+};
