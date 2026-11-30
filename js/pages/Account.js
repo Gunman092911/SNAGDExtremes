@@ -20,7 +20,7 @@ export default {
             this.user=user;
             const [profile,submissions]=await Promise.all([
                 supabase.from('snagd_user_profiles').select('display_name,avatar_url,bio').eq('user_id',user.id).maybeSingle(),
-                supabase.from('snagd_submissions').select('id,username,level_name,percent,status,reviewer_notes,created_at,reviewed_at,requested_changes_at,proof_url').eq('user_id',user.id).order('created_at',{ascending:false}),
+                supabase.from('snagd_submissions').select('id,username,level_name,percent,status,reviewer_notes,response_notes,response_proof_url,responded_at,created_at,reviewed_at,requested_changes_at,proof_url').eq('user_id',user.id).order('created_at',{ascending:false}),
             ]);
             if(profile.error) this.error=profile.error.message;
             this.displayName=profile.data?.display_name||user.user_metadata?.name||user.email?.split('@')[0]||'';
@@ -55,6 +55,7 @@ export default {
             const name=this.displayName.trim(),avatar=this.avatarUrl.trim(),bio=this.bio.trim();
             if(!name||name.length>32){this.error='Display name must be between 1 and 32 characters.';return;}
             if(avatar&&!/^https?:\/\//i.test(avatar)){this.error='Avatar URL must begin with https:// or http://.';return;}
+            if(bio.length>240){this.error='Biography must be 240 characters or fewer.';return;}
             this.busy=true;
             try{
                 const {error}=await supabase.from('snagd_user_profiles').upsert({
@@ -67,16 +68,36 @@ export default {
         },
         async refreshSubmissions(){
             if(!this.user)return;
-            const {data,error}=await supabase.from('snagd_submissions').select('id,username,level_name,percent,status,reviewer_notes,created_at,reviewed_at,requested_changes_at,proof_url').eq('user_id',this.user.id).order('created_at',{ascending:false});
+            const {data,error}=await supabase.from('snagd_submissions').select('id,username,level_name,percent,status,reviewer_notes,response_notes,response_proof_url,responded_at,created_at,reviewed_at,requested_changes_at,proof_url').eq('user_id',this.user.id).order('created_at',{ascending:false});
             if(error)this.error=error.message;else this.submissions=data||[];
+        },
+        async respondToRequest(item){
+            if(!this.user || item.status!=='needs_info') return;
+            const notes=String(item.response_notes||'').trim();
+            const proof=String(item.response_proof_url||'').trim();
+            if(!notes && !proof){this.error='Add a response or updated proof link before sending.';return;}
+            if(proof && !/^https?:\/\//i.test(proof)){this.error='The updated proof link must begin with https:// or http://.';return;}
+            this.error='';this.message='';this.busy=true;
+            try{
+                const {data,error}=await supabase.from('snagd_submissions').update({
+                    response_notes:notes||null,
+                    response_proof_url:proof||null,
+                    responded_at:new Date().toISOString(),
+                }).eq('id',item.id).eq('user_id',this.user.id).eq('status','needs_info').select('id').maybeSingle();
+                if(error) throw error;
+                if(!data) throw new Error('This request is no longer awaiting a response. Refresh your submissions.');
+                this.message='Your response was sent to the list moderators.';
+                await this.refreshSubmissions();
+            }catch(error){this.error=error.message||'Could not send your response.';}
+            finally{this.busy=false;}
         },
         async logout(){
             if(this.submissionChannel) supabase.removeChannel(this.submissionChannel);
             this.submissionChannel=null;
             await supabase.auth.signOut();this.user=null;this.submissions=[];this.message='You have signed out.';
         },
-        statusLabel(status){return status==='approved'?'Accepted':status==='rejected'?'Rejected':status==='under_review'?'Under consideration':status==='needs_info'?'More proof requested':'Pending review';},
-        statusHelp(status){return status==='needs_info'?'Staff requested additional proof or clarification.':status==='under_review'?'A moderator is reviewing this submission.':status==='approved'?'This record has been accepted.':status==='rejected'?'This submission was declined.':'Waiting for a moderator to review this submission.';},
+        statusLabel(item){if(item.responded_at && item.status==='needs_info') return 'Response sent';const status=item.status;return status==='approved'?'Accepted':status==='rejected'?'Rejected':status==='under_review'?'Under consideration':status==='needs_info'?'More proof requested':'Pending review';},
+        statusHelp(item){if(item.responded_at && item.status==='needs_info') return 'Your response is waiting for staff to review it.';const status=item.status;return status==='needs_info'?'Staff requested additional proof or clarification.':status==='under_review'?'A moderator is reviewing this submission.':status==='approved'?'This record has been accepted.':status==='rejected'?'This submission was declined.':'Waiting for a moderator to review this submission.';},
         formatDate(value){return value?new Date(value).toLocaleString():'—';},
     },
     template:`
@@ -113,7 +134,12 @@ export default {
                 <p v-if="!submissions.length" class="qol-muted">No submissions are linked to this account yet. Sign in before submitting a record to track it here.</p>
                 <div v-else class="qol-table-wrap"><table class="qol-table"><thead><tr><th>Level</th><th>Progress</th><th>Status</th><th>Submitted</th><th>Reviewed</th><th>Proof</th></tr></thead>
                     <tbody><tr v-for="item in submissions" :key="item.id"><td>{{item.level_name}}</td><td>{{item.percent}}%</td>
-                    <td><span class="qol-status" :class="item.status">{{statusLabel(item.status)}}</span><small class="qol-status-help">{{statusHelp(item.status)}}</small><p v-if="item.reviewer_notes" class="qol-reviewer-note">{{item.reviewer_notes}}</p></td>
+                    <td><span class="qol-status" :class="item.responded_at && item.status==='needs_info' ? 'under_review' : item.status">{{statusLabel(item)}}</span><small class="qol-status-help">{{statusHelp(item)}}</small><p v-if="item.reviewer_notes" class="qol-reviewer-note">{{item.reviewer_notes}}</p>
+                        <div v-if="item.status==='needs_info' && !item.responded_at" class="qol-response-form">
+                            <label>Your response<textarea v-model.trim="item.response_notes" maxlength="1000" rows="2" placeholder="Reply to the moderator..."></textarea></label>
+                            <label>Updated proof link<input v-model.trim="item.response_proof_url" type="url" placeholder="https://..."></label>
+                            <button class="qol-button" type="button" @click="respondToRequest(item)" :disabled="busy">Send response</button>
+                        </div></td>
                     <td>{{formatDate(item.created_at)}}</td><td>{{formatDate(item.reviewed_at)}}</td>
                     <td><a :href="item.proof_url" target="_blank" rel="noopener">Watch ↗</a></td></tr></tbody>
                 </table></div>
