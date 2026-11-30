@@ -2165,3 +2165,96 @@ main.compact .page-list .list-container { padding: .7rem; }
     .settings-segment button,
     .settings-swatch { transition: none; }
 }
+
+
+/* Full-viewport workspace layout: let every tab use the available screen. */
+html, body, #app { min-height:100%; }
+body { margin:0; }
+#app { min-height:100vh; display:flex; flex-direction:column; }
+#app > header { flex:none; }
+#app > main,
+#app > .page-list,
+#app > .page-roulette,
+#app > .page-leaderboard-container,
+#app > .qol-page {
+    width:100%;
+    max-width:none;
+    box-sizing:border-box;
+    flex:1 0 auto;
+}
+.qol-page {
+    width:100%;
+    min-height:calc(100vh - 5rem);
+    padding:clamp(1rem,2vw,2rem);
+}
+.qol-shell {
+    width:100%;
+    max-width:none;
+    min-height:calc(100vh - 9rem);
+    margin:0;
+    padding:clamp(1.1rem,2vw,2.2rem);
+    border-radius:1rem;
+}
+.qol-heading h1 { font-size:clamp(1.65rem,2.2vw,2.5rem); }
+.qol-heading p { font-size:clamp(.88rem,.95vw,1.05rem); }
+.qol-table { font-size:clamp(.82rem,.9vw,.98rem); }
+.qol-table th { font-size:clamp(.68rem,.72vw,.8rem); padding:.9rem 1rem; }
+.qol-table td { padding:.85rem 1rem; }
+.qol-stat-grid { gap:clamp(.8rem,1.3vw,1.35rem); }
+.qol-stat-card { padding:clamp(.9rem,1.3vw,1.35rem); }
+.qol-stat-card strong { font-size:clamp(1.35rem,1.8vw,2rem); }
+
+/* Give the three-column level workspace a balanced, fluid footprint. */
+.page-list {
+    width:100%;
+    min-height:calc(100vh - 4.6rem);
+    grid-template-columns:minmax(17rem, .95fr) minmax(0, 1.8fr) minmax(17rem, .95fr);
+    gap:clamp(.8rem,1.25vw,1.5rem);
+    padding:clamp(.8rem,1.25vw,1.5rem);
+}
+.page-list .level-container .level {
+    max-width:none;
+    width:100%;
+    box-sizing:border-box;
+}
+.page-list .level-container { padding:clamp(1rem,1.6vw,1.8rem); }
+.page-list .list-container,
+.page-list .meta-container { padding:clamp(.8rem,1.1vw,1.25rem); }
+.page-list .level-heading h1 { font-size:clamp(1.6rem,2vw,2.45rem); }
+.page-list .list .level button:first-child { font-size:clamp(.82rem,.9vw,.98rem); }
+.page-list .meta > p { font-size:clamp(.8rem,.86vw,.94rem); }
+
+/* Roulette and legacy route also expand instead of sitting in a narrow column. */
+.page-roulette {
+    width:100%;
+    min-height:calc(100vh - 4.6rem);
+    grid-template-columns:minmax(16rem, .27fr) minmax(0, 1fr);
+}
+.page-roulette .levels { max-width:none; padding-inline:clamp(.25rem,.8vw,1rem); }
+.page-leaderboard-container { width:100%; max-width:none; padding:1.5rem; }
+.page-leaderboard { width:100%; max-width:none; grid-template-columns:minmax(20rem,.85fr) minmax(0,1.5fr); gap:clamp(1rem,2vw,2.2rem); }
+
+/* Scale down cleanly without squeezing controls or table text. */
+@media (max-width:1200px) {
+    .page-list { grid-template-columns:minmax(14rem,.85fr) minmax(0,1.6fr); }
+    .page-list .meta-container { display:none; }
+}
+@media (max-width:900px) {
+    .qol-page { min-height:calc(100vh - 8rem); padding:.8rem; }
+    .qol-shell { min-height:calc(100vh - 9.6rem); padding:1rem; }
+    .page-list { grid-template-columns:minmax(0,1fr); overflow:visible; }
+    .page-list .list-container { max-height:42vh; overflow-y:auto; }
+    .page-list .level-container { min-height:55vh; }
+    .page-list .meta-container { display:block; }
+    .page-roulette { grid-template-columns:minmax(0,1fr); overflow:visible; }
+    .page-roulette .sidebar,
+    .page-roulette .levels-container { grid-column:1; grid-row:auto; }
+    .page-leaderboard { grid-template-columns:minmax(0,1fr); }
+}
+@media (max-width:600px) {
+    .qol-page { padding:.45rem; }
+    .qol-shell { padding:.8rem; border-radius:.75rem; }
+    .qol-table { min-width:38rem; }
+    .page-list { padding:.45rem; gap:.55rem; }
+    .page-list .level-container .level { padding:.7rem; }
+}
