@@ -19,7 +19,7 @@ export default {
         try {
             const [list, profileResult] = await Promise.all([
                 fetchList(),
-                supabase.from('snagd_user_profiles').select('display_name, avatar_url'),
+                supabase.from('snagd_user_profiles').select('display_name, avatar_url, bio'),
             ]);
             if (!list) throw new Error('The public list could not be loaded.');
             this.profile = (profileResult.data || []).find(item => normalize(item.display_name) === normalize(this.username)) || null;
@@ -53,7 +53,7 @@ export default {
                 <div class="qol-profile-hero">
                     <img v-if="profile?.avatar_url" :src="profile.avatar_url" alt="" class="qol-profile-avatar">
                     <span v-else class="qol-profile-avatar qol-avatar-fallback">{{ username.slice(0,1).toUpperCase() }}</span>
-                    <div><span class="qol-eyebrow">SNALIST PLAYER PROFILE</span><h1>{{ profile?.display_name || username }}</h1><p>Public statistics calculated from currently listed records.</p></div>
+                    <div><span class="qol-eyebrow">SNALIST PLAYER PROFILE</span><h1>{{ profile?.display_name || username }}</h1><p>Public statistics calculated from currently listed records.</p><p v-if="profile?.bio" class="qol-player-bio">{{ profile.bio }}</p></div>
                 </div>
                 <p v-if="error" class="qol-muted">{{ error }}</p>
                 <div class="qol-stat-grid">
