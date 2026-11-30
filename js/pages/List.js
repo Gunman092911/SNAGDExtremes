@@ -2,7 +2,7 @@ import { store } from "../store.js";
 import { supabase } from "../supabase.js";
 import { embed } from "../util.js";
 import { score } from "../score.js";
-import { fetchEditors, fetchList } from "../content.js?v=snalist-qol-20261129";
+import { fetchEditors, fetchList } from "../content.js?v=snalist-public-records-20261129";
 
 import Spinner from "../components/Spinner.js";
 import LevelAuthors from "../components/List/LevelAuthors.js";
