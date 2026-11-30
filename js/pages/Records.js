@@ -1,4 +1,4 @@
-import { fetchList } from '../content.js?v=snalist-qol-20261129';
+import { fetchList } from '../content.js?v=snalist-public-records-20261129';
 
 const norm=value=>String(value||'').toLowerCase();
 
