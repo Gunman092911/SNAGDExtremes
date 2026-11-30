@@ -60,8 +60,8 @@
                 <router-link class="nav__tab" to="/admin">
                     <span class="type-label-lg">Admin</span>
                 </router-link>
-                <div class="nav__more">
-                    <button type="button" class="nav__tab nav__more-trigger" aria-haspopup="true">More <span aria-hidden="true">⌄</span></button>
+                <details class="nav__more">
+                    <summary class="nav__tab nav__more-trigger">More <span aria-hidden="true">⌄</span></summary>
                     <div class="nav__more-menu">
                         <router-link to="/players">Player stats</router-link>
                         <router-link to="/records">Record browser</router-link>
@@ -70,7 +70,7 @@
                         <router-link to="/changelog">Changelog</router-link>
                         <router-link to="/account">Account & submissions</router-link>
                     </div>
-                </div>
+                </details>
                 <div class="nav__actions">
                     <a class="nav__icon" href="https://discord.gg/f6r4Qh9Xj" target="_blank" rel="noopener noreferrer"><img src="./assets/discord.svg" alt="Discord Logo" /></a>
                 </div>
