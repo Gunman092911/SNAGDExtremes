@@ -2,7 +2,7 @@ import { supabase } from '../supabase.js';
 
 export default {
     data:()=>({
-        user:null,email:'',password:'',displayName:'',avatarUrl:'',submissions:[],
+        user:null,email:'',password:'',displayName:'',avatarUrl:'',bio:'',submissions:[],submissionChannel:null,
         loading:true,busy:false,error:'',message:'',mode:'signin',
     }),
     computed:{playerProfileUrl(){return this.displayName?'/player/'+encodeURIComponent(this.displayName):'';}},
@@ -15,12 +15,17 @@ export default {
         async loadAccount(user){
             this.user=user;
             const [profile,submissions]=await Promise.all([
-                supabase.from('snagd_user_profiles').select('display_name,avatar_url').eq('user_id',user.id).maybeSingle(),
-                supabase.from('snagd_submissions').select('id,username,level_name,percent,status,created_at,reviewed_at,proof_url').eq('user_id',user.id).order('created_at',{ascending:false}),
+                supabase.from('snagd_user_profiles').select('display_name,avatar_url,bio').eq('user_id',user.id).maybeSingle(),
+                supabase.from('snagd_submissions').select('id,username,level_name,percent,status,reviewer_notes,created_at,reviewed_at,requested_changes_at,proof_url').eq('user_id',user.id).order('created_at',{ascending:false}),
             ]);
             if(profile.error) this.error=profile.error.message;
             this.displayName=profile.data?.display_name||user.user_metadata?.name||user.email?.split('@')[0]||'';
             this.avatarUrl=profile.data?.avatar_url||'';
+            this.bio=profile.data?.bio||'';
+            if(this.submissionChannel) supabase.removeChannel(this.submissionChannel);
+            this.submissionChannel=supabase.channel('account-submissions-'+user.id)
+                .on('postgres_changes',{event:'*',schema:'public',table:'snagd_submissions',filter:'user_id=eq.'+user.id},()=>this.refreshSubmissions())
+                .subscribe();
             if(submissions.error) this.error=submissions.error.message;
             else this.submissions=submissions.data||[];
         },
@@ -43,13 +48,13 @@ export default {
         async saveProfile(){
             if(!this.user)return;
             this.error='';this.message='';
-            const name=this.displayName.trim(),avatar=this.avatarUrl.trim();
+            const name=this.displayName.trim(),avatar=this.avatarUrl.trim(),bio=this.bio.trim();
             if(!name||name.length>32){this.error='Display name must be between 1 and 32 characters.';return;}
             if(avatar&&!/^https?:\/\//i.test(avatar)){this.error='Avatar URL must begin with https:// or http://.';return;}
             this.busy=true;
             try{
                 const {error}=await supabase.from('snagd_user_profiles').upsert({
-                    user_id:this.user.id,display_name:name,avatar_url:avatar||null,updated_at:new Date().toISOString(),
+                    user_id:this.user.id,display_name:name,avatar_url:avatar||null,bio,updated_at:new Date().toISOString(),
                 },{onConflict:'user_id'});
                 if(error)throw error;
                 this.message='Your public profile has been saved.';
@@ -62,7 +67,9 @@ export default {
             if(error)this.error=error.message;else this.submissions=data||[];
         },
         async logout(){await supabase.auth.signOut();this.user=null;this.submissions=[];this.message='You have signed out.';},
-        statusLabel(status){return status==='approved'?'Accepted':status==='rejected'?'Rejected':'Pending review';},
+        statusLabel(status){return status==='approved'?'Accepted':status==='rejected'?'Rejected':status==='under_review'?'Under consideration':status==='needs_info'?'More proof requested':'Pending review';},
+        statusHelp(status){return status==='needs_info'?'Staff requested additional proof or clarification.':status==='under_review'?'A moderator is reviewing this submission.':status==='approved'?'This record has been accepted.':status==='rejected'?'This submission was declined.':'Waiting for a moderator to review this submission.';},
+        beforeUnmount(){if(this.submissionChannel)supabase.removeChannel(this.submissionChannel);},
         formatDate(value){return value?new Date(value).toLocaleString():'—';},
     },
     template:`
@@ -90,6 +97,7 @@ export default {
                     <div class="qol-form">
                         <label>Public display name<input v-model.trim="displayName" maxlength="32"></label>
                         <label>Profile picture URL<input v-model.trim="avatarUrl" type="url" placeholder="https://..."></label>
+                        <label>Biography <textarea v-model.trim="bio" maxlength="240" rows="3" placeholder="A little about your Geometry Dash journey..."></textarea><small>{{ bio.length }}/240 characters</small></label>
                         <button class="qol-button" type="button" @click="saveProfile" :disabled="busy">Save profile</button>
                         <router-link v-if="playerProfileUrl" :to="playerProfileUrl">View public stats profile ↗</router-link>
                     </div>
@@ -98,7 +106,7 @@ export default {
                 <p v-if="!submissions.length" class="qol-muted">No submissions are linked to this account yet. Sign in before submitting a record to track it here.</p>
                 <div v-else class="qol-table-wrap"><table class="qol-table"><thead><tr><th>Level</th><th>Progress</th><th>Status</th><th>Submitted</th><th>Reviewed</th><th>Proof</th></tr></thead>
                     <tbody><tr v-for="item in submissions" :key="item.id"><td>{{item.level_name}}</td><td>{{item.percent}}%</td>
-                    <td><span class="qol-status" :class="item.status">{{statusLabel(item.status)}}</span></td>
+                    <td><span class="qol-status" :class="item.status">{{statusLabel(item.status)}}</span><small class="qol-status-help">{{statusHelp(item.status)}}</small><p v-if="item.reviewer_notes" class="qol-reviewer-note">{{item.reviewer_notes}}</p></td>
                     <td>{{formatDate(item.created_at)}}</td><td>{{formatDate(item.reviewed_at)}}</td>
                     <td><a :href="item.proof_url" target="_blank" rel="noopener">Watch ↗</a></td></tr></tbody>
                 </table></div>
