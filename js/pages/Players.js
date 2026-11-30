@@ -32,7 +32,7 @@ export default {
                     if (!map.has(id)) {
                         const profile = profileByName.get(id);
                         map.set(id, {
-                            username, avatar: profile?.avatar_url || '', points: 0,
+                            username, avatar: profile?.avatar_url || '', bio: profile?.bio || '', points: 0,
                             completions: 0, records: 0, verified: 0, entries: [],
                             hardest: null, lastActivity: null,
                         });
@@ -86,7 +86,7 @@ export default {
                         <tbody>
                             <tr v-for="(player,index) in visiblePlayers" :key="player.username">
                                 <td class="qol-number">#{{ index + 1 }}</td>
-                                <td><router-link class="qol-player-link" :to="{ name: 'player', params: { username: player.username } }"><img v-if="player.avatar" :src="player.avatar" alt="" class="qol-avatar"><span v-else class="qol-avatar qol-avatar-fallback">{{ player.username.slice(0,1).toUpperCase() }}</span>{{ player.username }}</router-link></td>
+                                <td><div class="qol-directory-player"><router-link class="qol-player-link" :to="{ name: 'player', params: { username: player.username } }"><img v-if="player.avatar" :src="player.avatar" alt="" class="qol-avatar"><span v-else class="qol-avatar qol-avatar-fallback">{{ player.username.slice(0,1).toUpperCase() }}</span>{{ player.username }}</router-link><small v-if="player.bio">{{ player.bio }}</small></div></td>
                                 <td class="qol-number">{{ formatPoints(player.points) }}</td>
                                 <td>{{ player.completions }}</td><td>{{ player.records }}</td>
                                 <td><router-link v-if="player.hardest" :to="'/level/' + player.hardest.path">{{ player.hardest.name }} <small>#{{ player.hardest.rank }}</small></router-link><span v-else>—</span></td>
