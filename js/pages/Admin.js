@@ -358,7 +358,8 @@ export default {
         },
         async captureSnapshot() {
             if (!this.user || !this.orderedLevels.length) return;
-            const snapshotDate = new Date().toISOString().slice(0, 10);
+            const now = new Date();
+            const snapshotDate = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, '0'), String(now.getDate()).padStart(2, '0')].join('-');
             const levels = this.orderedLevels.map((level, index) => ({
                 path: level.path,
                 name: level.name,
