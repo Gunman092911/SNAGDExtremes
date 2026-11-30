@@ -31,12 +31,12 @@
             href="./css/components/tabs.css"
         />
         <link rel="stylesheet" type="text/css" href="./css/site-refresh.css?v=snalist-polish-20261130" />
-        <link rel="stylesheet" type="text/css" href="./css/professional-overhaul.css?v=snalist-professional-ui-20261130" />
+        <link rel="stylesheet" type="text/css" href="./css/professional-overhaul.css?v=snalist-preferences-avatar-20261130" />
         <script src="https://unpkg.com/vue@3.2.31/dist/vue.global.js"></script>
         <script src="https://unpkg.com/vue-router@4.0.14/dist/vue-router.global.prod.js"></script>
         <script type="module" src="./js/main.js?v=snalist-centered-tabs-20261130"></script>
     </head>
-    <body id="app">
+    <body id="app" :class="{ 'reduce-motion': store.reduceMotion }">
         <header :class="{ dark: store.dark }" :style="store.themeStyle">
             <div class="logo" aria-label="SNALIST">
                 <h2><span class="logo-primary">SNALIST</span></h2>
@@ -110,6 +110,21 @@
                                 <button type="button" :class="{ active: store.compact }" :aria-pressed="store.compact" @click="store.setCompact(true)">Compact</button>
                             </div>
                         </section>
+                        <section class="settings-group settings-group--last">
+                            <div class="settings-group-heading"><strong>Text size</strong><small>Adjust reading size across the site</small></div>
+                            <div class="settings-segment">
+                                <button type="button" :class="{ active: store.textSize === 'small' }" :aria-pressed="store.textSize === 'small'" @click="store.setTextSize('small')">Small</button>
+                                <button type="button" :class="{ active: store.textSize === 'standard' }" :aria-pressed="store.textSize === 'standard'" @click="store.setTextSize('standard')">Standard</button>
+                                <button type="button" :class="{ active: store.textSize === 'large' }" :aria-pressed="store.textSize === 'large'" @click="store.setTextSize('large')">Large</button>
+                            </div>
+                        </section>
+                        <section class="settings-group settings-group--last">
+                            <div class="settings-group-heading"><strong>Motion</strong><small>Reduce interface animation</small></div>
+                            <button type="button" class="settings-toggle" role="switch" :aria-checked="store.reduceMotion" @click="store.setReduceMotion(!store.reduceMotion)">
+                                <span>{{ store.reduceMotion ? 'Reduced motion on' : 'Reduced motion off' }}</span><span class="settings-toggle-track"><i></i></span>
+                            </button>
+                        </section>
+                        <router-link class="settings-account-link" to="/account">Edit profile picture and account <span aria-hidden="true">â†’</span></router-link>
                     </div>
                 </details>
             </div>
