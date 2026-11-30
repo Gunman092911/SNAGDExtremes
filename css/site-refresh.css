@@ -1789,3 +1789,126 @@ header .theme-trigger {
     font-weight: 650;
     line-height: 1.5;
 }
+
+
+/* Header alignment: keep navigation centered and Discord fixed to the header edge. */
+header {
+    position: relative;
+    overflow: visible;
+}
+header > .nav__actions {
+    position: absolute;
+    right: clamp(1rem, 3vw, 2.5rem);
+    left: auto;
+    top: auto;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 2.75rem;
+    margin: 0;
+    padding: 0;
+    transform: none;
+    z-index: 12;
+    pointer-events: auto;
+}
+header > .nav__actions .nav__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 2.65rem;
+    height: 2.65rem;
+    margin: 0;
+    padding: 0;
+    border: 1px solid rgba(255,255,255,.14);
+    border-radius: .8rem;
+    background: rgba(255,255,255,.07);
+    line-height: 1;
+    transition: background-color 150ms ease, border-color 150ms ease;
+}
+header > .nav__actions .nav__icon img {
+    display: block;
+    width: 1.3rem;
+    height: 1.3rem;
+    object-fit: contain;
+}
+header > .nav__actions .nav__icon:hover {
+    transform: none;
+    border-color: rgba(255,255,255,.25);
+    background: rgba(255,255,255,.15);
+}
+
+/* Keep button labels vertically centered and prevent hover from shifting them. */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.55rem;
+    box-sizing: border-box;
+    line-height: 1.2;
+}
+.btn:not(:disabled):hover:not(:active) {
+    transform: none !important;
+}
+.submission-completion-only {
+    display: grid;
+    gap: .28rem;
+    padding: .85rem .95rem;
+    border: 1px solid var(--snagd-accent-border);
+    border-radius: .75rem;
+    background: var(--snagd-accent-soft);
+    color: var(--color-on-background);
+    line-height: 1.45;
+}
+.submission-completion-only strong {
+    color: var(--color-primary);
+    font-size: .85rem;
+    font-weight: 800;
+}
+.submission-completion-only span {
+    color: var(--snagd-muted);
+    font-size: .76rem;
+}
+
+@media (max-width: 900px) {
+    header {
+        height: auto;
+        min-height: 6.1rem;
+        padding: 0 .7rem .55rem;
+    }
+    header .logo {
+        left: 50%;
+        top: .45rem;
+        margin: 0;
+    }
+    header .nav {
+        position: relative !important;
+        left: auto !important;
+        bottom: auto !important;
+        transform: none !important;
+        display: flex;
+        flex-wrap: wrap;
+        align-content: center;
+        justify-content: center;
+        width: 100% !important;
+        max-width: 100% !important;
+        height: auto !important;
+        margin-top: 3.1rem;
+        padding: 0 3.1rem .1rem;
+        box-sizing: border-box;
+        gap: .1rem;
+        row-gap: .12rem;
+    }
+    header .nav .nav__tab {
+        min-height: 2.35rem;
+        padding: 0 .55rem;
+        white-space: nowrap;
+    }
+    header > .nav__actions {
+        top: .55rem;
+        right: .7rem;
+        bottom: auto;
+        height: 2.65rem;
+    }
+}
