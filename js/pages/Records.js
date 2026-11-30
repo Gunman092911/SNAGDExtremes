@@ -1,0 +1,51 @@
+import { fetchList } from '../content.js?v=snalist-qol-20261129';
+
+const norm=value=>String(value||'').toLowerCase();
+
+export default {
+    data:()=>({records:[],query:'',progressFilter:'all',sortKey:'rank',loading:true,error:''}),
+    computed:{
+        visibleRecords(){
+            const q=norm(this.query);
+            return this.records.filter(item=>{
+                const match=!q||[item.user,item.levelName].some(value=>norm(value).includes(q));
+                const progress=this.progressFilter==='all'||(this.progressFilter==='victories'?item.percent>=100:item.percent<100);
+                return match&&progress;
+            }).sort((a,b)=>{
+                if(this.sortKey==='player') return a.user.localeCompare(b.user);
+                if(this.sortKey==='percent') return b.percent-a.percent||a.rank-b.rank;
+                return a.rank-b.rank||b.percent-a.percent;
+            });
+        },
+    },
+    async mounted(){
+        try{
+            const list=await fetchList(); if(!list) throw new Error('Could not load the level list.');
+            this.records=list.flatMap(([level],index)=>(level?.records||[]).map(record=>({
+                user:String(record.user||'Unknown'),levelName:level.name,levelKey:level.path,rank:index+1,
+                percent:Number(record.percent)||0,link:record.link||'',createdAt:record.createdAt||null,
+            })));
+        }catch(error){this.error=error.message||'Could not load records.';}
+        finally{this.loading=false;}
+    },
+    template:`
+        <main class="qol-page"><section class="qol-shell">
+            <div class="qol-heading"><div><span class="qol-eyebrow">COMMUNITY RECORDS</span><h1>Record browser</h1><p>Search every currently listed completion and progress record.</p></div><span class="qol-pill">{{ records.length }} RECORDS</span></div>
+            <div class="qol-filter-bar">
+                <label class="qol-search"><span>⌕</span><input v-model.trim="query" type="search" placeholder="Search players or levels..."></label>
+                <label>Record type<select v-model="progressFilter"><option value="all">All records</option><option value="victories">Victories only</option><option value="progress">Progress only</option></select></label>
+                <label>Sort by<select v-model="sortKey"><option value="rank">Level placement</option><option value="percent">Progress</option><option value="player">Player</option></select></label>
+            </div>
+            <p v-if="loading" class="qol-muted">Collecting public records...</p><p v-else-if="error" class="qol-error">{{ error }}</p><p v-else-if="!visibleRecords.length" class="qol-muted">No records match those filters.</p>
+            <div v-else class="qol-table-wrap"><table class="qol-table"><thead><tr><th>Player</th><th>Level</th><th>Placement</th><th>Progress</th><th>Submitted</th><th>Proof</th></tr></thead>
+                <tbody><tr v-for="(record,index) in visibleRecords" :key="record.levelKey+'-'+record.user+'-'+record.percent+'-'+index">
+                    <td><router-link :to="'/player/'+encodeURIComponent(record.user)">{{ record.user }}</router-link></td>
+                    <td><router-link :to="'/level/'+record.levelKey">{{ record.levelName }}</router-link></td>
+                    <td class="qol-number">#{{ record.rank }}</td><td>{{ record.percent }}%</td>
+                    <td>{{ record.createdAt?new Date(record.createdAt).toLocaleDateString():'—' }}</td>
+                    <td><a v-if="record.link" :href="record.link" target="_blank" rel="noopener">Watch ↗</a><span v-else>—</span></td>
+                </tr></tbody>
+            </table></div>
+        </section></main>
+    `,
+};
