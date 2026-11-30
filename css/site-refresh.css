@@ -2258,3 +2258,68 @@ body { margin:0; }
     .page-list { padding:.45rem; gap:.55rem; }
     .page-list .level-container .level { padding:.7rem; }
 }
+
+
+/* Consistent centered page canvas — match the List tab's balanced content scale. */
+main.qol-page {
+    display:block !important;
+    width:100%;
+    max-width:none;
+    min-height:calc(100vh - 4.6rem);
+    height:auto;
+    flex:1 0 auto;
+    box-sizing:border-box;
+    padding:clamp(1.25rem,2.4vw,2.5rem) clamp(1rem,2vw,2rem);
+    overflow:visible;
+}
+main.qol-page > .qol-shell {
+    display:block;
+    width:min(100%,78rem);
+    max-width:78rem;
+    min-height:0;
+    height:auto;
+    margin:0 auto;
+    padding:clamp(1.2rem,2vw,2rem);
+    box-sizing:border-box;
+}
+main.qol-page .qol-table-wrap { max-width:100%; }
+main.qol-page .qol-heading { align-items:center; }
+main.qol-page .qol-heading h1 { font-size:clamp(1.55rem,2.2vw,2.15rem); }
+main.qol-page .qol-heading p { max-width:58rem; font-size:clamp(.84rem,.95vw,.98rem); }
+
+/* Keep specialized workspaces centered and capped instead of stretching awkwardly. */
+main.page-roulette {
+    width:min(100%,100rem);
+    max-width:100rem;
+    margin-inline:auto;
+    min-height:calc(100vh - 4.6rem);
+    box-sizing:border-box;
+}
+main.page-list {
+    width:100%;
+    max-width:none;
+    margin:0;
+    box-sizing:border-box;
+}
+main.submission-page {
+    display:block !important;
+    width:100%;
+    max-width:none;
+    min-height:calc(100vh - 4.6rem);
+    height:auto;
+    flex:1 0 auto;
+    box-sizing:border-box;
+    padding:clamp(1.25rem,2.4vw,2.5rem) 1rem;
+}
+main.submission-page > .submission-panel {
+    margin-inline:auto;
+}
+@media (max-width:900px) {
+    main.qol-page { min-height:calc(100vh - 8rem); padding:.85rem .65rem; }
+    main.qol-page > .qol-shell { width:100%; padding:1rem; }
+    main.page-roulette { width:100%; }
+    main.submission-page { min-height:calc(100vh - 8rem); padding:1rem .7rem; }
+}
+@media (max-width:600px) {
+    main.qol-page > .qol-shell { padding:.8rem; }
+}
