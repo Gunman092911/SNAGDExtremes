@@ -19,7 +19,7 @@ function resemblesAquaticAuroras(value) {
     const replacements = { '0': 'o', '1': 'i', '3': 'e', '4': 'a', '5': 's', '7': 't', '8': 'b' };
     const normalized = String(value || '').toLowerCase()
         .replace(/[0134578]/g, digit => replacements[digit])
-        .replace(/(.)\\1+/g, '$1');
+        .replace(/(.)\1+/g, '$1');
     const compact = normalized.replace(/[^a-z0-9]/g, '');
     const target = 'aquaticauroras';
 
