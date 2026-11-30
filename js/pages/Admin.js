@@ -1,4 +1,4 @@
-import { supabase } from '../supabase.js';
+import { supabase } from '../supabase.js?v=snagd-auth-avatar-fix-20261130;
 import { store } from '../store.js?v=snagd-theme-switch-20261202';
 import { fetchList, LOCKED_PLACEMENT_KEYS, LOCKED_PLACEMENT_POSITIONS, isPlacementLockedPath } from '../content.js?v=snalist-public-records-20261129';
 
@@ -20,7 +20,7 @@ export default {
                     <p class="submission-intro">Enter your email above, then use the button to receive a password reset link.</p>
                     <router-link to="/submit">Back to submissions</router-link>
                 </div>
-                <div v-else>
+                <div v-else-if="store.staff">
                     <div class="admin-toolbar">
                         <div class="admin-toolbar-identity"><span class="admin-status-dot"></span><div><strong>SNAGD Control Center</strong><small>Signed in as {{ user.email }}</small></div></div>
                         <button class="btn btn-secondary" @click="logout">Sign Out</button>
@@ -197,6 +197,11 @@ export default {
                         </div>
                     </div>
                 </div>
+                <div v-else class="submission-form admin-access-denied" role="status">
+                    <p class="submission-intro">Signed in as {{ user.email }}, but this account cannot access the staff dashboard.</p>
+                    <p v-if="error" class="submission-error">{{ error }}</p>
+                    <button class="btn btn-secondary" type="button" @click="logout">Sign Out</button>
+                </div>
             </section>
         </main>
     `,
@@ -220,8 +225,10 @@ export default {
         newLevel: { name: '', id: '', verifier: '', verification: '', percentToQualify: 100 },
     }),
     async mounted() {
-        const { data } = await supabase.auth.getSession();
-        if (data.session) await this.setUser(data.session.user);
+        store.staff = false;
+        const { data, error } = await supabase.auth.getSession();
+        if (error) this.error = 'Could not restore your sign-in: ' + error.message;
+        if (data?.session) await this.setUser(data.session.user);
         supabase.auth.onAuthStateChange((_event, session) => {
             if (!session) {
                 this.user = null;
@@ -255,9 +262,11 @@ export default {
         async setUser(user) {
             const { data, error } = await supabase.from('snagd_staff').select('user_id').eq('user_id', user.id).maybeSingle();
             if (error || !data) {
+                this.user = user;
                 store.staff = false;
-                await supabase.auth.signOut();
-                this.error = 'This account is not authorized to access the staff dashboard.';
+                this.error = error
+                    ? 'Your session is still active, but staff access could not be verified. Try again in a moment.'
+                    : 'This account is not authorized to access the staff dashboard.';
                 return;
             }
             this.user = user;

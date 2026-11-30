@@ -6,7 +6,7 @@ const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_5frMoXv8usEgnGik2YpZ9g_fFlfX0a5
 export const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
     // Recovery links are exchanged explicitly below so the app cannot check
     // for a session before the PKCE code has been processed.
-    auth: { flowType: 'pkce', detectSessionInUrl: false },
+    auth: { flowType: 'pkce', detectSessionInUrl: false, persistSession: true, autoRefreshToken: true },
 });
 
 export const authRecoveryReady = (async () => {

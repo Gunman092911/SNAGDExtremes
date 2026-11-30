@@ -1,4 +1,4 @@
-import { supabase } from '../supabase.js';
+import { supabase } from '../supabase.js?v=snagd-auth-avatar-fix-20261130;
 import { fetchList } from '../content.js?v=snalist-public-records-20261129';
 
 // Reject the protected level name and close variants before they reach the database.

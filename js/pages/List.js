@@ -1,5 +1,5 @@
 import { store } from "../store.js?v=snagd-theme-switch-20261202";
-import { supabase } from "../supabase.js";
+import { supabase } from "../supabase.js?v=snagd-auth-avatar-fix-20261130;
 import { embed } from "../util.js";
 import { score } from "../score.js";
 import { fetchEditors, fetchList } from "../content.js?v=snalist-public-records-20261129";

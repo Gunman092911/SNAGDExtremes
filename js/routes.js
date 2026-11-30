@@ -2,15 +2,15 @@ import List from './pages/List.js?v=snalist-single-favorite-20261130';
 import Leaderboard from './pages/Leaderboard.js?v=snagd-leaderboard-restore3-20261130';
 import Roulette from './pages/Roulette.js?v=snalist-public-safe-20261129';
 import Submit from './pages/Submit.js?v=snalist-block-aquatic-auroras-20261130';
-import Admin from './pages/Admin.js?v=snagd-utf8-icons-20261202';
-import ResetPassword from './pages/ResetPassword.js';
+import Admin from './pages/Admin.js?v=snagd-auth-avatar-fix-20261130';
+import ResetPassword from './pages/ResetPassword.js?v=snagd-auth-avatar-fix-20261130';
 import Players from './pages/Players.js?v=snagd-icons-final2-20261202';
 import Player from './pages/Player.js?v=snalist-qol-date-label-20261129';
 import Compare from './pages/Compare.js?v=snalist-public-safe-20261129';
 import Records from './pages/Records.js?v=snagd-icons-final2-20261202';
 import TimeMachine from './pages/TimeMachine.js?v=snalist-qol-final-2-20261129';
 import Changelog from './pages/Changelog.js?v=snalist-qol-final-2-20261129';
-import Account from './pages/Account.js?v=snagd-utf8-icons-20261202';
+import Account from './pages/Account.js?v=snagd-auth-avatar-fix-20261130';
 
 
 export default [

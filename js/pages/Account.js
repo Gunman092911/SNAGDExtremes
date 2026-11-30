@@ -1,12 +1,13 @@
-import { supabase } from '../supabase.js';
+import { supabase } from '../supabase.js?v=snagd-auth-avatar-fix-20261130;
 
 export default {
     data:()=>({
         user:null,email:'',password:'',displayName:'',avatarUrl:'',bio:'',submissions:[],submissionChannel:null,
-        avatarPreview:'',avatarImage:null,avatarZoom:1,avatarOffset:{x:0,y:0},avatarDrag:null,
+        avatarPreview:'',avatarImage:null,cropSize:192,avatarZoom:1,avatarOffset:{x:0,y:0},avatarDrag:null,
         loading:true,busy:false,error:'',message:'',notification:'',mode:'signin',
     }),
     computed:{playerProfileUrl(){return this.displayName?'/player/'+encodeURIComponent(this.displayName):'';}},
+    watch:{avatarZoom(){this.clampAvatarOffset();}},
     async mounted(){
         const {data}=await supabase.auth.getSession();
         if(data.session) await this.loadAccount(data.session.user);
@@ -24,32 +25,45 @@ export default {
             if(file.size>10*1024*1024){this.error='Choose an image smaller than 10 MB.';return;}
             this.error='';
             const url=URL.createObjectURL(file),image=new Image();
-            image.onload=()=>{this.avatarPreview=url;this.avatarImage=image;this.avatarZoom=1;this.avatarOffset={x:0,y:0};};
+            image.onload=()=>{if(this.avatarPreview)URL.revokeObjectURL(this.avatarPreview);this.avatarPreview=url;this.avatarImage=image;this.avatarZoom=1;this.avatarOffset={x:0,y:0};};
             image.onerror=()=>{URL.revokeObjectURL(url);this.error='That image could not be opened.';};
             image.src=url;
         },
         onAvatarDrop(event){event.preventDefault();this.chooseAvatar(event.dataTransfer?.files?.[0]);},
         cropPreviewStyle(){
             if(!this.avatarImage)return {};
-            const scale=Math.max(280/this.avatarImage.naturalWidth,280/this.avatarImage.naturalHeight)*this.avatarZoom;
-            return {width:(this.avatarImage.naturalWidth*scale)+'px',height:(this.avatarImage.naturalHeight*scale)+'px',transform:`translate(calc(-50% + ${this.avatarOffset.x}px), calc(-50% + ${this.avatarOffset.y}px))`};
+            const size=this.cropSize;
+            const scale=Math.max(size/this.avatarImage.naturalWidth,size/this.avatarImage.naturalHeight)*this.avatarZoom;
+            return {width:(this.avatarImage.naturalWidth*scale)+'px',height:(this.avatarImage.naturalHeight*scale)+'px',transform:'translate(calc(-50% + '+this.avatarOffset.x+'px), calc(-50% + '+this.avatarOffset.y+'px))'};
         },
-        startAvatarDrag(event){this.avatarDrag={x:event.clientX,y:event.clientY,offsetX:this.avatarOffset.x,offsetY:this.avatarOffset.y};event.currentTarget.setPointerCapture(event.pointerId);},
+        clampAvatarOffset(){
+            if(!this.avatarImage)return;
+            const size=this.cropSize;
+            const scale=Math.max(size/this.avatarImage.naturalWidth,size/this.avatarImage.naturalHeight)*this.avatarZoom;
+            const maxX=Math.max(0,(this.avatarImage.naturalWidth*scale-size)/2);
+            const maxY=Math.max(0,(this.avatarImage.naturalHeight*scale-size)/2);
+            this.avatarOffset={x:Math.max(-maxX,Math.min(maxX,this.avatarOffset.x)),y:Math.max(-maxY,Math.min(maxY,this.avatarOffset.y))};
+        },
+        startAvatarDrag(event){
+            if(!this.avatarImage)return;
+            event.preventDefault();
+            this.avatarDrag={x:event.clientX,y:event.clientY,offsetX:this.avatarOffset.x,offsetY:this.avatarOffset.y};
+            event.currentTarget.setPointerCapture(event.pointerId);
+        },
         moveAvatarDrag(event){
             if(!this.avatarDrag||!this.avatarImage)return;
-            const scale=Math.max(280/this.avatarImage.naturalWidth,280/this.avatarImage.naturalHeight)*this.avatarZoom;
-            const maxX=Math.max(0,(this.avatarImage.naturalWidth*scale-280)/2),maxY=Math.max(0,(this.avatarImage.naturalHeight*scale-280)/2);
-            this.avatarOffset={x:Math.max(-maxX,Math.min(maxX,this.avatarDrag.offsetX+event.clientX-this.avatarDrag.x)),y:Math.max(-maxY,Math.min(maxY,this.avatarDrag.offsetY+event.clientY-this.avatarDrag.y))};
+            this.avatarOffset={x:this.avatarDrag.offsetX+event.clientX-this.avatarDrag.x,y:this.avatarDrag.offsetY+event.clientY-this.avatarDrag.y};
+            this.clampAvatarOffset();
         },
-        endAvatarDrag(){this.avatarDrag=null;},
+        endAvatarDrag(){this.avatarDrag=null;},,
         async uploadAvatar(){
             if(!this.user||!this.avatarImage)return;
             this.busy=true;this.error='';this.message='';
             try{
-                const size=512,scale=Math.max(280/this.avatarImage.naturalWidth,280/this.avatarImage.naturalHeight)*this.avatarZoom,canvas=document.createElement('canvas');
+                const size=512,cropSize=this.cropSize,scale=Math.max(cropSize/this.avatarImage.naturalWidth,cropSize/this.avatarImage.naturalHeight)*this.avatarZoom,canvas=document.createElement('canvas');
                 canvas.width=size;canvas.height=size;
-                const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,size,size);ctx.scale(size/280,size/280);
-                ctx.drawImage(this.avatarImage,(280-this.avatarImage.naturalWidth*scale)/2+this.avatarOffset.x,(280-this.avatarImage.naturalHeight*scale)/2+this.avatarOffset.y,this.avatarImage.naturalWidth*scale,this.avatarImage.naturalHeight*scale);
+                const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,size,size);ctx.scale(size/cropSize,size/cropSize);
+                ctx.drawImage(this.avatarImage,(cropSize-this.avatarImage.naturalWidth*scale)/2+this.avatarOffset.x,(cropSize-this.avatarImage.naturalHeight*scale)/2+this.avatarOffset.y,this.avatarImage.naturalWidth*scale,this.avatarImage.naturalHeight*scale);
                 const blob=await new Promise((resolve,reject)=>canvas.toBlob(value=>value?resolve(value):reject(new Error('Could not crop that image.')),'image/jpeg',.9));
                 const path=this.user.id+'/avatar.jpg';
                 const {error}=await supabase.storage.from('snagd-avatars').upload(path,blob,{upsert:true,contentType:'image/jpeg',cacheControl:'3600'});
@@ -191,7 +205,7 @@ export default {
                             <strong>Drop a profile picture here</strong><span>or choose a JPG, PNG, or WebP image (up to 10 MB)</span>
                         </label>
                         <div v-if="avatarPreview" class="avatar-crop-tools">
-                            <div class="avatar-crop-stage" @pointerdown="startAvatarDrag" @pointermove="moveAvatarDrag" @pointerup="endAvatarDrag" @pointercancel="endAvatarDrag">
+                            <div class="avatar-crop-stage" @pointerdown="startAvatarDrag" @pointermove="moveAvatarDrag" @pointerup="endAvatarDrag" @pointercancel="endAvatarDrag" @lostpointercapture="endAvatarDrag">
                                 <img :src="avatarPreview" :style="cropPreviewStyle()" alt="Crop preview">
                             </div>
                             <label class="avatar-zoom">Zoom <input type="range" min="1" max="3" step="0.01" v-model.number="avatarZoom"></label>

@@ -1,4 +1,4 @@
-import { supabase } from '../supabase.js';
+import { supabase } from '../supabase.js?v=snagd-auth-avatar-fix-20261130;
 
 export default {
     data:()=>({snapshots:[],selectedDate:'',loading:true,error:''}),

@@ -1,4 +1,4 @@
-import { supabase, authRecoveryReady } from '../supabase.js';
+import { supabase, authRecoveryReady } from '../supabase.js?v=snagd-auth-avatar-fix-20261130;
 
 export default {
     template: `
