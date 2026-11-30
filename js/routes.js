@@ -1,4 +1,5 @@
-import List from './pages/List.js?v=snagd-icons-final2-20261202';\nimport Leaderboard from './pages/Leaderboard.js?v=snagd-leaderboard-restore-20261130';
+import List from './pages/List.js?v=snagd-icons-final2-20261202';
+import Leaderboard from './pages/Leaderboard.js?v=snagd-leaderboard-restore2-20261130';
 import Roulette from './pages/Roulette.js?v=snalist-public-safe-20261129';
 import Submit from './pages/Submit.js?v=snalist-completion-only-20261130';
 import Admin from './pages/Admin.js?v=snagd-utf8-icons-20261202';
