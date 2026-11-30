@@ -1,0 +1,101 @@
+import { fetchList } from '../content.js?v=snalist-qol-20261129';
+import { supabase } from '../supabase.js';
+import { score } from '../score.js';
+
+const key = value => String(value || '').trim().toLowerCase();
+
+export default {
+    data: () => ({ players: [], query: '', loading: true, error: '' }),
+    computed: {
+        visiblePlayers() {
+            const q = key(this.query);
+            return this.players.filter(player => !q || player.username.toLowerCase().includes(q))
+                .sort((a, b) => b.points - a.points || b.completions - a.completions || a.username.localeCompare(b.username));
+        },
+    },
+    async mounted() {
+        try {
+            const [list, profileResult] = await Promise.all([
+                fetchList(),
+                supabase.from('snagd_user_profiles').select('display_name, avatar_url'),
+            ]);
+            if (!list) throw new Error('The level list could not be loaded.');
+            const profiles = profileResult.error ? [] : (profileResult.data || []);
+            const profileByName = new Map(profiles.map(profile => [key(profile.display_name), profile]));
+            const map = new Map();
+            list.forEach(([level, error], index) => {
+                if (!level) return;
+                (level.records || []).forEach(record => {
+                    const username = String(record.user || '').trim();
+                    if (!username) return;
+                    const id = key(username);
+                    if (!map.has(id)) {
+                        const profile = profileByName.get(id);
+                        map.set(id, {
+                            username, avatar: profile?.avatar_url || '', points: 0,
+                            completions: 0, records: 0, verified: 0, entries: [],
+                            hardest: null, lastActivity: null,
+                        });
+                    }
+                    const player = map.get(id);
+                    const percent = Number(record.percent) || 0;
+                    const points = score(index + 1, percent, Number(level.percentToQualify) || 100);
+                    player.points += points;
+                    player.records++;
+                    if (percent >= 100) player.completions++;
+                    const entry = {
+                        levelName: level.name, levelKey: level.path, rank: index + 1,
+                        percent, points, link: record.link || '', createdAt: record.createdAt || null,
+                    };
+                    player.entries.push(entry);
+                    if (percent >= 100 && (!player.hardest || index < player.hardest.rank - 1)) {
+                        player.hardest = { name: level.name, rank: index + 1, path: level.path };
+                    }
+                    if (record.createdAt && (!player.lastActivity || record.createdAt > player.lastActivity)) {
+                        player.lastActivity = record.createdAt;
+                    }
+                });
+            });
+            this.players = [...map.values()].map(player => ({
+                ...player,
+                points: Math.round(player.points * 1000) / 1000,
+            }));
+        } catch (error) {
+            this.error = error.message || 'Could not load player statistics.';
+        } finally {
+            this.loading = false;
+        }
+    },
+    methods: {
+        formatPoints(value) { return Number(value || 0).toLocaleString(undefined, { maximumFractionDigits: 3 }); },
+    },
+    template: `
+        <main class="qol-page">
+            <section class="qol-shell">
+                <div class="qol-heading">
+                    <div><span class="qol-eyebrow">COMMUNITY</span><h1>Player Stats Viewer</h1><p>Explore player points, completions, and hardest SNALIST records.</p></div>
+                    <span class="qol-pill">{{ players.length }} PLAYERS</span>
+                </div>
+                <label class="qol-search"><span>⌕</span><input v-model.trim="query" type="search" placeholder="Search players..." aria-label="Search players"></label>
+                <p v-if="loading" class="qol-muted">Calculating player statistics...</p>
+                <p v-else-if="error" class="qol-error">{{ error }}</p>
+                <p v-else-if="!visiblePlayers.length" class="qol-muted">No player records match your search yet.</p>
+                <div v-else class="qol-table-wrap">
+                    <table class="qol-table">
+                        <thead><tr><th>Rank</th><th>Player</th><th>Points</th><th>Victories</th><th>Records</th><th>Hardest completion</th></tr></thead>
+                        <tbody>
+                            <tr v-for="(player,index) in visiblePlayers" :key="player.username">
+                                <td class="qol-number">#{{ index + 1 }}</td>
+                                <td><router-link class="qol-player-link" :to="{ name: 'player', params: { username: player.username } }"><img v-if="player.avatar" :src="player.avatar" alt="" class="qol-avatar"><span v-else class="qol-avatar qol-avatar-fallback">{{ player.username.slice(0,1).toUpperCase() }}</span>{{ player.username }}</router-link></td>
+                                <td class="qol-number">{{ formatPoints(player.points) }}</td>
+                                <td>{{ player.completions }}</td><td>{{ player.records }}</td>
+                                <td><router-link v-if="player.hardest" :to="'/level/' + player.hardest.path">{{ player.hardest.name }} <small>#{{ player.hardest.rank }}</small></router-link><span v-else>—</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="qol-footnote">Stats are calculated from currently listed records and the current list order. Only dates supplied with an approved online submission are treated as record dates.</p>
+            </section>
+        </main>
+    `,
+};
