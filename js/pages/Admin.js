@@ -1098,6 +1098,9 @@ export default {
                     reviewer_notes: reviewerNotes || null,
                     reviewed_at: terminal ? new Date().toISOString() : null,
                     requested_changes_at: status === 'needs_info' ? new Date().toISOString() : null,
+                    response_notes: status === 'needs_info' ? null : item.response_notes,
+                    response_proof_url: status === 'needs_info' ? null : item.response_proof_url,
+                    responded_at: status === 'needs_info' ? null : item.responded_at,
                 }).eq('id', item.id);
                 if (error) throw error;
                 if (terminal) {
