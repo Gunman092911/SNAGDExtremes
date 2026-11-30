@@ -30,7 +30,8 @@
             type="text/css"
             href="./css/components/tabs.css"
         />
-        <link rel="stylesheet" type="text/css" href="./css/site-refresh.css?v=snalist-centered-tabs-20261130" />
+        <link rel="stylesheet" type="text/css" href="./css/site-refresh.css?v=snalist-polish-20261130" />
+        <link rel="stylesheet" type="text/css" href="./css/professional-overhaul.css?v=snalist-professional-ui-20261130" />
         <script src="https://unpkg.com/vue@3.2.31/dist/vue.global.js"></script>
         <script src="https://unpkg.com/vue-router@4.0.14/dist/vue-router.global.prod.js"></script>
         <script type="module" src="./js/main.js?v=snalist-centered-tabs-20261130"></script>
@@ -57,9 +58,8 @@
                     <span class="type-label-lg">Admin</span>
                 </router-link>
                 <details class="nav__more">
-                    <summary class="nav__tab nav__more-trigger">More <span aria-hidden="true">⌄</span></summary>
+                    <summary class="nav__tab nav__more-trigger">More <span aria-hidden="true">âŒ„</span></summary>
                     <div class="nav__more-menu">
-                        <router-link to="/players">Player stats</router-link>
                         <router-link to="/records">Record browser</router-link>
                         <router-link to="/compare">Compare levels</router-link>
                         <router-link to="/time-machine">Time Machine</router-link>
@@ -69,10 +69,6 @@
                 </details>
             </nav>
             <div class="header-actions">
-                <a class="discord-cta" href="https://discord.gg/f6r4Qh9Xj" target="_blank" rel="noopener noreferrer">
-                    <img src="./assets/discord.svg" alt="" />
-                    <span>Join our Discord</span>
-                </a>
                 <details class="site-settings">
                     <summary aria-label="Open site settings">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6Z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="m19.4 13.5 1.1.8-1.5 2.6-1.3-.5a7.9 7.9 0 0 1-1.6.9l-.2 1.4h-3l-.2-1.4a7.9 7.9 0 0 1-1.6-.9l-1.3.5-1.5-2.6 1.1-.8a7 7 0 0 1 0-1.9l-1.1-.8 1.5-2.6 1.3.5a7.9 7.9 0 0 1 1.6-.9l.2-1.4h3l.2 1.4a7.9 7.9 0 0 1 1.6.9l1.3-.5 1.5 2.6-1.1.8a7 7 0 0 1 0 1.9Z" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/></svg>
@@ -119,6 +115,11 @@
             </div>
         </header>
 
+        <a class="side-discord-cta" href="https://discord.gg/f6r4Qh9Xj" target="_blank" rel="noopener noreferrer">
+            <img src="./assets/discord.svg" alt="" />
+            <span>Join our Discord</span>
+        </a>
+
         <router-view v-slot="{ Component }">
             <transition name="tab-fade" mode="out-in">
                 <component
@@ -131,3 +132,4 @@
         </router-view>
     </body>
 </html>
+
