@@ -9,7 +9,7 @@ import Compare from './pages/Compare.js?v=snalist-public-safe-20261129';
 import Records from './pages/Records.js?v=snalist-public-safe-20261129';
 import TimeMachine from './pages/TimeMachine.js?v=snalist-qol-final-2-20261129';
 import Changelog from './pages/Changelog.js?v=snalist-qol-final-2-20261129';
-import Account from './pages/Account.js?v=snalist-avatar-crop-20261130';
+import Account from './pages/Account.js?v=snalist-avatar-crop-clamp-20261130';
 
 
 export default [
