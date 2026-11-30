@@ -110,7 +110,7 @@ export async function fetchList() {
         try {
             const { data, error } = await supabase
                 .from('snagd_submissions')
-                .select('level_key, username, proof_url, percent, hz')
+                .select('level_key, username, proof_url, percent, hz, created_at, user_id')
                 .eq('status', 'approved');
             if (error) throw error;
             for (const submission of data || []) {
@@ -128,6 +128,8 @@ export async function fetchList() {
                         link: submission.proof_url,
                         percent: Number(submission.percent),
                         hz: Number.isFinite(Number(submission.hz)) ? Number(submission.hz) : 0,
+                        createdAt: submission.created_at || null,
+                        userId: submission.user_id || null,
                     });
                 }
             }
