@@ -480,3 +480,182 @@ body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after 
 @media (prefers-reduced-motion: reduce) {
     main.qol-page .qol-table tbody tr { transition: none; }
 }
+
+
+/* Leaderboard readability pass: restore comfortable type scale and row spacing. */
+main.page-leaderboard-container {
+    display:block;
+    min-height:calc(100vh - 5.2rem);
+    padding:clamp(1rem,1.6vw,1.65rem);
+    box-sizing:border-box;
+}
+main.page-leaderboard-container > .page-leaderboard {
+    width:min(100%, 100rem);
+    max-width:100rem;
+    height:calc(100vh - 8rem);
+    min-height:34rem;
+    margin:0 auto;
+    grid-template-columns:minmax(20rem,.82fr) minmax(0,1.5fr);
+    column-gap:clamp(1rem,1.5vw,1.6rem);
+}
+main.page-leaderboard-container .page-leaderboard > div {
+    min-width:0;
+    border:1px solid var(--snagd-border);
+    border-radius:1rem;
+    background:var(--snagd-panel);
+    box-shadow:var(--snagd-shadow);
+}
+main.page-leaderboard-container .page-leaderboard .board-container {
+    padding:1rem 1.1rem;
+}
+main.page-leaderboard-container .page-leaderboard .board {
+    display:table;
+    width:100%;
+    table-layout:fixed;
+    border-collapse:separate;
+    border-spacing:0 .28rem;
+}
+main.page-leaderboard-container .page-leaderboard .board tr {
+    display:grid;
+    grid-template-columns:3.25rem 7.4rem minmax(0,1fr);
+    align-items:center;
+    min-height:2.65rem;
+}
+main.page-leaderboard-container .page-leaderboard .board td {
+    min-width:0;
+    padding:.35rem .2rem;
+    box-sizing:border-box;
+}
+main.page-leaderboard-container .page-leaderboard .board .rank,
+main.page-leaderboard-container .page-leaderboard .board .total {
+    text-align:right;
+    white-space:nowrap;
+    font-size:.98rem;
+    font-variant-numeric:tabular-nums;
+}
+main.page-leaderboard-container .page-leaderboard .board .user { width:auto; }
+main.page-leaderboard-container .page-leaderboard .board .user button {
+    display:flex;
+    width:100%;
+    min-height:2.45rem;
+    align-items:center;
+    padding:.55rem .75rem;
+    border:1px solid transparent;
+    border-radius:.65rem;
+    font:inherit;
+    font-size:.94rem;
+    line-height:1.3;
+}
+main.page-leaderboard-container .page-leaderboard .board .user button span {
+    min-width:0;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+}
+main.page-leaderboard-container .page-leaderboard .board .user.active button {
+    border-color:var(--snagd-accent-border);
+}
+main.page-leaderboard-container .page-leaderboard .player-container {
+    padding:1.25rem 1.35rem;
+}
+main.page-leaderboard-container .page-leaderboard .player {
+    gap:1.15rem;
+    padding-right:.15rem;
+}
+main.page-leaderboard-container .page-leaderboard .player h1 {
+    margin:0;
+    font-size:1.65rem;
+    line-height:1.2;
+    letter-spacing:-.035em;
+}
+main.page-leaderboard-container .page-leaderboard .player h3 {
+    margin:-.8rem 0 0;
+    font-size:1rem;
+    font-variant-numeric:tabular-nums;
+}
+main.page-leaderboard-container .page-leaderboard .player h2 {
+    margin:.2rem 0 -.65rem;
+    font-size:1.05rem;
+    line-height:1.3;
+}
+main.page-leaderboard-container .page-leaderboard .player .table {
+    width:100%;
+    border-collapse:separate;
+    border-spacing:0 .28rem;
+    table-layout:fixed;
+}
+main.page-leaderboard-container .page-leaderboard .player .table tr {
+    display:grid;
+    grid-template-columns:3.1rem minmax(0,1fr) 7.2rem;
+    align-items:center;
+    min-height:2.35rem;
+    border:1px solid var(--snagd-border);
+    border-radius:.6rem;
+    background:var(--snagd-panel-soft);
+}
+main.page-leaderboard-container .page-leaderboard .player .table td {
+    min-width:0;
+    padding:.4rem .55rem;
+    box-sizing:border-box;
+}
+main.page-leaderboard-container .page-leaderboard .player .table p,
+main.page-leaderboard-container .page-leaderboard .player .table a {
+    display:block;
+    padding:0;
+    margin:0;
+    font-size:.86rem;
+    line-height:1.35;
+}
+main.page-leaderboard-container .page-leaderboard .player .table .rank p,
+main.page-leaderboard-container .page-leaderboard .player .table .score p {
+    color:var(--snagd-muted);
+    font-size:.78rem;
+    white-space:nowrap;
+    font-variant-numeric:tabular-nums;
+}
+main.page-leaderboard-container .page-leaderboard .player .table .level a {
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+    color:var(--color-primary);
+    text-decoration:none;
+}
+main.page-leaderboard-container .page-leaderboard .player .table .level a:hover {
+    text-decoration:underline;
+    text-underline-offset:3px;
+}
+main.page-leaderboard-container .page-leaderboard .player .table tr td:not(:last-child) {
+    padding-right:.55rem;
+}
+@media (max-width:900px) {
+    main.page-leaderboard-container { padding:.75rem; }
+    main.page-leaderboard-container > .page-leaderboard {
+        height:auto;
+        min-height:0;
+        grid-template-columns:minmax(0,1fr);
+        gap:.85rem;
+    }
+    main.page-leaderboard-container .page-leaderboard .board-container,
+    main.page-leaderboard-container .page-leaderboard .player-container {
+        padding:1rem;
+    }
+    main.page-leaderboard-container .page-leaderboard .board-container {
+        max-height:24rem;
+    }
+    main.page-leaderboard-container .page-leaderboard .player-container {
+        overflow:visible;
+    }
+}
+@media (max-width:560px) {
+    main.page-leaderboard-container .page-leaderboard .board tr {
+        grid-template-columns:2.8rem 6.4rem minmax(0,1fr);
+    }
+    main.page-leaderboard-container .page-leaderboard .board .rank,
+    main.page-leaderboard-container .page-leaderboard .board .total { font-size:.88rem; }
+    main.page-leaderboard-container .page-leaderboard .player h1 { font-size:1.4rem; }
+    main.page-leaderboard-container .page-leaderboard .player .table tr {
+        grid-template-columns:2.65rem minmax(0,1fr) 5.4rem;
+    }
+    main.page-leaderboard-container .page-leaderboard .player .table p,
+    main.page-leaderboard-container .page-leaderboard .player .table a { font-size:.78rem; }
+}
