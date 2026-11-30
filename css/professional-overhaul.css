@@ -345,6 +345,9 @@ main.qol-page .qol-success { border-radius: .75rem; }
 .settings-account-link { display:flex; align-items:center; justify-content:space-between; margin-top:.7rem; padding:.75rem .8rem; border:1px solid var(--snagd-border); border-radius:.7rem; color:var(--color-on-background); font-size:.75rem; font-weight:650; text-decoration:none; }
 .settings-account-link:hover { border-color:var(--color-primary); background:var(--snagd-accent-soft); }
 header .site-settings__menu { max-height:min(80vh, 42rem); overflow-y:auto; }
+main.compact.page-list .list { border-spacing: 0 .12rem; }
+main.compact.page-list .list .level > button:first-child { min-height:2.25rem; padding-block:.38rem; }
+main.compact.page-list .list-container { padding:.7rem; }
 body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
 
 .avatar-editor { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:1rem; align-items:start; margin:0 0 1.2rem; }
