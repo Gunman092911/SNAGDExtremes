@@ -2,6 +2,7 @@ drop policy if exists "Anyone can view approved submissions" on public.snagd_sub
 drop policy if exists public_read_approved on public.snagd_submissions;
 drop policy if exists players_read_own_submissions on public.snagd_submissions;
 drop policy if exists staff_read_all on public.snagd_submissions;
+drop policy if exists snagd_submissions_read_access on public.snagd_submissions;
 
 create policy snagd_submissions_read_access
     on public.snagd_submissions
@@ -18,6 +19,7 @@ create policy snagd_submissions_read_access
 
 drop policy if exists players_respond_to_proof_request on public.snagd_submissions;
 drop policy if exists staff_review on public.snagd_submissions;
+drop policy if exists snagd_submissions_update_access on public.snagd_submissions;
 
 create policy snagd_submissions_update_access
     on public.snagd_submissions
