@@ -11,6 +11,10 @@ export default {
         if(data.session) await this.loadAccount(data.session.user);
         this.loading=false;
     },
+    beforeUnmount(){
+        if(this.submissionChannel) supabase.removeChannel(this.submissionChannel);
+        this.submissionChannel=null;
+    },
     methods:{
         async loadAccount(user){
             this.user=user;
@@ -63,13 +67,16 @@ export default {
         },
         async refreshSubmissions(){
             if(!this.user)return;
-            const {data,error}=await supabase.from('snagd_submissions').select('id,username,level_name,percent,status,created_at,reviewed_at,proof_url').eq('user_id',this.user.id).order('created_at',{ascending:false});
+            const {data,error}=await supabase.from('snagd_submissions').select('id,username,level_name,percent,status,reviewer_notes,created_at,reviewed_at,requested_changes_at,proof_url').eq('user_id',this.user.id).order('created_at',{ascending:false});
             if(error)this.error=error.message;else this.submissions=data||[];
         },
-        async logout(){await supabase.auth.signOut();this.user=null;this.submissions=[];this.message='You have signed out.';},
+        async logout(){
+            if(this.submissionChannel) supabase.removeChannel(this.submissionChannel);
+            this.submissionChannel=null;
+            await supabase.auth.signOut();this.user=null;this.submissions=[];this.message='You have signed out.';
+        },
         statusLabel(status){return status==='approved'?'Accepted':status==='rejected'?'Rejected':status==='under_review'?'Under consideration':status==='needs_info'?'More proof requested':'Pending review';},
         statusHelp(status){return status==='needs_info'?'Staff requested additional proof or clarification.':status==='under_review'?'A moderator is reviewing this submission.':status==='approved'?'This record has been accepted.':status==='rejected'?'This submission was declined.':'Waiting for a moderator to review this submission.';},
-        beforeUnmount(){if(this.submissionChannel)supabase.removeChannel(this.submissionChannel);},
         formatDate(value){return value?new Date(value).toLocaleString():'—';},
     },
     template:`
