@@ -31,10 +31,10 @@
             href="./css/components/tabs.css"
         />
         <link rel="stylesheet" type="text/css" href="./css/site-refresh.css?v=snalist-polish-20261130" />
-        <link rel="stylesheet" type="text/css" href="./css/professional-overhaul.css?v=snagd-settings-store-fix-20261201" />
+        <link rel="stylesheet" type="text/css" href="./css/professional-overhaul.css?v=snagd-theme-switch-20261202" />
         <script src="https://unpkg.com/vue@3.2.31/dist/vue.global.js"></script>
         <script src="https://unpkg.com/vue-router@4.0.14/dist/vue-router.global.prod.js"></script>
-        <script type="module" src="./js/main.js?v=snagd-settings-store-fix-20261201"></script>
+        <script type="module" src="./js/main.js?v=snagd-theme-switch-20261202"></script>
     </head>
     <body id="app">
         <header :class="{ dark: store.dark }" :style="store.themeStyle">
@@ -58,7 +58,7 @@
                     <span class="type-label-lg">Admin</span>
                 </router-link>
                 <details class="nav__more">
-                    <summary class="nav__tab nav__more-trigger">More <span aria-hidden="true">âŒ„</span></summary>
+                    <summary class="nav__tab nav__more-trigger">More <svg class="nav-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
                     <div class="nav__more-menu">
                         <router-link to="/records">Record browser</router-link>
                         <router-link to="/compare">Compare levels</router-link>
@@ -69,64 +69,15 @@
                 </details>
             </nav>
             <div class="header-actions">
-                <details class="site-settings">
-                    <summary aria-label="Open site settings">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6Z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="m19.4 13.5 1.1.8-1.5 2.6-1.3-.5a7.9 7.9 0 0 1-1.6.9l-.2 1.4h-3l-.2-1.4a7.9 7.9 0 0 1-1.6-.9l-1.3.5-1.5-2.6 1.1-.8a7 7 0 0 1 0-1.9l-1.1-.8 1.5-2.6 1.3.5a7.9 7.9 0 0 1 1.6-.9l.2-1.4h3l.2 1.4a7.9 7.9 0 0 1 1.6.9l1.3-.5 1.5 2.6-1.1.8a7 7 0 0 1 0 1.9Z" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/></svg>
-                        <span>Settings</span>
-                        <svg class="settings-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                    </summary>
-                    <div class="site-settings__menu">
-                        <div class="settings-menu-heading">
-                            <span class="settings-eyebrow">PERSONALIZE</span>
-                            <h2>Site settings</h2>
-                            <p>Your preferences are saved on this device.</p>
-                        </div>
-                        <section class="settings-group">
-                            <div class="settings-group-heading"><strong>Appearance</strong><small>Choose your color mode</small></div>
-                            <div class="settings-segment">
-                                <button type="button" :class="{ active: !store.dark }" :aria-pressed="!store.dark" @click="store.setDark(false)">
-                                    <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 1.8v2M10 16.2v2M1.8 10h2m12.4 0h2M4.2 4.2l1.4 1.4m8.8 8.8 1.4 1.4m0-11.6-1.4 1.4m-8.8 8.8-1.4 1.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-                                    Light
-                                </button>
-                                <button type="button" :class="{ active: store.dark }" :aria-pressed="store.dark" @click="store.setDark(true)">
-                                    <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16.8 12.6A7 7 0 0 1 7.4 3.2a7.2 7.2 0 1 0 9.4 9.4Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-                                    Dark
-                                </button>
-                            </div>
-                        </section>
-                        <section class="settings-group">
-                            <div class="settings-group-heading"><strong>Accent color</strong><small>Choose your highlight color</small></div>
-                            <div class="settings-swatches" aria-label="Accent color">
-                                <button type="button" class="settings-swatch settings-swatch--violet" :class="{ active: store.accent === 'violet' }" :aria-pressed="store.accent === 'violet'" aria-label="Violet accent" title="Violet" @click="store.setAccent('violet')"></button>
-                                <button type="button" class="settings-swatch settings-swatch--blue" :class="{ active: store.accent === 'blue' }" :aria-pressed="store.accent === 'blue'" aria-label="Blue accent" title="Blue" @click="store.setAccent('blue')"></button>
-                                <button type="button" class="settings-swatch settings-swatch--teal" :class="{ active: store.accent === 'teal' }" :aria-pressed="store.accent === 'teal'" aria-label="Teal accent" title="Teal" @click="store.setAccent('teal')"></button>
-                                <button type="button" class="settings-swatch settings-swatch--rose" :class="{ active: store.accent === 'rose' }" :aria-pressed="store.accent === 'rose'" aria-label="Rose accent" title="Rose" @click="store.setAccent('rose')"></button>
-                            </div>
-                        </section>
-                        <section class="settings-group settings-group--last">
-                            <div class="settings-group-heading"><strong>List spacing</strong><small>Choose how compact level rows appear</small></div>
-                            <div class="settings-segment">
-                                <button type="button" :class="{ active: !store.compact }" :aria-pressed="!store.compact" @click="store.setCompact(false)">Comfortable</button>
-                                <button type="button" :class="{ active: store.compact }" :aria-pressed="store.compact" @click="store.setCompact(true)">Compact</button>
-                            </div>
-                        </section>
-                        <section class="settings-group settings-group--last">
-                            <div class="settings-group-heading"><strong>Text size</strong><small>Adjust reading size across the site</small></div>
-                            <div class="settings-segment">
-                                <button type="button" :class="{ active: store.textSize === 'small' }" :aria-pressed="store.textSize === 'small'" @click="store.setTextSize('small')">Small</button>
-                                <button type="button" :class="{ active: store.textSize === 'standard' }" :aria-pressed="store.textSize === 'standard'" @click="store.setTextSize('standard')">Standard</button>
-                                <button type="button" :class="{ active: store.textSize === 'large' }" :aria-pressed="store.textSize === 'large'" @click="store.setTextSize('large')">Large</button>
-                            </div>
-                        </section>
-                        <section class="settings-group settings-group--last">
-                            <div class="settings-group-heading"><strong>Motion</strong><small>Reduce interface animation</small></div>
-                            <button type="button" class="settings-toggle" role="switch" :aria-checked="store.reduceMotion" @click="store.setReduceMotion(!store.reduceMotion)">
-                                <span>{{ store.reduceMotion ? 'Reduced motion on' : 'Reduced motion off' }}</span><span class="settings-toggle-track"><i></i></span>
-                            </button>
-                        </section>
-                        <router-link class="settings-account-link" to="/account">Edit profile picture and account <span aria-hidden="true">â†’</span></router-link>
-                    </div>
-                </details>
+                <button class="theme-switch" type="button" :aria-pressed="store.dark" :aria-label="store.dark ? 'Switch to light mode' : 'Switch to dark mode'" :title="store.dark ? 'Switch to light mode' : 'Switch to dark mode'" @click="store.toggleDark()">
+                    <span class="theme-switch__icon-wrap" aria-hidden="true">
+                        <svg class="theme-switch__icon" :class="{ 'is-dark': store.dark }" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                            <path v-if="store.dark" d="M20.2 15.1A8.6 8.6 0 0 1 8.9 3.8 8.7 8.7 0 1 0 20.2 15.1Z" />
+                            <g v-else><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></g>
+                        </svg>
+                    </span>
+                    <span>{{ store.dark ? 'Dark' : 'Light' }}</span>
+                </button>
             </div>
         </header>
 
@@ -140,11 +91,10 @@
                 <component
                     :is="Component"
                     :key="$route.name === 'level' || $route.name === 'list' ? 'list' : ($route.name || $route.path)"
-                    :class="{ dark: store.dark, compact: store.compact }"
+                    :class="{ dark: store.dark }"
                     :style="store.themeStyle"
                 ></component>
             </transition>
         </router-view>
     </body>
 </html>
-
