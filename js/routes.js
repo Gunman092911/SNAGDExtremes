@@ -10,7 +10,7 @@ import Compare from './pages/Compare.js?v=snalist-qol-final-2-20261129';
 import Records from './pages/Records.js?v=snalist-qol-final-2-20261129';
 import TimeMachine from './pages/TimeMachine.js?v=snalist-qol-final-2-20261129';
 import Changelog from './pages/Changelog.js?v=snalist-qol-final-2-20261129';
-import Account from './pages/Account.js?v=snalist-qol-final-2-20261129';
+import Account from './pages/Account.js?v=snalist-qol-final-3-20261129';
 
 
 export default [
