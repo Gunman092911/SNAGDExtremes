@@ -64,7 +64,7 @@ export default {
                 </div>
                 <div class="qol-section-heading"><h2>Records & completions</h2><span>{{ entries.length }} entries</span></div>
                 <div v-if="entries.length" class="qol-table-wrap"><table class="qol-table">
-                    <thead><tr><th>Level</th><th>Placement</th><th>Progress</th><th>Points</th><th>Date</th><th>Proof</th></tr></thead>
+                    <thead><tr><th>Level</th><th>Placement</th><th>Progress</th><th>Points</th><th>Submitted</th><th>Proof</th></tr></thead>
                     <tbody><tr v-for="record in entries" :key="record.levelKey + '-' + record.percent + '-' + record.link">
                         <td><router-link :to="'/level/' + record.levelKey">{{ record.levelName }}</router-link></td>
                         <td class="qol-number">#{{ record.rank }}</td><td>{{ record.percent }}%</td>
