@@ -4,11 +4,14 @@ const accentColors = {
     teal: '#168b83',
     rose: '#c45b73',
 };
+const textScales = { small: 0.94, standard: 1, large: 1.08 };
 
 export const store = Vue.reactive({
     dark: JSON.parse(localStorage.getItem('dark') || 'false') === true,
     accent: accentColors[localStorage.getItem('snagdAccent')] ? localStorage.getItem('snagdAccent') : 'violet',
     compact: localStorage.getItem('snagdCompact') === 'true',
+    textSize: Object.prototype.hasOwnProperty.call(textScales, localStorage.getItem('snagdTextSize')) ? localStorage.getItem('snagdTextSize') : 'standard',
+    reduceMotion: localStorage.getItem('snagdReduceMotion') === 'true',
     staff: false,
     get themeStyle() {
         return {
@@ -40,4 +43,17 @@ export const store = Vue.reactive({
         this.compact = Boolean(value);
         localStorage.setItem('snagdCompact', String(this.compact));
     },
+    setTextSize(value) {
+        if (!Object.prototype.hasOwnProperty.call(textScales, value)) return;
+        this.textSize = value;
+        localStorage.setItem('snagdTextSize', value);
+        document.documentElement.style.fontSize = `${16 * textScales[value]}px`;
+    },
+    setReduceMotion(value) {
+        this.reduceMotion = Boolean(value);
+        localStorage.setItem('snagdReduceMotion', String(this.reduceMotion));
+    },
 });
+
+document.documentElement.style.fontSize = `${16 * textScales[store.textSize]}px`;
+
