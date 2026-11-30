@@ -1,4 +1,4 @@
-import { store } from "../store.js";
+import { store } from "../store.js?v=snagd-store-singleton-20261201";
 import { supabase } from "../supabase.js";
 import { embed } from "../util.js";
 import { score } from "../score.js";
@@ -34,9 +34,9 @@ export default {
             <div class="list-container">
                 <section class="list-tools" aria-label="Search and filter levels">
                     <label class="level-search">
-                        <span class="level-search-icon" aria-hidden="true">⌕</span>
+                        <span class="level-search-icon" aria-hidden="true">âŒ•</span>
                         <input v-model.trim="searchQuery" type="search" aria-label="Search by level name, creator, verifier, or publisher" placeholder="Search levels, creators, or verifiers..." />
-                        <button v-if="searchQuery" type="button" aria-label="Clear search" @click="searchQuery = ''">×</button>
+                        <button v-if="searchQuery" type="button" aria-label="Clear search" @click="searchQuery = ''">Ã—</button>
                     </label>
                     <div class="list-tools-actions">
                         <button type="button" class="qol-inline-button" @click="showAdvancedFilters = !showAdvancedFilters">{{ showAdvancedFilters ? 'Hide filters' : 'Filters' }}</button>
@@ -44,7 +44,7 @@ export default {
                         <router-link class="qol-inline-button" to="/players">Players</router-link>
                     </div>
                     <div v-if="showAdvancedFilters" class="list-advanced-filters">
-                        <label>Placement<select v-model="placementFilter"><option value="all">All placements</option><option value="main">Main · #1–75</option><option value="legacy">Legacy · #76+</option></select></label>
+                        <label>Placement<select v-model="placementFilter"><option value="all">All placements</option><option value="main">Main Â· #1â€“75</option><option value="legacy">Legacy Â· #76+</option></select></label>
                         <label>External ranking<select v-model="rankingFilter"><option value="all">All levels</option><option value="ranked">Ranked on AREDL or IDL</option><option value="aredl">AREDL ranked</option><option value="idl">IDL ranked</option><option value="unranked">Unranked on both</option></select></label>
                         <label>Victors<select v-model="victoryFilter"><option value="all">All levels</option><option value="with">Has a victor</option><option value="without">No victors yet</option></select></label>
                     </div>
@@ -54,8 +54,8 @@ export default {
                     </div>
                     <div v-if="recentChanges.length" class="list-recent-changes">
                         <span>Recently updated</span>
-                        <router-link v-for="item in recentChanges.slice(0,3)" :key="item.id" :to="'/level/' + item.level_key">{{ item.level_name }} · {{ item.event_type === 'added' ? 'added' : item.event_type === 'removed' ? 'removed' : 'moved' }}</router-link>
-                        <router-link to="/changelog">All updates ↗</router-link>
+                        <router-link v-for="item in recentChanges.slice(0,3)" :key="item.id" :to="'/level/' + item.level_key">{{ item.level_name }} Â· {{ item.event_type === 'added' ? 'added' : item.event_type === 'removed' ? 'removed' : 'moved' }}</router-link>
+                        <router-link to="/changelog">All updates â†—</router-link>
                     </div>
                 </section>
                 <table class="list" v-if="list">
@@ -70,7 +70,7 @@ export default {
                                 <small v-if="item.level?.path === 'aquaticauroras' || item.level?.aredlRank" class="aredl-rank-badge">{{ item.level?.path === 'aquaticauroras' ? 'free demon' : 'AREDL #' + item.level.aredlRank }}</small>
                                 <small v-if="item.level?.idlRank" class="idl-rank-badge">IDL {{ item.level.idlTier }} #{{ item.level.idlRank }}</small>
                             </button>
-                            <button v-if="item.level" class="favorite-toggle" type="button" :class="{ saved: favorites.includes(item.level.path) }" @click.stop="toggleFavorite(item.level.path)" :aria-label="favorites.includes(item.level.path) ? 'Remove favorite' : 'Add favorite'">{{ favorites.includes(item.level.path) ? '★' : '☆' }}</button>
+                            <button v-if="item.level" class="favorite-toggle" type="button" :class="{ saved: favorites.includes(item.level.path) }" @click.stop="toggleFavorite(item.level.path)" :aria-label="favorites.includes(item.level.path) ? 'Remove favorite' : 'Add favorite'">{{ favorites.includes(item.level.path) ? 'â˜…' : 'â˜†' }}</button>
                         </td>
                     </tr>
                 </table>
@@ -79,31 +79,31 @@ export default {
             <div class="level-container" :style="levelBackgroundStyle">
                 <div class="level-background-image" aria-hidden="true"></div>
                 <div class="level" v-if="level" :key="level.path">
-                    <div class="level-heading"><h1>{{ level.name }}</h1><div class="level-heading-actions"><button type="button" class="qol-inline-button" @click="copyLevelLink">Copy link</button><button type="button" class="qol-inline-button" @click="goCompare">Compare</button><button class="detail-favorite" type="button" :class="{ saved: favorites.includes(level.path) }" @click="toggleFavorite(level.path)">{{ favorites.includes(level.path) ? '★ Saved' : '☆ Favorite' }}</button></div></div>
+                    <div class="level-heading"><h1>{{ level.name }}</h1><div class="level-heading-actions"><button type="button" class="qol-inline-button" @click="copyLevelLink">Copy link</button><button type="button" class="qol-inline-button" @click="goCompare">Compare</button><button class="detail-favorite" type="button" :class="{ saved: favorites.includes(level.path) }" @click="toggleFavorite(level.path)">{{ favorites.includes(level.path) ? 'â˜… Saved' : 'â˜† Favorite' }}</button></div></div>
                     <p v-if="copyFeedback" class="qol-copy-feedback">{{ copyFeedback }}</p>
                     <div v-if="level.path === 'aquaticauroras' || level.aredlRank || level.idlRank" class="aredl-placement-badges">
                         <span v-if="level.path === 'aquaticauroras' || level.aredlRank" class="aredl-rank-badge">{{ level.path === 'aquaticauroras' ? 'free demon' : 'AREDL #' + level.aredlRank }}</span>
                         <span v-if="level.idlRank" class="idl-rank-badge">IDL {{ level.idlTier }} #{{ level.idlRank }}</span>
                     </div>
                     <section v-if="isAquaticAuroras" class="aquatic-chaos-card" aria-label="Aquatic Auroras special announcement">
-                        <div class="aquatic-chaos-topline"><span class="aquatic-chaos-eyebrow">✦ THE SHEPSTER MEMORIAL SECTION ✦</span><span class="aquatic-chaos-badge">OWNER'S FAVORITE</span></div>
+                        <div class="aquatic-chaos-topline"><span class="aquatic-chaos-eyebrow">âœ¦ THE SHEPSTER MEMORIAL SECTION âœ¦</span><span class="aquatic-chaos-badge">OWNER'S FAVORITE</span></div>
                         <h2>Dedicated to Shepster</h2>
                         <p class="aquatic-chaos-dedication">A level that will live rent-free in the placement discussion forever.</p>
                         <div class="aquatic-chaos-stats">
-                            <div><strong>∞</strong><span>Days since Shepster moved it</span></div>
+                            <div><strong>âˆž</strong><span>Days since Shepster moved it</span></div>
                             <div><strong>#1</strong><span>In Shepster's totally unofficial personal ranking</span></div>
                         </div>
-                        <p class="aquatic-chaos-footnote">SHEPSTER APPROVED™ — approval not actually confirmed.</p>
+                        <p class="aquatic-chaos-footnote">SHEPSTER APPROVEDâ„¢ â€” approval not actually confirmed.</p>
                         <div class="aquatic-difficulty-verdict" aria-label="Unofficial joke difficulty verdict">
                             <span class="aquatic-chaos-eyebrow">THE TOTALLY UNBIASED DIFFICULTY COUNCIL</span>
                             <strong>AQUATIC AURORAS &gt; ARCTIC LIGHTS</strong>
                             <span class="aquatic-difficulty-stamp">CASE CLOSED. NO APPEALS.</span>
                             <p>According to absolutely nobody qualified, Aquatic Auroras is harder than Arctic Lights. The council has reviewed zero evidence and remains extremely confident.</p>
-                            <small>PARODY CLAIM — not an actual SNAGD difficulty verdict. Arctic Lights is not being re-ranked.</small>
+                            <small>PARODY CLAIM â€” not an actual SNAGD difficulty verdict. Arctic Lights is not being re-ranked.</small>
                         </div>
                     </section>
                     <div v-if="isAquaticAuroras" class="aquatic-eternal-notice" role="status">
-                        <span aria-hidden="true">🔒</span>
+                        <span aria-hidden="true">ðŸ”’</span>
                         <span><strong>Aquatic Auroras remains safely at the bottom.</strong> Thank you for your understanding.</span>
                     </div>
                     <LevelAuthors :author="level.author" :creators="level.creators" :verifier="level.verifier" :publisher="level.publisher"></LevelAuthors>
@@ -138,27 +138,27 @@ export default {
                     </section>
                     <div class="qol-record-toolbar">
                         <h2>Records</h2>
-                        <label class="qol-record-search"><span>⌕</span><input v-model.trim="recordSearch" type="search" placeholder="Find a player..." aria-label="Filter records by player"></label>
+                        <label class="qol-record-search"><span>âŒ•</span><input v-model.trim="recordSearch" type="search" placeholder="Find a player..." aria-label="Filter records by player"></label>
                         <select v-model="recordFilter" aria-label="Filter record type"><option value="all">All records</option><option value="victories">Victories only</option><option value="progress">Progress only</option></select>
                     </div>
                     <p v-if="selected + 1 <= 75"><strong>{{ level.percentToQualify }}%</strong> or better to qualify</p>
                     <p v-else>This level is in the Legacy section and does not accept new records.</p>
                     <table class="records interactive-records">
                         <thead><tr>
-                            <th><button type="button" @click="sortRecords('percent')">Progress / points {{ recordSortKey === 'percent' ? (recordSortDirection === 'asc' ? '↑' : '↓') : '↕' }}</button></th>
-                            <th><button type="button" @click="sortRecords('id')">Player ID {{ recordSortKey === 'id' ? (recordSortDirection === 'asc' ? '↑' : '↓') : '↕' }}</button></th>
-                            <th><button type="button" @click="sortRecords('user')">Player {{ recordSortKey === 'user' ? (recordSortDirection === 'asc' ? '↑' : '↓') : '↕' }}</button></th>
-                            <th>Proof</th><th><button type="button" @click="sortRecords('date')">Submitted {{ recordSortKey === 'date' ? (recordSortDirection === 'asc' ? '↑' : '↓') : '↕' }}</button></th><th>Details</th>
+                            <th><button type="button" @click="sortRecords('percent')">Progress / points {{ recordSortKey === 'percent' ? (recordSortDirection === 'asc' ? 'â†‘' : 'â†“') : 'â†•' }}</button></th>
+                            <th><button type="button" @click="sortRecords('id')">Player ID {{ recordSortKey === 'id' ? (recordSortDirection === 'asc' ? 'â†‘' : 'â†“') : 'â†•' }}</button></th>
+                            <th><button type="button" @click="sortRecords('user')">Player {{ recordSortKey === 'user' ? (recordSortDirection === 'asc' ? 'â†‘' : 'â†“') : 'â†•' }}</button></th>
+                            <th>Proof</th><th><button type="button" @click="sortRecords('date')">Submitted {{ recordSortKey === 'date' ? (recordSortDirection === 'asc' ? 'â†‘' : 'â†“') : 'â†•' }}</button></th><th>Details</th>
                         </tr></thead>
                         <tbody>
                             <template v-for="record in sortedRecords" :key="recordKey(record)">
                                 <tr class="record">
                                     <td class="percent"><strong>{{ record.percent }}%</strong><small>{{ score(selected + 1, record.percent, level.percentToQualify) }} pts</small></td>
-                                    <td class="record-id">{{ record.playerId || record.player_id || record.accountId || record.account_id || '—' }}</td>
+                                    <td class="record-id">{{ record.playerId || record.player_id || record.accountId || record.account_id || 'â€”' }}</td>
                                     <td class="user"><span class="player-avatar">{{ String(record.user || '?').slice(0, 1).toUpperCase() }}</span>
                                         <router-link class="type-label-lg" :to="'/player/' + encodeURIComponent(record.user || '')">{{ record.user }}</router-link>
                                     </td>
-                                    <td><a v-if="record.link" :href="record.link" target="_blank" rel="noopener noreferrer">Watch ↗</a><span v-else>—</span></td>
+                                    <td><a v-if="record.link" :href="record.link" target="_blank" rel="noopener noreferrer">Watch â†—</a><span v-else>â€”</span></td>
                                     <td>{{ formatDate(record.createdAt) }}</td>
                                     <td><button type="button" class="record-expand" @click="toggleRecordDetails(record)" :aria-expanded="expandedRecordKey === recordKey(record)">{{ expandedRecordKey === recordKey(record) ? 'Hide' : 'View' }}</button></td>
                                 </tr>
@@ -172,7 +172,7 @@ export default {
                     </table>
                 </div>
                 <div v-else class="level" style="height: 100%; justify-content: center; align-items: center;">
-                    <p>(ノಠ益ಠ)ノ彡┻━┻</p>
+                    <p>(ãƒŽà² ç›Šà² )ãƒŽå½¡â”»â”â”»</p>
                 </div>
             </div>
             <div class="meta-container">
@@ -185,7 +185,7 @@ export default {
                     </div>
                     <div v-if="welcomeName" class="sidebar-welcome">
                         <img v-if="currentUserAvatar" :src="currentUserAvatar" class="welcome-profile-avatar" alt="Your profile picture" @error="currentUserAvatar = ''">
-                        <span v-else class="sidebar-welcome-mark">✦</span>
+                        <span v-else class="sidebar-welcome-mark">âœ¦</span>
                         <span>Welcome, <strong>{{ welcomeName }}</strong></span>
                     </div>
                     <template v-if="editors">
@@ -204,15 +204,15 @@ export default {
                     </template>
                     <h3>Submission Requirements</h3>
                     <p>Submit a public video of yourself completing the level in one continuous, uncut run. Accepted video platforms include YouTube, Twitch highlights, Vimeo, and Bilibili. Do not submit a regular Twitch VOD.</p>
-                    <p><strong>Raw footage is required for every record.</strong> Include a shared Google Drive link to the original, unedited recording. Set its sharing access to “Anyone with the link”. YouTube links, private Drive links, compressed files, and livestreams are not valid raw footage.</p>
+                    <p><strong>Raw footage is required for every record.</strong> Include a shared Google Drive link to the original, unedited recording. Set its sharing access to â€œAnyone with the linkâ€. YouTube links, private Drive links, compressed files, and livestreams are not valid raw footage.</p>
                     <p>The raw footage must be at least 30 FPS and have moderate-to-high video quality. It must include an audio track with isolated click sounds (microphone audio and nothing else). Barely audible clicks count as missing clicks and can result in rejection. Raw footage from livestreams, liveplays, or mobile devices is exempt from the isolated-click-track requirement, but isolated clicks are still recommended.</p>
                     <p>Do not skip the dropdown endscreen after completing the level. Skipping it can result in immediate rejection.</p>
                     <p>Complete the level on its currently accepted version. If you use a copy that is not already approved, including an LDM or bug-fixed copy, ask list staff before submitting it. Cosmetic edits to a level are not allowed without explicit staff approval.</p>
                     <p>Users of Mega Hack, Geode, and other mods or external programs may have additional requirements. Check the <a href="https://www.pointercrate.com/guidelines/miscellaneous/" target="_blank" rel="noopener">allowed mods and programs guidelines</a> before submitting.</p>
                     <p>For Geometry Dash versions before 2.2, the maximum allowed frame rate is 360 FPS and a readable in-game FPS counter must be enabled. There is no FPS cap for version 2.2 and newer.</p>
-                    <p>If you record a liveplay (for example, with a phone camera), make sure the game screen is clearly visible. Two-player records must include a handcam showing both players’ inputs.</p>
+                    <p>If you record a liveplay (for example, with a phone camera), make sure the game screen is clearly visible. Two-player records must include a handcam showing both playersâ€™ inputs.</p>
                     <p>Only submit your own records. Joke submissions may result in your ability to submit records being removed. Staff may ask for extra proof or clarification before accepting a record.</p>
-                    <p>These requirements are adapted from <a href="https://www.pointercrate.com/guidelines/index/" target="_blank" rel="noopener">Pointercrate’s player checklist</a> and <a href="https://www.pointercrate.com/guidelines/records/" target="_blank" rel="noopener">record submission rules</a>.</p>
+                    <p>These requirements are adapted from <a href="https://www.pointercrate.com/guidelines/index/" target="_blank" rel="noopener">Pointercrateâ€™s player checklist</a> and <a href="https://www.pointercrate.com/guidelines/records/" target="_blank" rel="noopener">record submission rules</a>.</p>
                 </div>
             </div>
         </main>
@@ -557,9 +557,9 @@ export default {
             }
         },
         formatDate(value) {
-            if (!value) return '—';
+            if (!value) return 'â€”';
             const date = new Date(value);
-            return Number.isNaN(date.getTime()) ? '—' : date.toLocaleDateString();
+            return Number.isNaN(date.getTime()) ? 'â€”' : date.toLocaleDateString();
         },
         toggleFavorite(path) {
             this.favorites = this.favorites.includes(path) ? this.favorites.filter(item => item !== path) : [...this.favorites, path];
@@ -592,7 +592,7 @@ export default {
         historyPosition(event) {
             if (event.event_type === 'removed') return event.previous_rank ? 'Was #' + event.previous_rank : 'Removed';
             if (event.previous_rank == null) return event.new_rank ? 'Placed #' + event.new_rank : 'Added';
-            return '#' + event.previous_rank + ' → #' + event.new_rank;
+            return '#' + event.previous_rank + ' â†’ #' + event.new_rank;
         },
         formatHistoryDate(value) {
             const date = new Date(value);
@@ -627,3 +627,4 @@ export default {
         score,
     },
 };
+
