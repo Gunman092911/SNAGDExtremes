@@ -35,7 +35,12 @@ export default {
             return {width:(this.avatarImage.naturalWidth*scale)+'px',height:(this.avatarImage.naturalHeight*scale)+'px',transform:`translate(calc(-50% + ${this.avatarOffset.x}px), calc(-50% + ${this.avatarOffset.y}px))`};
         },
         startAvatarDrag(event){this.avatarDrag={x:event.clientX,y:event.clientY,offsetX:this.avatarOffset.x,offsetY:this.avatarOffset.y};event.currentTarget.setPointerCapture(event.pointerId);},
-        moveAvatarDrag(event){if(!this.avatarDrag)return;this.avatarOffset={x:this.avatarDrag.offsetX+event.clientX-this.avatarDrag.x,y:this.avatarDrag.offsetY+event.clientY-this.avatarDrag.y};},
+        moveAvatarDrag(event){
+            if(!this.avatarDrag||!this.avatarImage)return;
+            const scale=Math.max(280/this.avatarImage.naturalWidth,280/this.avatarImage.naturalHeight)*this.avatarZoom;
+            const maxX=Math.max(0,(this.avatarImage.naturalWidth*scale-280)/2),maxY=Math.max(0,(this.avatarImage.naturalHeight*scale-280)/2);
+            this.avatarOffset={x:Math.max(-maxX,Math.min(maxX,this.avatarDrag.offsetX+event.clientX-this.avatarDrag.x)),y:Math.max(-maxY,Math.min(maxY,this.avatarDrag.offsetY+event.clientY-this.avatarDrag.y))};
+        },
         endAvatarDrag(){this.avatarDrag=null;},
         async uploadAvatar(){
             if(!this.user||!this.avatarImage)return;
