@@ -55,7 +55,7 @@ export default {
             this.avatarOffset={x:this.avatarDrag.offsetX+event.clientX-this.avatarDrag.x,y:this.avatarDrag.offsetY+event.clientY-this.avatarDrag.y};
             this.clampAvatarOffset();
         },
-        endAvatarDrag(){this.avatarDrag=null;},,
+        endAvatarDrag(){this.avatarDrag=null;},
         async uploadAvatar(){
             if(!this.user||!this.avatarImage)return;
             this.busy=true;this.error='';this.message='';
