@@ -246,7 +246,7 @@ export default {
         try {
             this.playerDirectoryChannel = supabase.channel('snagd-submit-player-directory')
                 .on('postgres_changes', { event: '*', schema: 'public', table: 'snagd_submissions' }, payload => {
-                    if (payload.new?.status === 'approved') this.loadLevels();
+                    if (payload.new?.status === 'approved' || payload.old?.status === 'approved') this.loadLevels();
                 })
                 .subscribe();
         } catch (error) {
