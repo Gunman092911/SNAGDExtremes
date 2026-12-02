@@ -49,6 +49,30 @@ function resemblesAquaticAuroras(value) {
     return hasAquatic && hasAuroras;
 }
 
+
+function normalizePlayerName(value) {
+    return String(value || '').normalize('NFKD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, '');
+}
+
+function playerNameDistance(left, right) {
+    const previous = Array.from({ length: right.length + 1 }, (_, index) => index);
+    for (let i = 1; i <= left.length; i++) {
+        const current = [i];
+        for (let j = 1; j <= right.length; j++) {
+            current[j] = Math.min(
+                current[j - 1] + 1,
+                previous[j] + 1,
+                previous[j - 1] + (left[i - 1] === right[j - 1] ? 0 : 1)
+            );
+        }
+        for (let j = 0; j <= right.length; j++) previous[j] = current[j];
+    }
+    return previous[right.length];
+}
+
 export default {
 
     template: `
@@ -61,8 +85,21 @@ export default {
                 </div>
                 <form @submit.prevent="submitRecord" class="submission-form">
                     <label>Geometry Dash Username
-                        <input v-model.trim="form.username" required maxlength="32" placeholder="Your in-game username">
+                        <input v-model.trim="form.username" @input="keepEnteredUsername = false" required maxlength="32" placeholder="Your in-game username">
                     </label>
+                    <div v-if="form.username.trim() && playerNameMatches.length" class="submission-player-match" aria-live="polite">
+                        <template v-if="uniquePlayerMatch">
+                            <span class="submission-player-match-icon" aria-hidden="true">✓</span>
+                            <div><strong>Existing player found: {{ playerNameMatches[0].name }}</strong><small>We’ll attach this record to that player’s profile, even though the spelling is slightly different.</small></div>
+                        </template>
+                        <template v-else>
+                            <div class="submission-player-match-heading"><strong>Did you mean an existing player?</strong><small>Choose the correct profile, or keep the username exactly as entered.</small></div>
+                            <div class="submission-player-match-options">
+                                <button v-for="match in playerNameMatches" :key="match.name" type="button" @click="applyPlayerMatch(match.name)">{{ match.name }} <small>{{ match.distance }} {{ match.distance === 1 ? 'character' : 'characters' }} different</small></button>
+                            </div>
+                            <button class="submission-player-keep" type="button" @click="keepTypedUsername">Keep “{{ form.username }}” as a separate player</button>
+                        </template>
+                    </div>
                     <div class="submission-field submission-level-field">
                         <div class="submission-field-heading">
                             <span>Choose a level <em>Required</em></span>
@@ -141,6 +178,8 @@ export default {
     `,
     data: () => ({
         levels: [],
+        playerNames: [],
+        keepEnteredUsername: false,
         levelSearch: '',
         levelsLoading: false,
         levelsLoadError: '',
@@ -153,6 +192,12 @@ export default {
         form: { username: '', levelKey: '', proofUrl: '', rawFootageUrl: '', notes: '' },
     }),
     computed: {
+        playerNameMatches() {
+            return this.findPlayerMatches(this.form.username);
+        },
+        uniquePlayerMatch() {
+            return this.playerNameMatches.length === 1 && this.playerNameMatches[0].distance <= 1;
+        },
         filteredLevels() {
             const query = this.levelSearch.toLowerCase();
             if (!query) return this.levels;
@@ -190,12 +235,66 @@ export default {
                     };
                 }).filter(Boolean);
                 if (!this.levels.length) throw new Error('The public list has no readable level entries.');
+
+                // Build the canonical player-name directory from current record holders
+                // and registered profile display names.
+                const knownPlayers = new Map();
+                for (const [level] of publicLevels) {
+                    for (const record of level?.records || []) {
+                        const name = String(record.user || '').trim();
+                        const key = normalizePlayerName(name);
+                        if (key && !knownPlayers.has(key)) knownPlayers.set(key, name);
+                    }
+                }
+                try {
+                    const { data: profiles, error: profilesError } = await supabase
+                        .from('snagd_user_profiles').select('display_name');
+                    if (!profilesError) {
+                        for (const profile of profiles || []) {
+                            const name = String(profile.display_name || '').trim();
+                            const key = normalizePlayerName(name);
+                            if (key && !knownPlayers.has(key)) knownPlayers.set(key, name);
+                        }
+                    }
+                } catch (profileError) {
+                    console.warn('Could not load registered player names for typo matching:', profileError);
+                }
+                this.playerNames = [...knownPlayers.values()];
+
                 if (this.form.levelKey && !this.levels.some(level => level.key === this.form.levelKey && level.available)) this.form.levelKey = '';
             } catch (error) {
                 this.levelsLoadError = error.message || 'Could not load levels. Please refresh and try again.';
             } finally {
                 this.levelsLoading = false;
             }
+        },
+        findPlayerMatches(value) {
+            const typed = normalizePlayerName(value);
+            if (typed.length < 4 || !this.playerNames.length) return [];
+            const exact = this.playerNames.find(name => normalizePlayerName(name) === typed);
+            if (exact) return [{ name: exact, distance: 0 }];
+
+            const maxDistance = typed.length <= 7 ? 1 : typed.length <= 14 ? 2 : 3;
+            const matches = this.playerNames
+                .map(name => ({ name, normalized: normalizePlayerName(name) }))
+                .filter(item => item.normalized && Math.abs(item.normalized.length - typed.length) <= maxDistance)
+                .map(item => ({ name: item.name, distance: playerNameDistance(typed, item.normalized) }))
+                .filter(item => item.distance > 0 && item.distance <= maxDistance &&
+                    item.distance / Math.max(typed.length, normalizePlayerName(item.name).length) <= 0.25)
+                .sort((a, b) => a.distance - b.distance || a.name.localeCompare(b.name));
+            if (!matches.length) return [];
+            const closest = matches[0].distance;
+            return matches.filter(item => item.distance <= closest + 1).slice(0, 3);
+        },
+        applyPlayerMatch(name) {
+            this.form.username = name;
+            this.keepEnteredUsername = false;
+            this.error = '';
+            this.success = '';
+        },
+        keepTypedUsername() {
+            this.keepEnteredUsername = true;
+            this.error = '';
         },
         selectLevel(level) {
             if (!level?.available) return;
@@ -234,13 +333,25 @@ export default {
             const level = this.levels.find(item => item.key === this.form.levelKey);
             if (!level?.available) { this.error = 'Please choose an available level from the list above.'; return; }
             if (resemblesAquaticAuroras(level.name) || resemblesAquaticAuroras(level.key)) { this.error = 'Aquatic Auroras and levels resembling it cannot be submitted.'; return; }
+
+            // Resolve spelling variations to the exact public/profile player name.
+            let recordUsername = this.form.username.trim();
+            if (!this.keepEnteredUsername) {
+                const matches = this.findPlayerMatches(recordUsername);
+                if (matches.length === 1 && matches[0].distance <= 1) {
+                    recordUsername = matches[0].name;
+                } else if (matches.length) {
+                    this.error = 'Choose the correct existing player profile below, or select “Keep as a separate player.”';
+                    return;
+                }
+            }
             // Completions only: 100% is fixed here and enforced again by the database.
             this.sending = true;
             try {
                 const { data: sessionData } = await supabase.auth.getUser();
                 const { error } = await supabase.from('snagd_submissions').insert({
                     user_id: sessionData?.user?.id || null,
-                    username: this.form.username,
+                    username: recordUsername,
                     level_key: level.key,
                     level_name: level.name,
                     percent: 100,
