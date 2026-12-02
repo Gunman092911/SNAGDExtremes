@@ -323,27 +323,63 @@ export async function fetchEditors() {
 
 export async function fetchLeaderboard() {
     const list = await fetchList();
-    const scoreMap = {};
+    const scoreMap = new Map();
     const errs = [];
+
+    let nameOverrides = new Map();
+    try {
+        const { data, error } = await supabase
+            .from('snagd_leaderboard_name_overrides')
+            .select('username_key, display_name');
+        if (error) throw error;
+        nameOverrides = new Map((data || []).map(item => [
+            String(item.username_key || '').toLowerCase(),
+            String(item.display_name || '').trim(),
+        ]));
+    } catch (error) {
+        console.warn('Could not load leaderboard display-name overrides:', error.message);
+    }
+
+    const getPlayerScores = username => {
+        const originalUsername = String(username || '').trim();
+        const key = originalUsername.toLowerCase();
+        if (!key) return null;
+        if (!scoreMap.has(key)) {
+            scoreMap.set(key, {
+                username: originalUsername,
+                user: nameOverrides.get(key) || originalUsername,
+                verified: [],
+                completed: [],
+                progressed: [],
+            });
+        }
+        return scoreMap.get(key);
+    };
+
     list.forEach(([level, err], rank) => {
         if (err) { errs.push(err); return; }
-        const verifier = Object.keys(scoreMap).find(u => u.toLowerCase() === level.verifier.toLowerCase()) || level.verifier;
-        scoreMap[verifier] ??= { verified: [], completed: [], progressed: [] };
-        scoreMap[verifier].verified.push({
-            rank: rank + 1,
-            level: level.name,
-            score: score(rank + 1, 100, level.percentToQualify),
-            link: level.verification,
-        });
+        const verifierScores = getPlayerScores(level.verifier);
+        if (verifierScores) {
+            verifierScores.verified.push({
+                rank: rank + 1,
+                level: level.name,
+                score: score(rank + 1, 100, level.percentToQualify),
+                link: level.verification,
+            });
+        }
         level.records.forEach(record => {
-            const user = Object.keys(scoreMap).find(u => u.toLowerCase() === record.user.toLowerCase()) || record.user;
-            scoreMap[user] ??= { verified: [], completed: [], progressed: [] };
-            const { completed, progressed } = scoreMap[user];
+            const playerScores = getPlayerScores(record.user);
+            if (!playerScores) return;
             if (record.percent === 100) {
-                completed.push({ rank: rank + 1, level: level.name, score: score(rank + 1, 100, level.percentToQualify), link: record.link });
+                playerScores.completed.push({
+                    rank: rank + 1,
+                    level: level.name,
+                    score: score(rank + 1, 100, level.percentToQualify),
+                    link: record.link,
+                });
                 return;
             }
-            progressed.push({
+            playerScores.progressed.push({
                 rank: rank + 1,
                 level: level.name,
                 percent: record.percent,
@@ -352,10 +388,18 @@ export async function fetchLeaderboard() {
             });
         });
     });
-    const res = Object.entries(scoreMap).map(([user, scores]) => {
-        const { verified, completed, progressed } = scores;
+
+    const res = [...scoreMap.values()].map(player => {
+        const { verified, completed, progressed } = player;
         const total = [verified, completed, progressed].flat().reduce((prev, cur) => prev + cur.score, 0);
-        return { user, total: round(total), ...scores };
+        return {
+            user: player.user,
+            username: player.username,
+            total: round(total),
+            verified,
+            completed,
+            progressed,
+        };
     });
     return [res.sort((a, b) => b.total - a.total), errs];
 }
