@@ -226,28 +226,36 @@ export default {
     }),
     async mounted() {
         store.staff = false;
-        const { data, error } = await supabase.auth.getSession();
-        if (error) {
-            console.warn('Could not restore the previous Supabase session:', error);
-            this.error = 'Your previous sign-in expired. Please sign in again.';
-            // A rejected refresh token can otherwise keep the login screen stuck
-            // trying to restore the same unusable session.
-            await supabase.auth.signOut({ scope: 'local' });
-        }
-        if (data?.session) await this.setUser(data.session.user);
-        supabase.auth.onAuthStateChange((_event, session) => {
+
+        // Subscribe before restoring the session so a successful login is never
+        // missed while the initial refresh-token check is still running.
+        this.authSubscription = supabase.auth.onAuthStateChange((_event, session) => {
             if (!session) {
                 this.user = null;
                 store.staff = false;
                 this.submissions = [];
                 return;
             }
-
-            // Keep the dashboard hidden until the account's staff permission is checked.
             this.user = null;
             store.staff = false;
             Promise.resolve().then(() => this.setUser(session.user));
         });
+
+        const { data, error } = await supabase.auth.getSession();
+        if (error) {
+            console.warn('Could not restore the previous Supabase session:', error);
+            this.error = 'Your previous sign-in expired. Please sign in again.';
+            // A bad refresh token must not prevent a new password login.
+            try {
+                await supabase.auth.signOut({ scope: 'local' });
+            } catch (clearError) {
+                console.warn('Could not clear the expired local session:', clearError);
+            }
+        }
+        if (data?.session) await this.setUser(data.session.user);
+    },
+    beforeUnmount() {
+        this.authSubscription?.data?.subscription?.unsubscribe();
     },
     watch: {
         selectedRecordLevel() { this.persistAdminDrafts(); },
@@ -317,20 +325,18 @@ export default {
         },
         async login() {
             this.error = ''; this.message = ''; this.busy = true;
+            this.user = null;
+            store.staff = false;
             try {
-                // The previous browser session may contain an expired refresh token.
-                // Clear only this browser's local session before a fresh password login.
-                const { error: clearError } = await supabase.auth.signOut({ scope: 'local' });
-                if (clearError) console.warn('Could not clear the previous local sign-in:', clearError);
-                this.user = null;
-                store.staff = false;
-
+                // signInWithPassword replaces an existing local session itself.
+                // Avoid signing out first: doing so can race the auth-state listener
+                // and can fail when the stored refresh token is already invalid.
                 const { data, error } = await supabase.auth.signInWithPassword({
                     email: this.email.trim(),
                     password: this.password,
                 });
                 if (error) throw error;
-                if (!data?.user) throw new Error('Sign-in succeeded but no user account was returned. Please try again.');
+                if (!data?.user) throw new Error('Supabase did not return a user after sign-in. Please try again.');
                 await this.setUser(data.user);
             } catch (error) {
                 this.user = null;
