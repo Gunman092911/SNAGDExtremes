@@ -1,6 +1,5 @@
 import { supabase } from '../supabase.js?v=snagd-list-script-repair-20261130';
-import { fetchList } from '../content.js?v=snagd-list-script-repair-20261130';
-import { score } from '../score.js';
+import { fetchList, fetchLeaderboard } from '../content.js?v=snagd-list-script-repair-20261130';
 
 // Reject the protected level name and close variants before they reach the database.
 function aquaticAurorasDistance(left, right) {
@@ -285,10 +284,22 @@ export default {
                 }).filter(Boolean);
                 if (!this.levels.length) throw new Error('The public list has no readable level entries.');
 
-                // Build the canonical player-name directory from current record holders
-                // and registered profile display names.
+                // Use SNAGD's exact leaderboard calculation so selector points and
+                // positions match the public leaderboard, including verifier points.
+                const [leaderboardRows] = await fetchLeaderboard();
+                if (!Array.isArray(leaderboardRows)) throw new Error('The player leaderboard could not be loaded.');
+                this.existingPlayers = leaderboardRows.map((player, index) => ({
+                    key: String(player.user || '').toLowerCase(),
+                    username: String(player.user || '').trim(),
+                    points: Number(player.total) || 0,
+                    rank: index + 1,
+                    completions: Array.isArray(player.completed) ? player.completed.length : 0,
+                    verified: Array.isArray(player.verified) ? player.verified.length : 0,
+                })).filter(player => player.username);
+
+                // Build the typo-matching directory from registered profile names
+                // first, then every player represented on the actual leaderboard.
                 const knownPlayers = new Map();
-                // Prefer registered display names so a matched submission attaches to the account profile.
                 try {
                     const { data: profiles, error: profilesError } = await supabase
                         .from('snagd_user_profiles').select('display_name');
@@ -302,40 +313,11 @@ export default {
                 } catch (profileError) {
                     console.warn('Could not load registered player names for typo matching:', profileError);
                 }
-                // Then include names already represented in approved public records.
-                for (const [level] of publicLevels) {
-                    for (const record of level?.records || []) {
-                        const name = String(record.user || '').trim();
-                        const key = normalizePlayerName(name);
-                        if (key && !knownPlayers.has(key)) knownPlayers.set(key, name);
-                    }
+                for (const player of this.existingPlayers) {
+                    const key = normalizePlayerName(player.username);
+                    if (key && !knownPlayers.has(key)) knownPlayers.set(key, player.username);
                 }
                 this.playerNames = [...knownPlayers.values()];
-
-                // Build the selector from the same public records and point calculation
-                // used by the Player Stats Viewer leaderboard.
-                const leaderboardPlayers = new Map();
-                for (const [levelIndex, entry] of publicLevels.entries()) {
-                    const level = Array.isArray(entry) ? entry[0] : null;
-                    if (!level) continue;
-                    for (const record of level.records || []) {
-                        const username = String(record.user || '').trim();
-                        if (!username) continue;
-                        const key = username.toLowerCase();
-                        if (!leaderboardPlayers.has(key)) {
-                            leaderboardPlayers.set(key, { key, username, points: 0, completions: 0, records: 0 });
-                        }
-                        const player = leaderboardPlayers.get(key);
-                        const percent = Number(record.percent) || 0;
-                        player.points += score(levelIndex + 1, percent, Number(level.percentToQualify) || 100);
-                        player.records += 1;
-                        if (percent >= 100) player.completions += 1;
-                    }
-                }
-                this.existingPlayers = [...leaderboardPlayers.values()]
-                    .map(player => ({ ...player, points: Math.round(player.points * 1000) / 1000 }))
-                    .sort((a, b) => b.points - a.points || b.completions - a.completions || a.username.localeCompare(b.username))
-                    .map((player, index) => ({ ...player, rank: index + 1 }));
 
                 if (this.selectedExistingPlayer && !this.existingPlayers.some(player => player.username === this.selectedExistingPlayer)) {
                     this.selectedExistingPlayer = '';
