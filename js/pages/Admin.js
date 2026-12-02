@@ -206,6 +206,7 @@ export default {
         </main>
     `,
     data: () => ({
+        store,
         email: '', password: '', user: null, submissions: [], levelRequests: [], levels: [], orderedLevels: [], activeAdminTab: 'levels',
         levelsLoading: false, levelLoadError: '',
         personalNameDraft: '', personalAvatarDraft: '', personalAvatarPreviewError: false,
