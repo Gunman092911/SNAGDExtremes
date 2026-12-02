@@ -58,19 +58,23 @@ function normalizePlayerName(value) {
 }
 
 function playerNameDistance(left, right) {
-    const previous = Array.from({ length: right.length + 1 }, (_, index) => index);
+    const rows = Array.from({ length: left.length + 1 }, () => []);
+    for (let i = 0; i <= left.length; i++) rows[i][0] = i;
+    for (let j = 0; j <= right.length; j++) rows[0][j] = j;
     for (let i = 1; i <= left.length; i++) {
-        const current = [i];
         for (let j = 1; j <= right.length; j++) {
-            current[j] = Math.min(
-                current[j - 1] + 1,
-                previous[j] + 1,
-                previous[j - 1] + (left[i - 1] === right[j - 1] ? 0 : 1)
+            rows[i][j] = Math.min(
+                rows[i - 1][j] + 1,
+                rows[i][j - 1] + 1,
+                rows[i - 1][j - 1] + (left[i - 1] === right[j - 1] ? 0 : 1)
             );
+            // Treat a single adjacent-letter swap as one typo too.
+            if (i > 1 && j > 1 && left[i - 1] === right[j - 2] && left[i - 2] === right[j - 1]) {
+                rows[i][j] = Math.min(rows[i][j], rows[i - 2][j - 2] + 1);
+            }
         }
-        for (let j = 0; j <= right.length; j++) previous[j] = current[j];
     }
-    return previous[right.length];
+    return rows[left.length][right.length];
 }
 
 export default {
@@ -243,13 +247,7 @@ export default {
                 // Build the canonical player-name directory from current record holders
                 // and registered profile display names.
                 const knownPlayers = new Map();
-                for (const [level] of publicLevels) {
-                    for (const record of level?.records || []) {
-                        const name = String(record.user || '').trim();
-                        const key = normalizePlayerName(name);
-                        if (key && !knownPlayers.has(key)) knownPlayers.set(key, name);
-                    }
-                }
+                // Prefer registered display names so a matched submission attaches to the account profile.
                 try {
                     const { data: profiles, error: profilesError } = await supabase
                         .from('snagd_user_profiles').select('display_name');
@@ -262,6 +260,14 @@ export default {
                     }
                 } catch (profileError) {
                     console.warn('Could not load registered player names for typo matching:', profileError);
+                }
+                // Then include names already represented in approved public records.
+                for (const [level] of publicLevels) {
+                    for (const record of level?.records || []) {
+                        const name = String(record.user || '').trim();
+                        const key = normalizePlayerName(name);
+                        if (key && !knownPlayers.has(key)) knownPlayers.set(key, name);
+                    }
                 }
                 this.playerNames = [...knownPlayers.values()];
 
