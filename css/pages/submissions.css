@@ -929,3 +929,83 @@
 @media (prefers-reduced-motion: reduce) {
     .submission-player-match-options button { transition: none; }
 }
+
+
+/* Existing leaderboard player selector on the record submission form. */
+.submission-existing-player {
+    display: grid;
+    gap: .6rem;
+    padding: .9rem 1rem;
+    border: 1px solid var(--snagd-border, color-mix(in srgb, var(--color-on-background) 13%, transparent));
+    border-radius: .8rem;
+    background: color-mix(in srgb, var(--color-primary) 4%, var(--snagd-panel, var(--color-background)));
+}
+.submission-existing-player-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: .8rem;
+}
+.submission-existing-player-heading > div { display: grid; gap: .2rem; min-width: 0; }
+.submission-existing-player-heading strong { font-size: .84rem; }
+.submission-existing-player-heading small {
+    color: var(--snagd-muted, var(--color-on-background));
+    font-size: .72rem;
+    font-weight: 450;
+    line-height: 1.45;
+}
+.submission-existing-player-heading > span {
+    flex: none;
+    padding: .28rem .5rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+    color: var(--color-primary);
+    font-size: .67rem;
+    font-weight: 800;
+    white-space: nowrap;
+}
+.submission-existing-player-select select {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 2.85rem;
+    padding: .65rem .8rem;
+    border: 1px solid var(--snagd-control-border, var(--snagd-border));
+    border-radius: .65rem;
+    background: var(--snagd-control-bg, var(--snagd-panel));
+    color: var(--color-on-background);
+    font: inherit;
+    font-size: .82rem;
+    cursor: pointer;
+}
+.submission-existing-player-select select:focus {
+    border-color: var(--color-primary);
+    outline: none;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 16%, transparent);
+}
+.submission-existing-player-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+}
+.submission-existing-player-footer small {
+    color: var(--snagd-muted, var(--color-on-background));
+    font-size: .67rem;
+    line-height: 1.4;
+}
+.submission-existing-player-footer button {
+    flex: none;
+    padding: .35rem .55rem;
+    border: 1px solid var(--snagd-control-border, var(--snagd-border));
+    border-radius: .5rem;
+    background: var(--snagd-control-bg, var(--snagd-panel));
+    color: var(--color-primary);
+    font-size: .68rem;
+    font-weight: 750;
+    cursor: pointer;
+}
+.submission-existing-player-footer button:disabled { opacity: .55; cursor: wait; }
+@media(max-width: 480px) {
+    .submission-existing-player-footer { align-items: flex-start; flex-direction: column; }
+    .submission-existing-player-footer button { align-self: flex-end; }
+}
