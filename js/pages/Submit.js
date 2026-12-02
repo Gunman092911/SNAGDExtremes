@@ -1,5 +1,6 @@
 import { supabase } from '../supabase.js?v=snagd-list-script-repair-20261130';
 import { fetchList } from '../content.js?v=snagd-list-script-repair-20261130';
+import { score } from '../score.js';
 
 // Reject the protected level name and close variants before they reach the database.
 function aquaticAurorasDistance(left, right) {
@@ -88,8 +89,24 @@ export default {
                     <span class="submission-completion-pill">✓ 100% only</span>
                 </div>
                 <form @submit.prevent="submitRecord" class="submission-form">
+                    <section class="submission-existing-player">
+                        <div class="submission-existing-player-heading">
+                            <div><strong>Existing leaderboard player</strong><small>Choose someone who already has records on SNAGD. The username field will fill in automatically.</small></div>
+                            <span>{{ existingPlayers.length }} players</span>
+                        </div>
+                        <label class="submission-existing-player-select">
+                            <select v-model="selectedExistingPlayer" @change="chooseExistingPlayer" aria-label="Choose an existing leaderboard player">
+                                <option value="">Select an existing player...</option>
+                                <option v-for="player in existingPlayers" :key="player.key" :value="player.username">#{{ player.rank }} · {{ player.username }} · {{ player.points.toLocaleString(undefined, { maximumFractionDigits: 3 }) }} pts</option>
+                            </select>
+                        </label>
+                        <div class="submission-existing-player-footer">
+                            <small>Automatically refreshes when approved records are added or you return to this page.</small>
+                            <button type="button" @click="loadLevels" :disabled="levelsLoading">{{ levelsLoading ? 'Updating...' : 'Refresh players' }}</button>
+                        </div>
+                    </section>
                     <label>Geometry Dash Username
-                        <input v-model.trim="form.username" @input="keepEnteredUsername = false" required maxlength="32" placeholder="Your in-game username">
+                        <input v-model.trim="form.username" @input="onUsernameInput" required maxlength="32" placeholder="Your in-game username">
                     </label>
                     <div v-if="form.username.trim() && playerNameMatches.length" class="submission-player-match" aria-live="polite">
                         <template v-if="uniquePlayerMatch">
@@ -184,6 +201,8 @@ export default {
     data: () => ({
         levels: [],
         playerNames: [],
+        existingPlayers: [],
+        selectedExistingPlayer: '',
         keepEnteredUsername: false,
         levelSearch: '',
         levelsLoading: false,
@@ -222,6 +241,28 @@ export default {
     },
     async mounted() {
         await this.loadLevels();
+
+        // Live updates when a pending submission becomes an approved leaderboard record.
+        try {
+            this.playerDirectoryChannel = supabase.channel('snagd-submit-player-directory')
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'snagd_submissions' }, payload => {
+                    if (payload.new?.status === 'approved') this.loadLevels();
+                })
+                .subscribe();
+        } catch (error) {
+            console.warn('Live player-directory updates are unavailable:', error);
+        }
+
+        // A deployed static-list change is picked up when the user returns to the tab.
+        this._submitWindowFocus = () => {
+            if (!this.levelsLoading) this.loadLevels();
+        };
+        window.addEventListener('focus', this._submitWindowFocus);
+    },
+    beforeUnmount() {
+        if (this._submitWindowFocus) window.removeEventListener('focus', this._submitWindowFocus);
+        if (this.playerDirectoryChannel) supabase.removeChannel(this.playerDirectoryChannel);
+        this.playerDirectoryChannel = null;
     },
     methods: {
         async loadLevels() {
@@ -271,12 +312,52 @@ export default {
                 }
                 this.playerNames = [...knownPlayers.values()];
 
+                // Build the selector from the same public records and point calculation
+                // used by the Player Stats Viewer leaderboard.
+                const leaderboardPlayers = new Map();
+                for (const [levelIndex, entry] of publicLevels.entries()) {
+                    const level = Array.isArray(entry) ? entry[0] : null;
+                    if (!level) continue;
+                    for (const record of level.records || []) {
+                        const username = String(record.user || '').trim();
+                        if (!username) continue;
+                        const key = username.toLowerCase();
+                        if (!leaderboardPlayers.has(key)) {
+                            leaderboardPlayers.set(key, { key, username, points: 0, completions: 0, records: 0 });
+                        }
+                        const player = leaderboardPlayers.get(key);
+                        const percent = Number(record.percent) || 0;
+                        player.points += score(levelIndex + 1, percent, Number(level.percentToQualify) || 100);
+                        player.records += 1;
+                        if (percent >= 100) player.completions += 1;
+                    }
+                }
+                this.existingPlayers = [...leaderboardPlayers.values()]
+                    .map(player => ({ ...player, points: Math.round(player.points * 1000) / 1000 }))
+                    .sort((a, b) => b.points - a.points || b.completions - a.completions || a.username.localeCompare(b.username))
+                    .map((player, index) => ({ ...player, rank: index + 1 }));
+
+                if (this.selectedExistingPlayer && !this.existingPlayers.some(player => player.username === this.selectedExistingPlayer)) {
+                    this.selectedExistingPlayer = '';
+                }
                 if (this.form.levelKey && !this.levels.some(level => level.key === this.form.levelKey && level.available)) this.form.levelKey = '';
             } catch (error) {
                 this.levelsLoadError = error.message || 'Could not load levels. Please refresh and try again.';
             } finally {
                 this.levelsLoading = false;
             }
+        },
+        chooseExistingPlayer() {
+            const player = this.existingPlayers.find(item => item.username === this.selectedExistingPlayer);
+            if (!player) return;
+            this.form.username = player.username;
+            this.keepEnteredUsername = false;
+            this.error = '';
+            this.success = '';
+        },
+        onUsernameInput() {
+            this.keepEnteredUsername = false;
+            this.selectedExistingPlayer = '';
         },
         findPlayerMatches(value) {
             const typed = normalizePlayerName(value);
