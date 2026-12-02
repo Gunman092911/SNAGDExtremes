@@ -1009,3 +1009,73 @@
     .submission-existing-player-footer { align-items: flex-start; flex-direction: column; }
     .submission-existing-player-footer button { align-self: flex-end; }
 }
+
+/* Admin leaderboard display-name management */
+.admin-leaderboard-name-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .8rem;
+    margin: 1rem 0;
+}
+.admin-leaderboard-name-toolbar label { flex: 1; min-width: 180px; }
+.admin-leaderboard-name-toolbar input,
+.admin-leaderboard-name-input input {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 2.65rem;
+    padding: .62rem .75rem;
+    border: 1px solid var(--snagd-control-border, var(--snagd-border));
+    border-radius: .65rem;
+    background: var(--snagd-control-bg, var(--snagd-panel));
+    color: var(--color-on-background);
+    font: inherit;
+    font-size: .84rem;
+}
+.admin-leaderboard-name-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+    gap: .75rem;
+    margin-top: .8rem;
+}
+.admin-leaderboard-name-card {
+    display: grid;
+    gap: .65rem;
+    align-content: start;
+    min-width: 0;
+    padding: 1rem;
+}
+.admin-leaderboard-name-identity {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: .65rem;
+}
+.admin-leaderboard-name-identity strong {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    font-size: .88rem;
+}
+.admin-leaderboard-name-identity small,
+.admin-leaderboard-name-note {
+    color: var(--snagd-muted, var(--color-on-background));
+    font-size: .7rem;
+}
+.admin-leaderboard-name-input {
+    display: grid;
+    gap: .35rem;
+    font-size: .73rem;
+    font-weight: 750;
+}
+.admin-leaderboard-name-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+.admin-leaderboard-name-actions .btn { min-height: 2.35rem; padding: .5rem .8rem; font-size: .76rem; }
+.admin-leaderboard-name-note { line-height: 1.4; }
+@media(max-width: 540px) {
+    .admin-leaderboard-name-toolbar { align-items: stretch; flex-direction: column; }
+    .admin-leaderboard-name-toolbar .btn { align-self: flex-start; }
+    .admin-leaderboard-name-identity { align-items: flex-start; flex-direction: column; gap: .15rem; }
+}
