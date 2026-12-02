@@ -108,7 +108,7 @@ export default {
                     <label>Geometry Dash Username
                         <input v-model.trim="form.username" @input="onUsernameInput" required maxlength="32" placeholder="Your in-game username">
                     </label>
-                    <div v-if="form.username.trim() && playerNameMatches.length" class="submission-player-match" aria-live="polite">
+                    <div v-if="form.username.trim() && !selectedExistingPlayer && playerNameMatches.length" class="submission-player-match" aria-live="polite">
                         <template v-if="uniquePlayerMatch">
                             <span class="submission-player-match-icon" aria-hidden="true">✓</span>
                             <div><strong>{{ keepEnteredUsername ? 'Keeping the username as entered' : 'Existing player found: ' + playerNameMatches[0].name }}</strong><small>{{ keepEnteredUsername ? 'This will remain a separate player name.' : 'We’ll attach this record to that player’s profile, even though the spelling is slightly different.' }}</small></div>
@@ -426,8 +426,8 @@ export default {
             if (resemblesAquaticAuroras(level.name) || resemblesAquaticAuroras(level.key)) { this.error = 'Aquatic Auroras and levels resembling it cannot be submitted.'; return; }
 
             // Resolve spelling variations to the exact public/profile player name, while preserving explicit overrides.
-            let recordUsername = this.form.username.trim();
-            if (!this.keepEnteredUsername) {
+            let recordUsername = this.selectedExistingPlayer || this.form.username.trim();
+            if (!this.selectedExistingPlayer && !this.keepEnteredUsername) {
                 const matches = this.findPlayerMatches(recordUsername);
                 if (matches.length === 1 && (matches[0].distance === 0 ||
                     (matches[0].distance === 1 && normalizePlayerName(recordUsername).length >= 7))) {
