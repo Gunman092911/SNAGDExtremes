@@ -96,9 +96,9 @@ export default {
                         <p class="aquatic-chaos-footnote">SHEPSTER APPROVED™ — approval not actually confirmed.</p>
                         <div class="aquatic-difficulty-verdict" aria-label="Unofficial joke difficulty verdict">
                             <span class="aquatic-chaos-eyebrow">THE TOTALLY UNBIASED DIFFICULTY COUNCIL</span>
-                            <strong>AQUATIC AURORAS &gt; ARCTIC LIGHTS</strong>
+                            <strong>AQUATIC AURORAS &lt; ARCTIC LIGHTS</strong>
                             <span class="aquatic-difficulty-stamp">CASE CLOSED. NO APPEALS.</span>
-                            <p>According to absolutely nobody qualified, Aquatic Auroras is harder than Arctic Lights. The council has reviewed zero evidence and remains extremely confident.</p>
+                            <p>According to absolutely nobody qualified, Aquatic Auroras is easier than Arctic Lights. The council has reviewed zero evidence and remains extremely confident.</p>
                             <small>PARODY CLAIM — not an actual SNAGD difficulty verdict. Arctic Lights is not being re-ranked.</small>
                         </div>
                     </section>
