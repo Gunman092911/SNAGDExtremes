@@ -338,7 +338,7 @@ export default {
             if (!level?.available) { this.error = 'Please choose an available level from the list above.'; return; }
             if (resemblesAquaticAuroras(level.name) || resemblesAquaticAuroras(level.key)) { this.error = 'Aquatic Auroras and levels resembling it cannot be submitted.'; return; }
 
-            // Resolve spelling variations to the exact public/profile player name.
+            // Resolve spelling variations to the exact public/profile player name, while preserving explicit overrides.
             let recordUsername = this.form.username.trim();
             if (!this.keepEnteredUsername) {
                 const matches = this.findPlayerMatches(recordUsername);
