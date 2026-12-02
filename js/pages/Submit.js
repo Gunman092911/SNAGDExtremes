@@ -1,5 +1,5 @@
 import { supabase } from '../supabase.js?v=snagd-list-script-repair-20261130';
-import { fetchList, fetchLeaderboard } from '../content.js?v=snagd-list-script-repair-20261130';
+import { fetchList, fetchLeaderboard } from '../content.js?v=snagd-leaderboard-name-overrides-20261202';
 
 // Reject the protected level name and close variants before they reach the database.
 function aquaticAurorasDistance(left, right) {
@@ -96,7 +96,7 @@ export default {
                         <label class="submission-existing-player-select">
                             <select v-model="selectedExistingPlayer" @change="chooseExistingPlayer" aria-label="Choose an existing leaderboard player">
                                 <option value="">Select an existing player...</option>
-                                <option v-for="player in existingPlayers" :key="player.key" :value="player.username">#{{ player.rank }} · {{ player.username }} · {{ player.points.toLocaleString(undefined, { maximumFractionDigits: 3 }) }} pts</option>
+                                <option v-for="player in existingPlayers" :key="player.key" :value="player.username">#{{ player.rank }} · {{ player.displayName }} · {{ player.points.toLocaleString(undefined, { maximumFractionDigits: 3 }) }} pts</option>
                             </select>
                         </label>
                         <div class="submission-existing-player-footer">
@@ -290,7 +290,8 @@ export default {
                 if (!Array.isArray(leaderboardRows)) throw new Error('The player leaderboard could not be loaded.');
                 this.existingPlayers = leaderboardRows.map((player, index) => ({
                     key: String(player.user || '').toLowerCase(),
-                    username: String(player.user || '').trim(),
+                    username: String(player.username || player.user || '').trim(),
+                    displayName: String(player.user || player.username || '').trim(),
                     points: Number(player.total) || 0,
                     rank: index + 1,
                     completions: Array.isArray(player.completed) ? player.completed.length : 0,
@@ -314,8 +315,10 @@ export default {
                     console.warn('Could not load registered player names for typo matching:', profileError);
                 }
                 for (const player of this.existingPlayers) {
-                    const key = normalizePlayerName(player.username);
-                    if (key && !knownPlayers.has(key)) knownPlayers.set(key, player.username);
+                    const originalKey = normalizePlayerName(player.username);
+                    if (originalKey && !knownPlayers.has(originalKey)) knownPlayers.set(originalKey, player.username);
+                    const displayKey = normalizePlayerName(player.displayName);
+                    if (displayKey && !knownPlayers.has(displayKey)) knownPlayers.set(displayKey, player.displayName);
                 }
                 this.playerNames = [...knownPlayers.values()];
 
@@ -359,8 +362,16 @@ export default {
             const closest = matches[0].distance;
             return matches.filter(item => item.distance <= closest + 1).slice(0, 3);
         },
+        canonicalPlayerName(name) {
+            const normalized = normalizePlayerName(name);
+            const existing = this.existingPlayers.find(player =>
+                normalizePlayerName(player.username) === normalized ||
+                normalizePlayerName(player.displayName) === normalized
+            );
+            return existing ? existing.username : name;
+        },
         applyPlayerMatch(name) {
-            this.form.username = name;
+            this.form.username = this.canonicalPlayerName(name);
             this.keepEnteredUsername = false;
             this.error = '';
             this.success = '';
@@ -413,7 +424,7 @@ export default {
                 const matches = this.findPlayerMatches(recordUsername);
                 if (matches.length === 1 && (matches[0].distance === 0 ||
                     (matches[0].distance === 1 && normalizePlayerName(recordUsername).length >= 7))) {
-                    recordUsername = matches[0].name;
+                    recordUsername = this.canonicalPlayerName(matches[0].name);
                 } else if (matches.length) {
                     this.error = 'Choose the correct existing player profile below, or select “Keep as a separate player.”';
                     return;
