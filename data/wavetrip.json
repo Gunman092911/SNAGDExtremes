@@ -2,11 +2,18 @@
     "id": 118697760,
     "name": "Wavetrip",
     "author": "BombCraft2010",
-    "creators": ["BombCraft2010"],
+    "creators": [
+        "BombCraft2010"
+    ],
     "verifier": "Flight",
     "verification": "https://youtu.be/07NNRBQkI6s",
     "percentToQualify": "100",
     "password": [],
     "records": [
+        {
+            "user": "Orbitra",
+            "link": "https://youtu.be/m7x8cYyFRYw",
+            "percent": 100
+        }
     ]
 }
