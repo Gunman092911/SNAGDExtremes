@@ -1,4 +1,4 @@
-import { fetchLeaderboard } from '../content.js?v=snagd-list-script-repair-20261130';
+import { fetchLeaderboard } from '../content.js?v=snagd-leaderboard-name-overrides-20261202';
 import { localize } from '../util.js';
 
 import Spinner from '../components/Spinner.js';
