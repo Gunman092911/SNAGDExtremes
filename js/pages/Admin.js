@@ -1,6 +1,6 @@
 import { supabase } from '../supabase.js?v=snagd-list-script-repair-20261130';
 import { store } from '../store.js?v=snagd-theme-switch-20261202';
-import { fetchList, LOCKED_PLACEMENT_KEYS, LOCKED_PLACEMENT_POSITIONS, isPlacementLockedPath } from '../content.js?v=snagd-list-script-repair-20261130';
+import { fetchList, fetchLeaderboard, LOCKED_PLACEMENT_KEYS, LOCKED_PLACEMENT_POSITIONS, isPlacementLockedPath } from '../content.js?v=snagd-leaderboard-name-overrides-20261202';
 
 export default {
     template: `
@@ -30,6 +30,7 @@ export default {
                             <div class="admin-sidebar-label">WORKSPACE</div>
                             <button type="button" :class="{ active: activeAdminTab === 'overview' }" @click="activeAdminTab = 'overview'"><span>⌂</span> Overview</button>
                             <button type="button" :class="{ active: activeAdminTab === 'levels' }" @click="activeAdminTab = 'levels'"><span>▤</span> Levels <em>{{ orderedLevels.length }}</em></button>
+                            <button type="button" :class="{ active: activeAdminTab === 'leaderboard' }" @click="activeAdminTab = 'leaderboard'; loadLeaderboardNames()"><span>♙</span> Leaderboard names <em>{{ leaderboardNameRows.length }}</em></button>
                             <button type="button" :class="{ active: activeAdminTab === 'submissions' }" @click="activeAdminTab = 'submissions'"><span>◷</span> Submissions <em v-if="submissions.length">{{ submissions.length }}</em></button>
                             <button type="button" :class="{ active: activeAdminTab === 'requests' }" @click="activeAdminTab = 'requests'"><span>＋</span> Level requests <em v-if="levelRequests.length">{{ levelRequests.length }}</em></button>
                             <div class="admin-sidebar-label admin-sidebar-account-label">ACCOUNT</div>
@@ -142,6 +143,37 @@ export default {
                         </transition-group>
                     </section>
 
+                    <section v-if="activeAdminTab === 'leaderboard'" class="admin-section admin-leaderboard-names">
+                        <div class="admin-page-heading">
+                            <div><span class="admin-eyebrow">PLAYER MANAGEMENT</span><h2>Leaderboard Names</h2></div>
+                            <span class="admin-section-chip">{{ leaderboardNameRows.length }} PLAYERS</span>
+                        </div>
+                        <p class="submission-intro">Change how a player is displayed on the public leaderboard. This does not change their records, points, rank, or original account identity.</p>
+                        <div class="admin-leaderboard-name-toolbar">
+                            <label><span class="sr-only">Search leaderboard players</span><input v-model.trim="leaderboardNameSearch" type="search" placeholder="Search players..."></label>
+                            <button class="btn btn-secondary" type="button" @click="loadLeaderboardNames" :disabled="leaderboardNamesLoading || busy">{{ leaderboardNamesLoading ? 'Refreshing...' : 'Refresh Players' }}</button>
+                        </div>
+                        <p v-if="leaderboardNamesLoading" class="submission-intro">Loading the current leaderboard...</p>
+                        <p v-else-if="!leaderboardNameRows.length" class="submission-intro">No leaderboard players were found.</p>
+                        <div v-else class="admin-leaderboard-name-list">
+                            <article v-for="player in filteredLeaderboardNameRows" :key="player.key" class="submission-card admin-leaderboard-name-card">
+                                <div class="admin-leaderboard-name-identity">
+                                    <strong>#{{ player.rank }} · {{ player.username }}</strong>
+                                    <small>{{ Number(player.points).toLocaleString(undefined, { maximumFractionDigits: 3 }) }} points</small>
+                                </div>
+                                <label class="admin-leaderboard-name-input">Public display name
+                                    <input v-model.trim="player.draft" maxlength="32" :placeholder="player.username">
+                                </label>
+                                <div class="admin-leaderboard-name-actions">
+                                    <button class="btn" type="button" @click="saveLeaderboardName(player)" :disabled="busy || !player.draft.trim() || player.draft.trim() === player.displayName">{{ busy ? 'Saving...' : 'Save Name' }}</button>
+                                    <button v-if="player.hasOverride" class="btn btn-secondary" type="button" @click="resetLeaderboardName(player)" :disabled="busy">Restore Original</button>
+                                </div>
+                                <small class="admin-leaderboard-name-note" v-if="player.hasOverride">Currently displayed as {{ player.displayName }}</small>
+                            </article>
+                        </div>
+                        <p v-if="!leaderboardNamesLoading && !filteredLeaderboardNameRows.length && leaderboardNameRows.length" class="submission-intro">No players match that search.</p>
+                    </section>
+
                     <section v-if="activeAdminTab === 'requests'" class="admin-section">
                         <div class="admin-page-heading"><div><span class="admin-eyebrow">INCOMING CONTENT</span><h2>Unlisted Level Requests ({{ levelRequests.length }})</h2></div></div>
                         <p v-if="!levelRequests.length">There are no pending level requests.</p>
@@ -210,6 +242,7 @@ export default {
         email: '', password: '', user: null, submissions: [], levelRequests: [], levels: [], orderedLevels: [], activeAdminTab: 'levels',
         levelsLoading: false, levelLoadError: '',
         personalNameDraft: '', personalAvatarDraft: '', personalAvatarPreviewError: false,
+        leaderboardNameRows: [], leaderboardNameSearch: '', leaderboardNamesLoading: false,
         originalOrder: [], movedLevelPaths: [],
         dragIndex: null, dragOverIndex: null,
         recordDragIndex: null, recordDragOverIndex: null, recordOrderDirty: false,
@@ -272,8 +305,105 @@ export default {
             const level = this.orderedLevels.find(item => item.path === this.selectedRecordLevel);
             return level ? level.records : [];
         },
+        filteredLeaderboardNameRows() {
+            const query = String(this.leaderboardNameSearch || '').toLowerCase();
+            if (!query) return this.leaderboardNameRows;
+            return this.leaderboardNameRows.filter(player =>
+                (player.username + ' ' + player.displayName).toLowerCase().includes(query)
+            );
+        },
     },
     methods: {
+        async loadLeaderboardNames() {
+            this.leaderboardNamesLoading = true;
+            try {
+                const [[players, leaderboardErrors], overrideResult] = await Promise.all([
+                    fetchLeaderboard(),
+                    supabase.from('snagd_leaderboard_name_overrides')
+                        .select('username_key, original_username, display_name'),
+                ]);
+                if (overrideResult.error) throw overrideResult.error;
+                if (!Array.isArray(players)) throw new Error('Could not load the public leaderboard.');
+                if (leaderboardErrors?.length) console.warn('Some leaderboard levels could not be loaded:', leaderboardErrors);
+                const overrides = new Map((overrideResult.data || []).map(item => [
+                    String(item.username_key || '').toLowerCase(), item,
+                ]));
+                this.leaderboardNameRows = players.map((player, index) => {
+                    const username = String(player.username || player.user || '').trim();
+                    const override = overrides.get(username.toLowerCase());
+                    const displayName = override?.display_name || username;
+                    return {
+                        key: username.toLowerCase(),
+                        username,
+                        rank: index + 1,
+                        points: Number(player.total) || 0,
+                        displayName,
+                        draft: displayName,
+                        hasOverride: Boolean(override),
+                    };
+                }).filter(player => player.username);
+            } catch (error) {
+                this.error = error.message || 'Could not load leaderboard players.';
+            } finally {
+                this.leaderboardNamesLoading = false;
+            }
+        },
+        async saveLeaderboardName(player) {
+            if (!player || !player.username || this.busy) return;
+            const displayName = String(player.draft || '').trim();
+            if (!displayName || displayName.length > 32) {
+                this.error = 'Enter a display name between 1 and 32 characters.';
+                return;
+            }
+            const conflict = this.leaderboardNameRows.find(other =>
+                other.key !== player.key && other.displayName.toLowerCase() === displayName.toLowerCase()
+            );
+            if (conflict) {
+                this.error = 'That display name is already being used by ' + conflict.username + '. Choose a unique leaderboard name.';
+                return;
+            }
+            this.error = '';
+            this.message = '';
+            this.busy = true;
+            try {
+                const { error } = await supabase.from('snagd_leaderboard_name_overrides').upsert({
+                    username_key: player.username.toLowerCase(),
+                    original_username: player.username,
+                    display_name: displayName,
+                    updated_at: new Date().toISOString(),
+                    updated_by: this.user.id,
+                }, { onConflict: 'username_key' });
+                if (error) throw error;
+                player.displayName = displayName;
+                player.draft = displayName;
+                player.hasOverride = displayName !== player.username;
+                this.message = player.username + ' will now appear as ' + displayName + ' on the leaderboard.';
+            } catch (error) {
+                this.error = error.message || 'Could not save the leaderboard display name.';
+            } finally {
+                this.busy = false;
+            }
+        },
+        async resetLeaderboardName(player) {
+            if (!player || !player.hasOverride || this.busy) return;
+            if (!window.confirm('Restore ' + player.username + ' to their original leaderboard name?')) return;
+            this.error = '';
+            this.message = '';
+            this.busy = true;
+            try {
+                const { error } = await supabase.from('snagd_leaderboard_name_overrides')
+                    .delete().eq('username_key', player.username.toLowerCase());
+                if (error) throw error;
+                player.displayName = player.username;
+                player.draft = player.username;
+                player.hasOverride = false;
+                this.message = player.username + ' has been restored to their original leaderboard name.';
+            } catch (error) {
+                this.error = error.message || 'Could not restore the original leaderboard name.';
+            } finally {
+                this.busy = false;
+            }
+        },
         async setUser(user) {
             const { data, error } = await supabase.from('snagd_staff').select('user_id').eq('user_id', user.id).maybeSingle();
             if (error || !data) {
