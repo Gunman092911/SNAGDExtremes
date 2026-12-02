@@ -860,3 +860,72 @@
 @media (prefers-reduced-motion: reduce) {
     .submission-level-option, .submission-submit-button, .submission-request-submit { transition: none; }
 }
+
+
+/* Existing-player spelling detection in the public record submission form. */
+.submission-player-match {
+    display: flex;
+    align-items: flex-start;
+    gap: .7rem;
+    margin: -.45rem 0 .25rem;
+    padding: .8rem .9rem;
+    border: 1px solid color-mix(in srgb, var(--color-primary) 30%, transparent);
+    border-radius: .75rem;
+    background: color-mix(in srgb, var(--color-primary) 7%, var(--snagd-panel, var(--color-background)));
+}
+.submission-player-match-icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 1.65rem;
+    height: 1.65rem;
+    border-radius: 50%;
+    background: color-mix(in srgb, #20a36a 15%, transparent);
+    color: #20a36a;
+    font-weight: 900;
+}
+.submission-player-match > div { display: grid; gap: .22rem; min-width: 0; }
+.submission-player-match strong { font-size: .82rem; }
+.submission-player-match small { color: var(--snagd-muted, var(--color-on-background)); font-size: .73rem; line-height: 1.45; }
+.submission-player-match-heading { display: grid; gap: .2rem; }
+.submission-player-match-options { display: flex; flex-wrap: wrap; gap: .5rem; }
+.submission-player-match-options button {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    padding: .55rem .7rem;
+    border: 1px solid var(--snagd-control-border, var(--snagd-border));
+    border-radius: .6rem;
+    background: var(--snagd-control-bg, var(--snagd-panel));
+    color: var(--color-on-background);
+    font: inherit;
+    font-size: .76rem;
+    font-weight: 750;
+    cursor: pointer;
+    transition: border-color .15s ease, background .15s ease, transform .15s ease;
+}
+.submission-player-match-options button:hover {
+    border-color: var(--color-primary);
+    background: color-mix(in srgb, var(--color-primary) 9%, var(--snagd-panel));
+    transform: translateY(-1px);
+}
+.submission-player-match-options button small {
+    color: var(--snagd-muted);
+    font-size: .65rem;
+    font-weight: 550;
+}
+.submission-player-keep {
+    align-self: flex-start;
+    padding: .25rem 0;
+    border: 0;
+    background: transparent;
+    color: var(--snagd-muted);
+    font-size: .7rem;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+.submission-player-keep:hover { color: var(--color-primary); }
+@media (prefers-reduced-motion: reduce) {
+    .submission-player-match-options button { transition: none; }
+}
