@@ -366,17 +366,24 @@ export default {
             this.message = '';
             this.busy = true;
             try {
-                const { error } = await supabase.from('snagd_leaderboard_name_overrides').upsert({
-                    username_key: player.username.toLowerCase(),
-                    original_username: player.username,
-                    display_name: displayName,
-                    updated_at: new Date().toISOString(),
-                    updated_by: this.user.id,
-                }, { onConflict: 'username_key' });
-                if (error) throw error;
+                if (displayName.toLowerCase() === player.username.toLowerCase()) {
+                    const { error } = await supabase.from('snagd_leaderboard_name_overrides')
+                        .delete().eq('username_key', player.username.toLowerCase());
+                    if (error) throw error;
+                    player.hasOverride = false;
+                } else {
+                    const { error } = await supabase.from('snagd_leaderboard_name_overrides').upsert({
+                        username_key: player.username.toLowerCase(),
+                        original_username: player.username,
+                        display_name: displayName,
+                        updated_at: new Date().toISOString(),
+                        updated_by: this.user.id,
+                    }, { onConflict: 'username_key' });
+                    if (error) throw error;
+                    player.hasOverride = true;
+                }
                 player.displayName = displayName;
                 player.draft = displayName;
-                player.hasOverride = displayName !== player.username;
                 this.message = player.username + ' will now appear as ' + displayName + ' on the leaderboard.';
             } catch (error) {
                 this.error = error.message || 'Could not save the leaderboard display name.';
