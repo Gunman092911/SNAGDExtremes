@@ -183,7 +183,7 @@ export default {
                     const failedPath = Array.isArray(entry) ? entry[1] : '';
                     const key = level?.path || failedPath;
                     if (!key) return null;
-                    const name = level?.name || String(key).replace(/[-_]+/g, ' ').replace(/\\b[a-z]/g, letter => letter.toUpperCase());
+                    const name = level?.name || String(key).replace(/[-_]+/g, ' ').replace(/\b[a-z]/g, letter => letter.toUpperCase());
                     return {
                         key, name, position: index + 1, positionLabel: '#' + (index + 1),
                         tier: index < 75 ? 'Main' : 'Legacy', available: Boolean(level?.path),
@@ -211,7 +211,7 @@ export default {
                 this.error = 'Please complete all required level request fields.'; return;
             }
             if (!Number.isSafeInteger(id) || id <= 0) { this.error = 'Enter a valid Geometry Dash level ID.'; return; }
-            if (this.levelRequest.aredlRank !== null && (!Number.isInteger(this.levelRequest.aredlRank) || this.levelRequest.aredlRank < 1)) { this.error = 'AREDL rank must be a positive whole number.'; return; }
+            if (this.levelRequest.aredlRank !== null && this.levelRequest.aredlRank !== '' && (!Number.isInteger(this.levelRequest.aredlRank) || this.levelRequest.aredlRank < 1)) { this.error = 'AREDL rank must be a positive whole number.'; return; }
             this.requestSending = true;
             try {
                 const { error } = await supabase.from('snagd_level_requests').insert({
