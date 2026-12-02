@@ -227,7 +227,13 @@ export default {
     async mounted() {
         store.staff = false;
         const { data, error } = await supabase.auth.getSession();
-        if (error) this.error = 'Could not restore your sign-in: ' + error.message;
+        if (error) {
+            console.warn('Could not restore the previous Supabase session:', error);
+            this.error = 'Your previous sign-in expired. Please sign in again.';
+            // A rejected refresh token can otherwise keep the login screen stuck
+            // trying to restore the same unusable session.
+            await supabase.auth.signOut({ scope: 'local' });
+        }
         if (data?.session) await this.setUser(data.session.user);
         supabase.auth.onAuthStateChange((_event, session) => {
             if (!session) {
@@ -312,11 +318,24 @@ export default {
         async login() {
             this.error = ''; this.message = ''; this.busy = true;
             try {
-                const { data, error } = await supabase.auth.signInWithPassword({ email: this.email, password: this.password });
+                // The previous browser session may contain an expired refresh token.
+                // Clear only this browser's local session before a fresh password login.
+                const { error: clearError } = await supabase.auth.signOut({ scope: 'local' });
+                if (clearError) console.warn('Could not clear the previous local sign-in:', clearError);
+                this.user = null;
+                store.staff = false;
+
+                const { data, error } = await supabase.auth.signInWithPassword({
+                    email: this.email.trim(),
+                    password: this.password,
+                });
                 if (error) throw error;
+                if (!data?.user) throw new Error('Sign-in succeeded but no user account was returned. Please try again.');
                 await this.setUser(data.user);
             } catch (error) {
-                this.error = error.message || 'Sign in failed.';
+                this.user = null;
+                store.staff = false;
+                this.error = error.message || 'Sign in failed. Check your email and password, then try again.';
             } finally { this.busy = false; }
         },
         async sendPasswordReset() {
