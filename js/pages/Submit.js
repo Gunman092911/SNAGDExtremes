@@ -90,7 +90,8 @@ export default {
                     <div v-if="form.username.trim() && playerNameMatches.length" class="submission-player-match" aria-live="polite">
                         <template v-if="uniquePlayerMatch">
                             <span class="submission-player-match-icon" aria-hidden="true">✓</span>
-                            <div><strong>Existing player found: {{ playerNameMatches[0].name }}</strong><small>We’ll attach this record to that player’s profile, even though the spelling is slightly different.</small></div>
+                            <div><strong>{{ keepEnteredUsername ? 'Keeping the username as entered' : 'Existing player found: ' + playerNameMatches[0].name }}</strong><small>{{ keepEnteredUsername ? 'This will remain a separate player name.' : 'We’ll attach this record to that player’s profile, even though the spelling is slightly different.' }}</small></div>
+                            <button v-if="!keepEnteredUsername" class="submission-player-keep" type="button" @click="keepTypedUsername">Not them? Keep the username I entered</button>
                         </template>
                         <template v-else>
                             <div class="submission-player-match-heading"><strong>Did you mean an existing player?</strong><small>Choose the correct profile, or keep the username exactly as entered.</small></div>
