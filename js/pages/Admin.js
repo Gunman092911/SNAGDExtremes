@@ -382,9 +382,9 @@ export default {
                     if (error) throw error;
                     player.hasOverride = true;
                 }
-                player.displayName = displayName;
-                player.draft = displayName;
-                this.message = player.username + ' will now appear as ' + displayName + ' on the leaderboard.';
+                player.displayName = player.hasOverride ? displayName : player.username;
+                player.draft = player.displayName;
+                this.message = player.username + ' will now appear as ' + player.displayName + ' on the leaderboard.';
             } catch (error) {
                 this.error = error.message || 'Could not save the leaderboard display name.';
             } finally {
