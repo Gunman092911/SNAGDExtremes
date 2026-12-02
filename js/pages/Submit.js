@@ -196,7 +196,10 @@ export default {
             return this.findPlayerMatches(this.form.username);
         },
         uniquePlayerMatch() {
-            return this.playerNameMatches.length === 1 && this.playerNameMatches[0].distance <= 1;
+            const match = this.playerNameMatches[0];
+            const typedLength = normalizePlayerName(this.form.username).length;
+            return this.playerNameMatches.length === 1 &&
+                (match.distance === 0 || (match.distance === 1 && typedLength >= 7));
         },
         filteredLevels() {
             const query = this.levelSearch.toLowerCase();
@@ -338,7 +341,8 @@ export default {
             let recordUsername = this.form.username.trim();
             if (!this.keepEnteredUsername) {
                 const matches = this.findPlayerMatches(recordUsername);
-                if (matches.length === 1 && matches[0].distance <= 1) {
+                if (matches.length === 1 && (matches[0].distance === 0 ||
+                    (matches[0].distance === 1 && normalizePlayerName(recordUsername).length >= 7))) {
                     recordUsername = matches[0].name;
                 } else if (matches.length) {
                     this.error = 'Choose the correct existing player profile below, or select “Keep as a separate player.”';
