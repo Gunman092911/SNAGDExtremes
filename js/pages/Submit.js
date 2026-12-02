@@ -54,18 +54,52 @@ export default {
     template: `
         <main class="submission-page">
             <section class="submission-panel">
-                <h1>Submit a Record</h1>
-                <p class="submission-intro">Submit your Geometry Dash record for the list staff to review. Your record will not appear until it is approved.</p>
+                <div class="submission-header">
+                    <div><span class="submission-kicker">SNAGD EXTREMES · COMMUNITY RECORDS</span><h1>Submit a completion</h1>
+                    <p class="submission-intro">Send your verified 100% run to the staff team. Your record will appear once it has been reviewed and approved.</p></div>
+                    <span class="submission-completion-pill">✓ 100% only</span>
+                </div>
                 <form @submit.prevent="submitRecord" class="submission-form">
                     <label>Geometry Dash Username
                         <input v-model.trim="form.username" required maxlength="32" placeholder="Your in-game username">
                     </label>
-                    <label>Level
-                        <select v-model="form.levelKey" required>
-                            <option value="" disabled>Select a level</option>
-                            <option v-for="level in levels" :key="level.key" :value="level.key">{{ level.name }}</option>
-                        </select>
-                    </label>
+                    <div class="submission-field submission-level-field">
+                        <div class="submission-field-heading">
+                            <span>Choose a level <em>Required</em></span>
+                            <span class="submission-level-total">{{ levels.length }} list entries</span>
+                        </div>
+                        <div class="submission-level-browser">
+                            <div class="submission-level-browser-heading">
+                                <div><strong>All levels · placement order</strong><small>Matches the public SNAGD list from top to bottom</small></div>
+                                <button class="submission-refresh-button" type="button" @click="loadLevels" :disabled="levelsLoading">{{ levelsLoading ? 'Refreshing...' : 'Refresh list' }}</button>
+                            </div>
+                            <label class="submission-level-search">
+                                <span aria-hidden="true">⌕</span>
+                                <input v-model.trim="levelSearch" type="search" autocomplete="off" placeholder="Search by level name or placement..." aria-label="Search levels by name or placement">
+                            </label>
+                            <p v-if="levelsLoading" class="submission-level-state">Loading the current public list...</p>
+                            <div v-else-if="levelsLoadError" class="submission-level-load-error"><span>{{ levelsLoadError }}</span><button type="button" @click="loadLevels">Try again</button></div>
+                            <p v-else-if="!filteredLevels.length" class="submission-level-state">No levels match "{{ levelSearch }}".</p>
+                            <div v-else class="submission-level-list" role="listbox" aria-label="All SNAGD levels ordered by placement">
+                                <button v-for="level in filteredLevels" :key="level.key" type="button" role="option"
+                                    :aria-selected="form.levelKey === level.key" :disabled="!level.available"
+                                    class="submission-level-option"
+                                    :class="{ selected: form.levelKey === level.key, unavailable: !level.available }"
+                                    @click="selectLevel(level)">
+                                    <span class="submission-level-rank">{{ level.positionLabel }}</span>
+                                    <span class="submission-level-option-copy"><strong>{{ level.name }}</strong><small>{{ level.tier }} placement<span v-if="!level.available"> · Level data unavailable</span></small></span>
+                                    <span v-if="form.levelKey === level.key" class="submission-level-option-status">Selected</span>
+                                    <span v-else-if="!level.available" class="submission-level-option-status">Unavailable</span>
+                                    <span v-else class="submission-level-option-arrow" aria-hidden="true">›</span>
+                                </button>
+                            </div>
+                            <div class="submission-level-list-footer"><span>Showing {{ filteredLevels.length }} of {{ levels.length }} entries</span><span>{{ availableLevelCount }} selectable</span></div>
+                        </div>
+                        <div v-if="selectedLevel" class="submission-selected-level">
+                            <span aria-hidden="true">✓</span><div><small>Selected level</small><strong>{{ selectedLevel.positionLabel }} · {{ selectedLevel.name }}</strong></div>
+                            <button type="button" @click="form.levelKey = ''">Change</button>
+                        </div>
+                    </div>
                     <div class="submission-completion-only" role="note">
                         <strong>100% completions only</strong>
                         <span>Only fully completed levels can be submitted. Progress runs are not accepted.</span>
@@ -107,6 +141,9 @@ export default {
     `,
     data: () => ({
         levels: [],
+        levelSearch: '',
+        levelsLoading: false,
+        levelsLoadError: '',
         sending: false,
         showLevelRequest: false,
         requestSending: false,
@@ -115,19 +152,57 @@ export default {
         success: '',
         form: { username: '', levelKey: '', proofUrl: '', rawFootageUrl: '', notes: '' },
     }),
-    async mounted() {
-        try {
-            // Use the full visible public list so every level can be selected.
-            const publicLevels = await fetchList();
-            if (!publicLevels) throw new Error('Could not load the level list.');
-            this.levels = publicLevels.flatMap(([level]) =>
-                level?.path ? [{ key: level.path, name: level.name }] : []
+    computed: {
+        filteredLevels() {
+            const query = this.levelSearch.toLowerCase();
+            if (!query) return this.levels;
+            return this.levels.filter(level =>
+                (level.name + ' ' + level.key + ' ' + level.position + ' ' + level.positionLabel + ' ' + level.tier).toLowerCase().includes(query)
             );
-        } catch (error) {
-            this.error = error.message || 'Could not load levels.';
-        }
+        },
+        selectedLevel() {
+            return this.levels.find(level => level.key === this.form.levelKey) || null;
+        },
+        availableLevelCount() {
+            return this.levels.filter(level => level.available).length;
+        },
+    },
+    async mounted() {
+        await this.loadLevels();
     },
     methods: {
+        async loadLevels() {
+            this.levelsLoading = true;
+            this.levelsLoadError = '';
+            try {
+                // Use the same ordered data pipeline as the public list, including staff-added levels.
+                const publicLevels = await fetchList();
+                if (!Array.isArray(publicLevels)) throw new Error('The public level list could not be loaded.');
+                this.levels = publicLevels.map((entry, index) => {
+                    const level = Array.isArray(entry) ? entry[0] : null;
+                    const failedPath = Array.isArray(entry) ? entry[1] : '';
+                    const key = level?.path || failedPath;
+                    if (!key) return null;
+                    const name = level?.name || String(key).replace(/[-_]+/g, ' ').replace(/\\b[a-z]/g, letter => letter.toUpperCase());
+                    return {
+                        key, name, position: index + 1, positionLabel: '#' + (index + 1),
+                        tier: index < 75 ? 'Main' : 'Legacy', available: Boolean(level?.path),
+                    };
+                }).filter(Boolean);
+                if (!this.levels.length) throw new Error('The public list has no readable level entries.');
+                if (this.form.levelKey && !this.levels.some(level => level.key === this.form.levelKey && level.available)) this.form.levelKey = '';
+            } catch (error) {
+                this.levelsLoadError = error.message || 'Could not load levels. Please refresh and try again.';
+            } finally {
+                this.levelsLoading = false;
+            }
+        },
+        selectLevel(level) {
+            if (!level?.available) return;
+            this.form.levelKey = level.key;
+            this.error = '';
+            this.success = '';
+        },
         async requestLevel() {
             this.error = ''; this.success = '';
             const id = Number(this.levelRequest.id);
@@ -157,7 +232,7 @@ export default {
         async submitRecord() {
             this.error = ''; this.success = '';
             const level = this.levels.find(item => item.key === this.form.levelKey);
-            if (!level) { this.error = 'Please select a valid level.'; return; }
+            if (!level?.available) { this.error = 'Please choose an available level from the list above.'; return; }
             if (resemblesAquaticAuroras(level.name) || resemblesAquaticAuroras(level.key)) { this.error = 'Aquatic Auroras and levels resembling it cannot be submitted.'; return; }
             // Completions only: 100% is fixed here and enforced again by the database.
             this.sending = true;
