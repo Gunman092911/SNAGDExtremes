@@ -662,6 +662,18 @@ main.page-leaderboard-container .page-leaderboard .player .table tr td:not(:last
 
 /* Small, consistent player-country flags across leaderboards and record listings. */
 .country-flag {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-inline-start: .36em;
+    font-family: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif;
+    font-size: 1.05em;
+    line-height: 1;
+    white-space: nowrap;
+    vertical-align: -0.08em;
+}
+
+.country-flag-image {
     display: inline-block;
     width: 1.2em;
     height: .8em;
