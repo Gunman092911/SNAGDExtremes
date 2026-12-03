@@ -2,8 +2,8 @@ import { store } from "../store.js?v=snagd-theme-switch-20261202";
 import { supabase } from "../supabase.js?v=snagd-list-script-repair-20261130";
 import { embed } from "../util.js";
 import { score } from "../score.js";
-import { fetchEditors, fetchList } from "../content.js?v=player-countries-20261203";
-import { countryFlag, countryName } from "../countries.js?v=player-countries-20261203";
+import { fetchEditors, fetchList } from "../content.js?v=country-ownership-display-fix-20261203";
+import { countryFlagUrl, countryName } from "../countries.js?v=country-ownership-display-fix-20261203";
 
 import Spinner from "../components/Spinner.js";
 import LevelAuthors from "../components/List/LevelAuthors.js";
@@ -157,7 +157,7 @@ export default {
                                     <td class="percent"><strong>{{ record.percent }}%</strong><small>{{ score(selected + 1, record.percent, level.percentToQualify) }} pts</small></td>
                                     <td class="record-id">{{ record.playerId || record.player_id || record.accountId || record.account_id || '—' }}</td>
                                     <td class="user"><span class="player-avatar">{{ String(record.user || '?').slice(0, 1).toUpperCase() }}</span>
-                                        <router-link class="type-label-lg" :to="'/player/' + encodeURIComponent(record.user || '')">{{ record.user }}</router-link><span v-if="record.countryCode" class="country-flag" :title="countryName(record.countryCode)">{{ countryFlag(record.countryCode) }}</span>
+                                        <router-link class="type-label-lg" :to="'/player/' + encodeURIComponent(record.user || '')">{{ record.user }}</router-link><img v-if="record.countryCode" class="country-flag-image" :src="countryFlagUrl(record.countryCode)" :alt="countryName(record.countryCode)" :title="countryName(record.countryCode)">
                                     </td>
                                     <td><a v-if="record.link" :href="record.link" target="_blank" rel="noopener noreferrer">Watch ↗</a><span v-else>—</span></td>
                                     <td>{{ formatDate(record.createdAt) }}</td>
@@ -424,7 +424,7 @@ export default {
         }
     },
     methods: {
-        countryFlag, countryName,
+        countryFlagUrl, countryName,
         async refreshAredlRanks() {
             try {
                 const response = await fetch('https://api.aredl.net/v2/api/aredl/levels', {

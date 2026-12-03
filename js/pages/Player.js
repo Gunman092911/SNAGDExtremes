@@ -1,7 +1,7 @@
-import { fetchList } from '../content.js?v=player-countries-20261203';
+import { fetchList } from '../content.js?v=country-ownership-display-fix-20261203';
 import { supabase } from '../supabase.js?v=snagd-list-script-repair-20261130';
 import { score } from '../score.js';
-import { countryFlagUrl, countryName } from '../countries.js?v=player-ui-flight-20261203';
+import { countryFlagUrl, countryName } from '../countries.js?v=country-ownership-display-fix-20261203';
 
 const normalize = value => String(value || '').trim().toLowerCase();
 

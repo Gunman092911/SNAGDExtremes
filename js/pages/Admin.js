@@ -1,7 +1,7 @@
 import { supabase } from '../supabase.js?v=snagd-list-script-repair-20261130';
 import { store } from '../store.js?v=snagd-theme-switch-20261202';
-import { fetchList, fetchLeaderboard, LOCKED_PLACEMENT_KEYS, LOCKED_PLACEMENT_POSITIONS, isPlacementLockedPath } from '../content.js?v=player-countries-20261203';
-import { COUNTRIES, countryFlag, countryName } from '../countries.js?v=player-countries-20261203';
+import { fetchList, fetchLeaderboard, LOCKED_PLACEMENT_KEYS, LOCKED_PLACEMENT_POSITIONS, isPlacementLockedPath } from '../content.js?v=country-ownership-display-fix-20261203';
+import { COUNTRIES, countryFlagUrl, countryName } from '../countries.js?v=country-ownership-display-fix-20261203';
 
 export default {
     template: `
@@ -220,7 +220,7 @@ export default {
                         <div v-else class="admin-leaderboard-name-list">
                             <article v-for="player in filteredLeaderboardNameRows" :key="player.key" class="submission-card admin-leaderboard-name-card">
                                 <div class="admin-leaderboard-name-identity">
-                                    <strong>#{{ player.rank }} · {{ player.username }} <span v-if="player.countryCode" class="country-flag" :title="countryName(player.countryCode)">{{ countryFlag(player.countryCode) }}</span></strong>
+                                    <strong>#{{ player.rank }} · {{ player.username }} <img v-if="player.countryCode" class="country-flag-image" :src="countryFlagUrl(player.countryCode)" :alt="countryName(player.countryCode)" :title="countryName(player.countryCode)"></strong>
                                     <small>{{ Number(player.points).toLocaleString(undefined, { maximumFractionDigits: 3 }) }} points</small>
                                 </div>
                                 <label class="admin-leaderboard-name-input">Public display name
@@ -380,7 +380,7 @@ export default {
         },
     },
     methods: {
-        countryFlag, countryName,
+        countryFlagUrl, countryName,
         async loadLeaderboardNames() {
             this.leaderboardNamesLoading = true;
             try {

@@ -110,7 +110,7 @@ export async function fetchList() {
         try {
             const { data, error } = await supabase
                 .from('snagd_submissions')
-                .select('level_key, username, proof_url, percent, hz, created_at, user_id')
+                .select('level_key, username, proof_url, percent, hz, created_at')
                 .eq('status', 'approved');
             if (error) throw error;
             for (const submission of data || []) {
@@ -122,12 +122,9 @@ export async function fetchList() {
                     Number(record.percent) === Number(submission.percent) &&
                     record.link === submission.proof_url
                 );
-                if (duplicate) {
-                    if (submission.user_id) duplicate.userId = submission.user_id;
-                } else {
+                if (!duplicate) {
                     records.push({
                         user: submission.username,
-                        userId: submission.user_id || null,
                         link: submission.proof_url,
                         percent: Number(submission.percent),
                         hz: Number.isFinite(Number(submission.hz)) ? Number(submission.hz) : 0,
@@ -308,15 +305,16 @@ export async function fetchList() {
                 console.warn('Could not load custom record order:', error.message);
             }
         }
-        // Add optional public country metadata to each record. Match by the
-        // linked account ID when available, otherwise by the player's display name.
+        // Add country metadata only from the profile whose display name matches
+        // the player named on the record. Submission ownership is separate: a
+        // user may submit a record for another player, so submission user IDs
+        // must never be used to choose the displayed player's country.
         try {
             const { data: profiles, error } = await supabase
                 .from('snagd_user_profiles')
-                .select('user_id, display_name, country_code')
+                .select('display_name, country_code')
                 .not('country_code', 'is', null);
             if (error) throw error;
-            const profileByUserId = new Map((profiles || []).map(profile => [profile.user_id, profile]));
             const profileByName = new Map((profiles || []).map(profile => [
                 String(profile.display_name || '').trim().toLowerCase(),
                 profile,
@@ -324,8 +322,7 @@ export async function fetchList() {
             for (const [level] of levels) {
                 if (!level) continue;
                 for (const record of level.records || []) {
-                    const profile = (record.userId && profileByUserId.get(record.userId))
-                        || profileByName.get(String(record.user || '').trim().toLowerCase());
+                    const profile = profileByName.get(String(record.user || '').trim().toLowerCase());
                     record.countryCode = profile?.country_code || null;
                 }
             }

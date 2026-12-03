@@ -1,6 +1,6 @@
-import { fetchLeaderboard } from '../content.js?v=player-countries-20261203';
+import { fetchLeaderboard } from '../content.js?v=country-ownership-display-fix-20261203';
 import { localize } from '../util.js';
-import { countryFlag, countryName } from '../countries.js?v=player-countries-20261203';
+import { countryFlagUrl, countryName } from '../countries.js?v=country-ownership-display-fix-20261203';
 
 import Spinner from '../components/Spinner.js';
 
@@ -36,7 +36,7 @@ export default {
                             </td>
                             <td class="user" :class="{ 'active': selected == i }">
                                 <button @click="selected = i">
-                                    <span class="type-label-lg">{{ ientry.user }}</span><span v-if="ientry.countryCode" class="country-flag" :title="countryName(ientry.countryCode)">{{ countryFlag(ientry.countryCode) }}</span>
+                                    <span class="type-label-lg">{{ ientry.user }}</span><img v-if="ientry.countryCode" class="country-flag-image" :src="countryFlagUrl(ientry.countryCode)" :alt="countryName(ientry.countryCode)" :title="countryName(ientry.countryCode)">
                                 </button>
                             </td>
                         </tr>
@@ -44,7 +44,7 @@ export default {
                 </div>
                 <div class="player-container">
                     <div class="player">
-                        <h1>#{{ selected + 1 }} {{ entry.user }} <span v-if="entry.countryCode" class="country-flag" :title="countryName(entry.countryCode)">{{ countryFlag(entry.countryCode) }}</span></h1>
+                        <h1>#{{ selected + 1 }} {{ entry.user }} <img v-if="entry.countryCode" class="country-flag-image" :src="countryFlagUrl(entry.countryCode)" :alt="countryName(entry.countryCode)" :title="countryName(entry.countryCode)"></h1>
                         <h3>{{ entry.total }}</h3>
                         <h2 v-if="entry.verified.length > 0">Verified ({{ entry.verified.length}})</h2>
                         <table class="table">
@@ -107,6 +107,6 @@ export default {
     },
     methods: {
         localize,
-        countryFlag, countryName,
+        countryFlagUrl, countryName,
     },
 };
