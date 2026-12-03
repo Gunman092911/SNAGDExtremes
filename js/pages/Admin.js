@@ -25,6 +25,7 @@ export default {
                             <button type="button" :class="{ active: activeAdminTab === 'overview' }" @click="activeAdminTab = 'overview'"><span>⌂</span> Overview</button>
                             <button type="button" :class="{ active: activeAdminTab === 'levels' }" @click="activeAdminTab = 'levels'"><span>▤</span> Levels <em>{{ orderedLevels.length }}</em></button>
                             <button type="button" :class="{ active: activeAdminTab === 'leaderboard' }" @click="activeAdminTab = 'leaderboard'; loadLeaderboardNames()"><span>♙</span> Leaderboard names <em>{{ leaderboardNameRows.length }}</em></button>
+                            <button type="button" :class="{ active: activeAdminTab === 'player-signups' }" @click="activeAdminTab = 'player-signups'; loadPlayerSignups()"><span>＋</span> Player signups <em v-if="playerSignups.filter(item => item.status === 'pending').length">{{ playerSignups.filter(item => item.status === 'pending').length }}</em></button>
                             <button type="button" :class="{ active: activeAdminTab === 'submissions' }" @click="activeAdminTab = 'submissions'"><span>◷</span> Submissions <em v-if="submissions.length">{{ submissions.length }}</em></button>
                             <button type="button" :class="{ active: activeAdminTab === 'requests' }" @click="activeAdminTab = 'requests'"><span>＋</span> Level requests <em v-if="levelRequests.length">{{ levelRequests.length }}</em></button>
                             <button v-if="isOwner" type="button" :class="{ active: activeAdminTab === 'discord-access' }" @click="activeAdminTab = 'discord-access'; loadDiscordStaff()"><span>♧</span> Discord access <em>{{ discordStaffRows.length }}</em></button>
@@ -39,9 +40,50 @@ export default {
                                     <button type="button" class="admin-stat-card" @click="activeAdminTab = 'levels'"><span>Total levels</span><strong>{{ orderedLevels.length }}</strong><small>Manage public placements →</small></button>
                                     <button type="button" class="admin-stat-card" @click="activeAdminTab = 'submissions'"><span>Pending submissions</span><strong>{{ submissions.length }}</strong><small>Review record proofs →</small></button>
                                     <button type="button" class="admin-stat-card" @click="activeAdminTab = 'requests'"><span>Level requests</span><strong>{{ levelRequests.length }}</strong><small>Review unlisted levels →</small></button>
+                                    <button type="button" class="admin-stat-card" @click="activeAdminTab = 'player-signups'; loadPlayerSignups()"><span>Pending player accounts</span><strong>{{ playerSignups.filter(item => item.status === 'pending').length }}</strong><small>Link existing leaderboard identities →</small></button>
                                 </div>
                                 <div class="admin-quick-panel"><div><span class="admin-eyebrow">QUICK ACTIONS</span><h3>Jump back into managing SNAGD</h3></div><div class="admin-quick-actions"><button class="btn" @click="activeAdminTab = 'submissions'">Review submissions</button><button class="btn btn-secondary" @click="activeAdminTab = 'levels'">Manage levels</button></div></div>
                             </section>
+                    <section v-if="activeAdminTab === 'player-signups'" class="admin-section admin-player-signups">
+                        <div class="admin-page-heading">
+                            <div><span class="admin-eyebrow">PLAYER ACCOUNTS</span><h2>Discord Player Signups</h2><p class="submission-intro">New Discord accounts appear here. Match each person to their existing leaderboard name to keep all of their old records together. This does not grant staff access.</p></div>
+                            <span class="admin-section-chip">{{ playerSignups.filter(item => item.status === 'pending').length }} PENDING</span>
+                        </div>
+                        <div class="admin-level-toolbar-actions">
+                            <button class="btn btn-secondary" type="button" @click="loadPlayerSignups" :disabled="busy || leaderboardNamesLoading">Refresh signups</button>
+                        </div>
+                        <p v-if="!playerSignups.length" class="submission-intro">No Discord player signups have been recorded yet.</p>
+                        <div class="admin-leaderboard-name-list">
+                            <article v-for="signup in playerSignups" :key="signup.user_id" class="submission-card admin-leaderboard-name-card">
+                                <div class="admin-leaderboard-name-identity">
+                                    <div class="admin-player-signup-identity">
+                                        <img v-if="signup.discord_avatar_url" :src="signup.discord_avatar_url" alt="" class="site-profile-preview">
+                                        <div v-else class="site-profile-preview site-profile-preview-empty">{{ (signup.discord_global_name || signup.discord_username || 'D').charAt(0).toUpperCase() }}</div>
+                                        <div>
+                                            <strong>{{ signup.discord_global_name || signup.discord_username || 'Discord user' }}</strong>
+                                            <small>{{ signup.discord_username }} · Discord ID {{ signup.discord_user_id }}</small>
+                                            <small>Signed up {{ new Date(signup.created_at).toLocaleString() }}</small>
+                                        </div>
+                                    </div>
+                                    <small v-if="signup.status === 'approved'" class="admin-leaderboard-name-note">Linked to {{ signup.linked_player_name }} · {{ signup.reviewed_at ? new Date(signup.reviewed_at).toLocaleDateString() : 'Approved' }}</small>
+                                    <small v-else-if="signup.status === 'rejected'" class="admin-leaderboard-name-note">Request rejected</small>
+                                    <template v-else>
+                                        <small>Requested leaderboard name: {{ signup.requested_player_name || 'Not provided' }}</small>
+                                        <label class="site-profile-url-label">Existing leaderboard player
+                                            <select v-model="signup.linkDraft">
+                                                <option value="">Choose the existing player to link...</option>
+                                                <option v-for="player in leaderboardNameRows" :key="player.key" :value="player.username">#{{ player.rank }} · {{ player.displayName }} ({{ player.username }})</option>
+                                            </select>
+                                        </label>
+                                        <div class="level-settings-actions">
+                                            <button class="btn" type="button" @click="approvePlayerSignup(signup)" :disabled="busy || !signup.linkDraft">Approve & link player</button>
+                                            <button class="btn btn-danger" type="button" @click="rejectPlayerSignup(signup)" :disabled="busy">Reject</button>
+                                        </div>
+                                    </template>
+                                </div>
+                            </article>
+                        </div>
+                    </section>
                     <section v-if="activeAdminTab === 'profile'" class="admin-section site-profile-settings">
                         <h2>My Profile</h2>
                         <p class="submission-intro">Your personal SNAGD identity. These details are separate from the official list profile and only affect your account.</p>
@@ -261,6 +303,7 @@ export default {
         store,
         user: null, submissions: [], levelRequests: [], levels: [], orderedLevels: [], activeAdminTab: 'levels',
         isOwner: false, discordStaffRows: [], newDiscordId: '', newDiscordRole: 'staff',
+        playerSignups: [],
         levelsLoading: false, levelLoadError: '',
         personalNameDraft: '', personalAvatarDraft: '', personalCountryDraft: '', countries: COUNTRIES, personalAvatarPreviewError: false,
         leaderboardNameRows: [], leaderboardNameSearch: '', leaderboardNamesLoading: false,
@@ -452,7 +495,7 @@ export default {
                 .select('discord_user_id').limit(1);
             this.isOwner = !ownerResult.error && Array.isArray(ownerResult.data) && ownerResult.data.length > 0;
             await Promise.all([
-                this.loadSubmissions(), this.loadLevels(), this.loadLevelRequests(), this.loadPersonalProfile(),
+                this.loadSubmissions(), this.loadLevels(), this.loadLevelRequests(), this.loadPersonalProfile(), this.loadPlayerSignups(),
                 this.isOwner ? this.loadDiscordStaff() : Promise.resolve(),
             ]);
             this.restoreAdminDrafts();
@@ -490,6 +533,81 @@ export default {
                 this.message = 'Discord access revoked.';
             } catch (error) { this.error = error.message || 'Could not revoke that Discord account.'; }
             finally { this.busy = false; }
+        },
+        async loadPlayerSignups() {
+            if (!this.leaderboardNameRows.length) await this.loadLeaderboardNames();
+            const { data, error } = await supabase.from('snagd_player_signups')
+                .select('user_id,discord_user_id,discord_username,discord_global_name,discord_avatar_url,requested_player_name,linked_player_name,status,created_at,reviewed_at,reviewed_by')
+                .order('created_at', { ascending: false });
+            if (error) {
+                this.error = error.message || 'Could not load player signups. Check the Discord player signup SQL setup.';
+                return;
+            }
+            this.playerSignups = (data || []).map(signup => {
+                const requested = String(signup.requested_player_name || '').trim().toLowerCase();
+                const match = this.leaderboardNameRows.find(player =>
+                    player.username.toLowerCase() === requested || player.displayName.toLowerCase() === requested
+                );
+                return { ...signup, linkDraft: signup.linked_player_name || match?.username || '' };
+            });
+        },
+        async approvePlayerSignup(signup) {
+            if (!signup || this.busy || signup.status !== 'pending') return;
+            const player = this.leaderboardNameRows.find(item => item.username === signup.linkDraft);
+            if (!player) {
+                this.error = 'Choose an existing leaderboard player before approving this account.';
+                return;
+            }
+            if (!window.confirm('Link this Discord account to ' + player.username + '? Its existing leaderboard records will be shown under the linked account profile.')) return;
+            this.error = ''; this.message = ''; this.busy = true;
+            try {
+                const { data: profile, error: profileError } = await supabase.from('snagd_user_profiles')
+                    .select('avatar_url,bio,country_code')
+                    .eq('user_id', signup.user_id).maybeSingle();
+                if (profileError) throw profileError;
+                const { error: saveProfileError } = await supabase.from('snagd_user_profiles').upsert({
+                    user_id: signup.user_id,
+                    display_name: player.username,
+                    avatar_url: profile?.avatar_url || signup.discord_avatar_url || null,
+                    bio: profile?.bio || '',
+                    country_code: profile?.country_code || null,
+                    updated_at: new Date().toISOString(),
+                }, { onConflict: 'user_id' });
+                if (saveProfileError) throw saveProfileError;
+
+                const { data: updated, error } = await supabase.from('snagd_player_signups').update({
+                    status: 'approved',
+                    linked_player_name: player.username,
+                    reviewed_at: new Date().toISOString(),
+                    reviewed_by: this.user.id,
+                }).eq('user_id', signup.user_id).eq('status', 'pending').select('user_id').maybeSingle();
+                if (error) throw error;
+                if (!updated) throw new Error('This signup has already been reviewed. Refresh the list.');
+                await this.loadPlayerSignups();
+                this.message = signup.discord_global_name || signup.discord_username
+                    ? (signup.discord_global_name || signup.discord_username) + ' is now linked to ' + player.username + '.'
+                    : 'Player account linked to ' + player.username + '.';
+            } catch (error) {
+                this.error = error.message || 'Could not approve and link this player. Check the player-signup and profile permissions in Supabase.';
+            } finally { this.busy = false; }
+        },
+        async rejectPlayerSignup(signup) {
+            if (!signup || this.busy || signup.status !== 'pending') return;
+            if (!window.confirm('Reject the player signup/link request from ' + (signup.discord_global_name || signup.discord_username || 'this Discord account') + '?')) return;
+            this.error = ''; this.message = ''; this.busy = true;
+            try {
+                const { error } = await supabase.from('snagd_player_signups').update({
+                    status: 'rejected',
+                    reviewed_at: new Date().toISOString(),
+                    reviewed_by: this.user.id,
+                    linked_player_name: null,
+                }).eq('user_id', signup.user_id).eq('status', 'pending');
+                if (error) throw error;
+                await this.loadPlayerSignups();
+                this.message = 'Player signup marked as rejected.';
+            } catch (error) {
+                this.error = error.message || 'Could not reject this player signup.';
+            } finally { this.busy = false; }
         },
         async loadPersonalProfile() {
             try {
@@ -549,7 +667,7 @@ export default {
         },
         async logout() {
             await supabase.auth.signOut();
-            this.user = null; store.staff = false; this.submissions = [];
+            this.user = null; store.staff = false; this.submissions = []; this.playerSignups = [];
         },
         async loadLevels() {
             this.levelsLoading = true;
