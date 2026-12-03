@@ -1,4 +1,4 @@
-import { fetchList } from '../content.js?v=snagd-list-script-repair-20261130';
+import { fetchList } from '../content.js?v=player-countries-20261203';
 import { countryFlag, countryName } from '../countries.js?v=player-countries-20261203';
 
 const norm=value=>String(value||'').toLowerCase();
