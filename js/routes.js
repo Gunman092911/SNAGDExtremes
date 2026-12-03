@@ -4,13 +4,13 @@ import Roulette from './pages/Roulette.js?v=snagd-list-script-repair-20261130';
 import Submit from './pages/Submit.js?v=discord-player-signups-20261203b';
 import Admin from './pages/Admin.js?v=discord-player-signups-20261203b';
 import ResetPassword from './pages/ResetPassword.js?v=snagd-list-script-repair-20261130';
-import Players from './pages/Players.js?v=player-countries-20261203b';
-import Player from './pages/Player.js?v=player-countries-20261203';
+import Players from './pages/Players.js?v=player-ui-flight-20261203';
+import Player from './pages/Player.js?v=player-ui-flight-20261203';
 import Compare from './pages/Compare.js?v=snagd-list-script-repair-20261130';
 import Records from './pages/Records.js?v=player-countries-20261203';
 import TimeMachine from './pages/TimeMachine.js?v=snagd-list-script-repair-20261130';
 import Changelog from './pages/Changelog.js?v=snagd-list-script-repair-20261130';
-import Account from './pages/Account.js?v=discord-player-signups-20261203b';
+import Account from './pages/Account.js?v=player-ui-flight-20261203';
 
 
 export default [

@@ -1,12 +1,17 @@
 import { fetchList } from '../content.js?v=player-countries-20261203';
 import { supabase } from '../supabase.js?v=snagd-list-script-repair-20261130';
 import { score } from '../score.js';
-import { countryFlag, countryName } from '../countries.js?v=player-countries-20261203';
+import { countryFlagUrl, countryName } from '../countries.js?v=player-ui-flight-20261203';
 
 const normalize = value => String(value || '').trim().toLowerCase();
 
+const PLAYER_PRESENTATION = Object.freeze({
+    rwandanrhubareb6: { canonicalUsername: 'rwandanrhubareb6', displayName: 'Flight', subscribers: 66, hideCountryFlag: true },
+    flight: { canonicalUsername: 'rwandanrhubareb6', displayName: 'Flight', subscribers: 66, hideCountryFlag: true },
+});
+
 export default {
-    data: () => ({ username: '', profile: null, countryCode: '', entries: [], loading: true, error: '' }),
+    data: () => ({ username: '', displayName: '', subscriberCount: null, profile: null, countryCode: '', entries: [], loading: true, error: '' }),
     computed: {
         points() { return this.entries.reduce((sum, record) => sum + record.points, 0); },
         completions() { return this.entries.filter(record => record.percent >= 100); },
@@ -16,7 +21,11 @@ export default {
     watch: { '$route.params.username': { handler() { this.loadPlayer(); }, immediate: true } },
     async loadPlayer() {
         this.loading = true; this.error = '';
-        this.username = decodeURIComponent(String(this.$route.params.username || ''));
+        const requestedUsername = decodeURIComponent(String(this.$route.params.username || ''));
+        const presentation = PLAYER_PRESENTATION[normalize(requestedUsername)] || null;
+        this.username = presentation?.canonicalUsername || requestedUsername;
+        this.displayName = presentation?.displayName || this.username;
+        this.subscriberCount = presentation?.subscribers ?? null;
         try {
             const [list, profileResult] = await Promise.all([
                 fetchList(),
@@ -24,9 +33,10 @@ export default {
             ]);
             if (!list) throw new Error('The public list could not be loaded.');
             this.profile = (profileResult.data || []).find(item => normalize(item.display_name) === normalize(this.username)) || null;
+            if (!presentation?.displayName) this.displayName = this.profile?.display_name || this.username;
             const matchingRecords = list.flatMap(([level]) => (level?.records || [])
                 .filter(record => normalize(record.user) === normalize(this.username)));
-            this.countryCode = this.profile?.country_code || matchingRecords.find(record => record.countryCode)?.countryCode || '';
+            this.countryCode = presentation?.hideCountryFlag ? '' : (this.profile?.country_code || matchingRecords.find(record => record.countryCode)?.countryCode || '');
             const entries = [];
             list.forEach(([level], index) => {
                 if (!level) return;
@@ -47,7 +57,7 @@ export default {
         } finally { this.loading = false; }
     },
     methods: {
-        countryFlag, countryName,
+        countryFlagUrl, countryName,
         formatPoints(value) { return Number(value || 0).toLocaleString(undefined, { maximumFractionDigits: 3 }); },
         formatDate(value) { return value ? new Date(value).toLocaleDateString() : '—'; },
     },
@@ -58,7 +68,7 @@ export default {
                 <div class="qol-profile-hero">
                     <img v-if="profile?.avatar_url" :src="profile.avatar_url" alt="" class="qol-profile-avatar">
                     <span v-else class="qol-profile-avatar qol-avatar-fallback">{{ username.slice(0,1).toUpperCase() }}</span>
-                    <div><span class="qol-eyebrow">SNALIST PLAYER PROFILE</span><h1>{{ profile?.display_name || username }} <span v-if="countryCode" class="country-flag" :title="countryName(countryCode)">{{ countryFlag(countryCode) }}</span></h1><p>Public statistics calculated from currently listed records.</p><p v-if="profile?.bio" class="qol-player-bio">{{ profile.bio }}</p></div>
+                    <div><span class="qol-eyebrow">SNALIST PLAYER PROFILE</span><h1>{{ displayName || profile?.display_name || username }}<span v-if="subscriberCount !== null"> | {{ subscriberCount.toLocaleString() }} SUBS</span><img v-if="countryCode" class="country-flag" :src="countryFlagUrl(countryCode)" :alt="countryName(countryCode)" :title="countryName(countryCode)"></h1><p>Public statistics calculated from currently listed records.</p><p v-if="profile?.bio" class="qol-player-bio">{{ profile.bio }}</p></div>
                 </div>
                 <p v-if="error" class="qol-muted">{{ error }}</p>
                 <div class="qol-stat-grid">

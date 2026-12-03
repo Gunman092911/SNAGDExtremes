@@ -1,5 +1,5 @@
 import { supabase } from '../supabase.js?v=snagd-list-script-repair-20261130';
-import { COUNTRIES, countryFlag, countryName } from '../countries.js?v=player-countries-20261203';
+import { COUNTRIES, countryFlagUrl, countryName } from '../countries.js?v=player-ui-flight-20261203';
 
 export default {
     data:()=>({
@@ -192,7 +192,7 @@ export default {
         },
         statusLabel(item){if(item.responded_at && item.status==='needs_info') return 'Response sent';const status=item.status;return status==='approved'?'Accepted':status==='rejected'?'Rejected':status==='under_review'?'Under consideration':status==='needs_info'?'More proof requested':'Pending review';},
         statusHelp(item){if(item.responded_at && item.status==='needs_info') return 'Your response is waiting for staff to review it.';const status=item.status;return status==='needs_info'?'Staff requested additional proof or clarification.':status==='under_review'?'A moderator is reviewing this submission.':status==='approved'?'This record has been accepted.':status==='rejected'?'This submission was declined.':'Waiting for a moderator to review this submission.';},
-        countryFlag, countryName,
+        countryFlagUrl, countryName,
         formatDate(value){return value?new Date(value).toLocaleString():'—';},
     },
     template:`
@@ -211,7 +211,7 @@ export default {
                     <div class="qol-profile-hero">
                         <img v-if="avatarUrl" :src="avatarUrl" alt="" class="qol-profile-avatar">
                         <span v-else class="qol-profile-avatar qol-avatar-fallback">{{(displayName||'S').slice(0,1).toUpperCase()}}</span>
-                        <div><span class="qol-eyebrow">SIGNED IN WITH DISCORD</span><h2>{{displayName||'Discord user'}} <span v-if="countryCode" class="country-flag" :title="countryName(countryCode)">{{countryFlag(countryCode)}}</span></h2><p>{{signup?.discord_global_name||signup?.discord_username||'Discord account connected'}}</p></div>
+                        <div><span class="qol-eyebrow">SIGNED IN WITH DISCORD</span><h2>{{displayName||'Discord user'}} <img v-if="countryCode" class="country-flag" :src="countryFlagUrl(countryCode)" :alt="countryName(countryCode)" :title="countryName(countryCode)"></h2><p>{{signup?.discord_global_name||signup?.discord_username||'Discord account connected'}}</p></div>
                     </div>
                     <section class="avatar-editor">
                         <label class="avatar-dropzone" @dragover.prevent @drop="onAvatarDrop">

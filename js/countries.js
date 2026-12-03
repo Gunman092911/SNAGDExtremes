@@ -48,3 +48,10 @@ export function countryFlag(code) {
         String.fromCodePoint(127397 + character.charCodeAt(0))
     ).join('');
 }
+
+
+export function countryFlagUrl(code) {
+    const normalized = String(code || '').trim().toUpperCase();
+    if (!/^[A-Z]{2}$/.test(normalized)) return '';
+    return 'https://flagcdn.com/' + normalized.toLowerCase() + '.svg';
+}
