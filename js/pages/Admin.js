@@ -7,22 +7,15 @@ export default {
         <main class="submission-page">
             <section class="submission-panel admin-panel">
                 <h1>Staff Dashboard</h1>
-                <div v-if="!user" class="submission-form">
-                    <p class="submission-intro">Sign in with an authorized staff account to review submissions.</p>
-                    <form @submit.prevent="login">
-                        <label>Email<input v-model.trim="email" type="email" required autocomplete="username"></label>
-                        <label>Password<input v-model="password" type="password" required autocomplete="current-password"></label>
-                        <p v-if="error" class="submission-error">{{ error }}</p>
-                        <p v-if="message" class="submission-success">{{ message }}</p>
-                        <button class="btn" type="submit" :disabled="busy">{{ busy ? 'Signing in...' : 'Sign In' }}</button>
-                        <button class="btn btn-secondary" type="button" @click="sendPasswordReset" :disabled="busy">Send Password Reset Email</button>
-                    </form>
-                    <p class="submission-intro">Enter your email above, then use the button to receive a password reset link.</p>
+                <div v-if="!user" class="submission-form discord-admin-login">
+                    <p class="submission-intro">Staff access is restricted to Discord accounts on the SNALIST allowlist.</p>
+                    <p v-if="error" class="submission-error">{{ error }}</p>
+                    <button class="btn" type="button" @click="login" :disabled="busy">{{ busy ? 'Connecting to Discord...' : 'Continue with Discord' }}</button>
                     <router-link to="/submit">Back to submissions</router-link>
                 </div>
                 <div v-else-if="store.staff">
                     <div class="admin-toolbar">
-                        <div class="admin-toolbar-identity"><span class="admin-status-dot"></span><div><strong>SNAGD Control Center</strong><small>Signed in as {{ user.email }}</small></div></div>
+                        <div class="admin-toolbar-identity"><span class="admin-status-dot"></span><div><strong>SNAGD Control Center</strong><small>Signed in as {{ user.user_metadata.global_name || user.user_metadata.full_name || user.user_metadata.name || user.email || 'Discord account' }}</small></div></div>
                         <button class="btn btn-secondary" @click="logout">Sign Out</button>
                     </div>
                     <div class="admin-workspace">
@@ -33,6 +26,7 @@ export default {
                             <button type="button" :class="{ active: activeAdminTab === 'leaderboard' }" @click="activeAdminTab = 'leaderboard'; loadLeaderboardNames()"><span>♙</span> Leaderboard names <em>{{ leaderboardNameRows.length }}</em></button>
                             <button type="button" :class="{ active: activeAdminTab === 'submissions' }" @click="activeAdminTab = 'submissions'"><span>◷</span> Submissions <em v-if="submissions.length">{{ submissions.length }}</em></button>
                             <button type="button" :class="{ active: activeAdminTab === 'requests' }" @click="activeAdminTab = 'requests'"><span>＋</span> Level requests <em v-if="levelRequests.length">{{ levelRequests.length }}</em></button>
+                            <button v-if="isOwner" type="button" :class="{ active: activeAdminTab === 'discord-access' }" @click="activeAdminTab = 'discord-access'; loadDiscordStaff()"><span>♧</span> Discord access <em>{{ discordStaffRows.length }}</em></button>
                             <div class="admin-sidebar-label admin-sidebar-account-label">ACCOUNT</div>
                             <button type="button" :class="{ active: activeAdminTab === 'profile' }" @click="activeAdminTab = 'profile'"><span>◎</span> My Profile</button>
                             <div class="admin-sidebar-footer"><span class="admin-status-dot"></span> Staff access active</div>
@@ -143,6 +137,25 @@ export default {
                         </transition-group>
                     </section>
 
+                    <section v-if="activeAdminTab === 'discord-access' && isOwner" class="admin-section admin-discord-access">
+                        <div class="admin-page-heading"><div><span class="admin-eyebrow">OWNER CONTROLS</span><h2>Discord Staff Access</h2></div><span class="admin-section-chip">{{ discordStaffRows.length }} APPROVED</span></div>
+                        <p class="submission-intro">Only Discord user IDs listed here can enter the staff dashboard. New staff must sign in with that exact Discord account at least once before their access activates.</p>
+                        <div class="submission-card">
+                            <h3>Add an approved Discord account</h3>
+                            <label>Discord User ID<input v-model.trim="newDiscordId" inputmode="numeric" maxlength="20" placeholder="Paste Discord User ID"></label>
+                            <label>Access level<select v-model="newDiscordRole"><option value="staff">Staff</option><option value="owner">Owner</option></select></label>
+                            <button class="btn" type="button" @click="addDiscordStaff" :disabled="busy">Add to allowlist</button>
+                        </div>
+                        <div class="admin-leaderboard-name-list">
+                            <article v-for="member in discordStaffRows" :key="member.discord_user_id" class="submission-card admin-leaderboard-name-card">
+                                <div class="admin-leaderboard-name-identity"><strong>{{ member.discord_user_id }}</strong><small>{{ member.role === 'owner' ? 'Owner' : 'Staff' }} · Added {{ new Date(member.created_at).toLocaleDateString() }}</small></div>
+                                <button v-if="member.discord_user_id !== '1490047725453181089' || member.role !== 'owner'" class="btn btn-danger" type="button" @click="removeDiscordStaff(member)" :disabled="busy">Revoke access</button>
+                                <small v-else class="admin-leaderboard-name-note">Primary owner account</small>
+                            </article>
+                        </div>
+                        <p v-if="!discordStaffRows.length" class="submission-intro">No Discord accounts are currently allowlisted.</p>
+                    </section>
+
                     <section v-if="activeAdminTab === 'leaderboard'" class="admin-section admin-leaderboard-names">
                         <div class="admin-page-heading">
                             <div><span class="admin-eyebrow">PLAYER MANAGEMENT</span><h2>Leaderboard Names</h2></div>
@@ -230,7 +243,7 @@ export default {
                     </div>
                 </div>
                 <div v-else class="submission-form admin-access-denied" role="status">
-                    <p class="submission-intro">Signed in as {{ user.email }}, but this account cannot access the staff dashboard.</p>
+                    <p class="submission-intro">Signed in as {{ user.user_metadata.global_name || user.user_metadata.full_name || user.user_metadata.name || user.email || 'Discord account' }}, but this account cannot access the staff dashboard.</p>
                     <p v-if="error" class="submission-error">{{ error }}</p>
                     <button class="btn btn-secondary" type="button" @click="logout">Sign Out</button>
                 </div>
@@ -239,7 +252,8 @@ export default {
     `,
     data: () => ({
         store,
-        email: '', password: '', user: null, submissions: [], levelRequests: [], levels: [], orderedLevels: [], activeAdminTab: 'levels',
+        user: null, submissions: [], levelRequests: [], levels: [], orderedLevels: [], activeAdminTab: 'levels',
+        isOwner: false, discordStaffRows: [], newDiscordId: '', newDiscordRole: 'staff',
         levelsLoading: false, levelLoadError: '',
         personalNameDraft: '', personalAvatarDraft: '', personalAvatarPreviewError: false,
         leaderboardNameRows: [], leaderboardNameSearch: '', leaderboardNamesLoading: false,
@@ -267,6 +281,8 @@ export default {
             if (!session) {
                 this.user = null;
                 store.staff = false;
+                this.isOwner = false;
+                this.discordStaffRows = [];
                 this.submissions = [];
                 return;
             }
@@ -412,19 +428,58 @@ export default {
             }
         },
         async setUser(user) {
+            this.user = user;
             const { data, error } = await supabase.from('snagd_staff').select('user_id').eq('user_id', user.id).maybeSingle();
             if (error || !data) {
-                this.user = user;
                 store.staff = false;
+                this.isOwner = false;
                 this.error = error
-                    ? 'Your session is still active, but staff access could not be verified. Try again in a moment.'
-                    : 'This account is not authorized to access the staff dashboard.';
+                    ? 'Your session is active, but Discord staff access could not be verified. Try again in a moment.'
+                    : 'This Discord account is not on the SNALIST allowlist. Ask an owner to approve your Discord User ID.';
                 return;
             }
-            this.user = user;
             store.staff = true;
-            await Promise.all([this.loadSubmissions(), this.loadLevels(), this.loadLevelRequests(), this.loadPersonalProfile()]);
+            const ownerResult = await supabase.rpc('snagd_is_owner');
+            this.isOwner = !ownerResult.error && ownerResult.data === true;
+            await Promise.all([
+                this.loadSubmissions(), this.loadLevels(), this.loadLevelRequests(), this.loadPersonalProfile(),
+                this.isOwner ? this.loadDiscordStaff() : Promise.resolve(),
+            ]);
             this.restoreAdminDrafts();
+        },
+        async loadDiscordStaff() {
+            if (!this.isOwner) return;
+            const { data, error } = await supabase.from('snagd_discord_staff_allowlist')
+                .select('discord_user_id, role, created_at, added_by').order('created_at', { ascending: true });
+            if (error) { this.error = error.message || 'Could not load the Discord allowlist.'; return; }
+            this.discordStaffRows = data || [];
+        },
+        async addDiscordStaff() {
+            const discordId = String(this.newDiscordId || '').trim();
+            if (!/^[0-9]{17,20}$/.test(discordId)) { this.error = 'Enter a valid Discord User ID (17–20 digits).'; return; }
+            this.error = ''; this.message = ''; this.busy = true;
+            try {
+                const { error } = await supabase.from('snagd_discord_staff_allowlist').insert({
+                    discord_user_id: discordId, role: this.newDiscordRole, added_by: this.user.id,
+                });
+                if (error) throw error;
+                this.newDiscordId = ''; this.newDiscordRole = 'staff';
+                await this.loadDiscordStaff();
+                this.message = 'Discord account added. Their staff access activates after they sign in with Discord.';
+            } catch (error) { this.error = error.message || 'Could not add that Discord account.'; }
+            finally { this.busy = false; }
+        },
+        async removeDiscordStaff(member) {
+            if (!member || this.busy) return;
+            if (!window.confirm('Revoke SNALIST access for Discord account ' + member.discord_user_id + '?')) return;
+            this.error = ''; this.message = ''; this.busy = true;
+            try {
+                const { error } = await supabase.from('snagd_discord_staff_allowlist').delete().eq('discord_user_id', member.discord_user_id);
+                if (error) throw error;
+                await this.loadDiscordStaff();
+                this.message = 'Discord access revoked.';
+            } catch (error) { this.error = error.message || 'Could not revoke that Discord account.'; }
+            finally { this.busy = false; }
         },
         async loadPersonalProfile() {
             try {
@@ -463,37 +518,18 @@ export default {
         },
         async login() {
             this.error = ''; this.message = ''; this.busy = true;
-            this.user = null;
-            store.staff = false;
+            this.user = null; store.staff = false; this.isOwner = false;
             try {
-                // signInWithPassword replaces an existing local session itself.
-                // Avoid signing out first: doing so can race the auth-state listener
-                // and can fail when the stored refresh token is already invalid.
-                const { data, error } = await supabase.auth.signInWithPassword({
-                    email: this.email.trim(),
-                    password: this.password,
+                await supabase.auth.signOut({ scope: 'local' });
+                const redirectTo = window.location.origin + window.location.pathname + '#/admin';
+                const { error } = await supabase.auth.signInWithOAuth({
+                    provider: 'discord', options: { redirectTo, scopes: 'identify' },
                 });
                 if (error) throw error;
-                if (!data?.user) throw new Error('Supabase did not return a user after sign-in. Please try again.');
-                await this.setUser(data.user);
             } catch (error) {
-                this.user = null;
-                store.staff = false;
-                this.error = error.message || 'Sign in failed. Check your email and password, then try again.';
-            } finally { this.busy = false; }
-        },
-        async sendPasswordReset() {
-            this.error = ''; this.message = '';
-            if (!this.email) { this.error = 'Enter your admin email address first.'; return; }
-            this.busy = true;
-            try {
-                const redirectTo = window.location.origin + window.location.pathname + '?reset-password=1';
-                const { error } = await supabase.auth.resetPasswordForEmail(this.email, { redirectTo });
-                if (error) throw error;
-                this.message = 'Password reset email sent. Open the newest email and follow its link.';
-            } catch (error) {
-                this.error = error.message || 'Could not send the password reset email.';
-            } finally { this.busy = false; }
+                this.busy = false;
+                this.error = error.message || 'Could not start Discord sign-in.';
+            }
         },
         async logout() {
             await supabase.auth.signOut();
