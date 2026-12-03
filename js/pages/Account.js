@@ -3,7 +3,7 @@ import { COUNTRIES, countryFlag, countryName } from '../countries.js?v=player-co
 
 export default {
     data:()=>({
-        user:null,email:'',password:'',displayName:'',avatarUrl:'',bio:'',countryCode:'',countries:COUNTRIES,submissions:[],submissionChannel:null,
+        user:null,displayName:'',avatarUrl:'',bio:'',countryCode:'',countries:COUNTRIES,submissions:[],submissionChannel:null,signup:null,requestedPlayerName:'',
         avatarPreview:'',avatarImage:null,cropSize:192,avatarZoom:1,avatarOffset:{x:0,y:0},avatarDrag:null,
         loading:true,busy:false,error:'',message:'',notification:'',mode:'signin',
     }),
@@ -77,13 +77,17 @@ export default {
         },
         async loadAccount(user){
             this.user=user;
-            const [profile,submissions]=await Promise.all([
+            const [profile,submissions,signup]=await Promise.all([
                 supabase.from('snagd_user_profiles').select('display_name,avatar_url,bio,country_code').eq('user_id',user.id).maybeSingle(),
                 supabase.from('snagd_submissions').select('id,username,level_name,percent,status,reviewer_notes,response_notes,response_proof_url,responded_at,created_at,reviewed_at,requested_changes_at,proof_url').eq('user_id',user.id).order('created_at',{ascending:false}),
+                supabase.from('snagd_player_signups').select('discord_user_id,discord_username,discord_global_name,requested_player_name,linked_player_name,status,created_at,reviewed_at').eq('user_id',user.id).maybeSingle(),
             ]);
             if(profile.error) this.error=profile.error.message;
-            this.displayName=profile.data?.display_name||user.user_metadata?.name||user.email?.split('@')[0]||'';
-            this.avatarUrl=profile.data?.avatar_url||'';
+            if(signup.error) this.error=signup.error.message;
+            this.signup=signup.data||null;
+            this.requestedPlayerName=this.signup?.requested_player_name||'';
+            this.displayName=this.signup?.linked_player_name||profile.data?.display_name||user.user_metadata?.custom_claims?.global_name||user.user_metadata?.global_name||user.user_metadata?.full_name||user.user_metadata?.name||'Discord user';
+            this.avatarUrl=profile.data?.avatar_url||user.user_metadata?.avatar_url||user.user_metadata?.picture||'';
             this.bio=profile.data?.bio||'';
             this.countryCode=profile.data?.country_code||'';
             if(this.submissionChannel) supabase.removeChannel(this.submissionChannel);
@@ -93,27 +97,26 @@ export default {
             if(submissions.error) this.error=submissions.error.message;
             else this.submissions=submissions.data||[];
         },
-        async authenticate(){
+        async loginWithDiscord(){
             this.error='';this.message='';this.busy=true;
             try{
-                if(this.mode==='signup'){
-                    const {data,error}=await supabase.auth.signUp({email:this.email,password:this.password,options:{data:{name:this.displayName||this.email.split('@')[0]}}});
-                    if(error) throw error;
-                    if(data.session) await this.loadAccount(data.user);
-                    else this.message='Account created. Check your email for a confirmation link before signing in.';
-                }else{
-                    const {data,error}=await supabase.auth.signInWithPassword({email:this.email,password:this.password});
-                    if(error) throw error;
-                    await this.loadAccount(data.user);
-                }
-            }catch(error){this.error=error.message||'Could not authenticate.';}
-            finally{this.busy=false;}
+                const redirectTo=window.location.origin+window.location.pathname+'#/account';
+                const {error}=await supabase.auth.signInWithOAuth({
+                    provider:'discord',
+                    options:{redirectTo,scopes:'identify'},
+                });
+                if(error)throw error;
+            }catch(error){
+                this.error=error.message||'Could not start Discord sign-in.';
+                this.busy=false;
+            }
         },
         async saveProfile(){
             if(!this.user)return;
             this.error='';this.message='';
             const name=this.displayName.trim(),avatar=this.avatarUrl.trim(),bio=this.bio.trim(),countryCode=String(this.countryCode||'').toUpperCase();
             if(!name||name.length>32){this.error='Display name must be between 1 and 32 characters.';return;}
+            if(this.signup?.status==='approved' && name!==this.signup.linked_player_name){this.error='Your leaderboard identity is linked to '+this.signup.linked_player_name+'. Contact staff if it needs to be changed.';return;}
             if(avatar&&!/^https?:\/\//i.test(avatar)){this.error='Avatar URL must begin with https:// or http://.';return;}
             if(bio.length>240){this.error='Biography must be 240 characters or fewer.';return;}
             if(countryCode && !COUNTRIES.some(country=>country.code===countryCode)){this.error='Choose a valid country.';return;}
@@ -123,7 +126,18 @@ export default {
                     user_id:this.user.id,display_name:name,avatar_url:avatar||null,bio,country_code:countryCode||null,updated_at:new Date().toISOString(),
                 },{onConflict:'user_id'});
                 if(error)throw error;
-                this.message='Your public profile has been saved.';
+                if(this.signup && this.signup.status==='pending'){
+                    const requestedName=this.requestedPlayerName.trim();
+                    if(requestedName.length>32)throw new Error('Leaderboard name must be 32 characters or fewer.');
+                    const {data:signupData,error:signupError}=await supabase.from('snagd_player_signups')
+                        .update({requested_player_name:requestedName||null})
+                        .eq('user_id',this.user.id)
+                        .select('discord_user_id,discord_username,discord_global_name,requested_player_name,linked_player_name,status,created_at,reviewed_at')
+                        .maybeSingle();
+                    if(signupError)throw signupError;
+                    if(signupData)this.signup=signupData;
+                }
+                this.message=this.signup?.status==='approved'?'Your profile has been saved. Your leaderboard identity remains linked.':'Your profile has been saved.';
             }catch(error){this.error=error.message||'Could not save your profile.';}
             finally{this.busy=false;}
         },
@@ -174,7 +188,7 @@ export default {
         async logout(){
             if(this.submissionChannel) supabase.removeChannel(this.submissionChannel);
             this.submissionChannel=null;
-            await supabase.auth.signOut();this.user=null;this.submissions=[];this.message='You have signed out.';
+            await supabase.auth.signOut();this.user=null;this.signup=null;this.submissions=[];this.message='You have signed out.';
         },
         statusLabel(item){if(item.responded_at && item.status==='needs_info') return 'Response sent';const status=item.status;return status==='approved'?'Accepted':status==='rejected'?'Rejected':status==='under_review'?'Under consideration':status==='needs_info'?'More proof requested':'Pending review';},
         statusHelp(item){if(item.responded_at && item.status==='needs_info') return 'Your response is waiting for staff to review it.';const status=item.status;return status==='needs_info'?'Staff requested additional proof or clarification.':status==='under_review'?'A moderator is reviewing this submission.':status==='approved'?'This record has been accepted.':status==='rejected'?'This submission was declined.':'Waiting for a moderator to review this submission.';},
@@ -187,13 +201,9 @@ export default {
             <p v-if="loading" class="qol-muted">Checking your account...</p>
             <template v-else-if="!user">
                 <div class="qol-account-auth">
-                    <div class="qol-segment"><button :class="{active:mode==='signin'}" @click="mode='signin'">Sign in</button><button :class="{active:mode==='signup'}" @click="mode='signup'">Create account</button></div>
-                    <form class="qol-form" @submit.prevent="authenticate">
-                        <label>Email<input v-model.trim="email" type="email" autocomplete="email" required></label>
-                        <label>Password<input v-model="password" type="password" autocomplete="current-password" minlength="6" required></label>
-                        <label v-if="mode==='signup'">Public display name<input v-model.trim="displayName" maxlength="32" placeholder="Your Geometry Dash name"></label>
-                        <button class="qol-button" type="submit" :disabled="busy">{{busy?(mode==='signup'?'Creating...':'Signing in...'):(mode==='signup'?'Create account':'Sign in')}}</button>
-                    </form>
+                    <h2>Sign in with Discord</h2>
+                    <p class="qol-muted">Use your Discord account to create or access your SNALIST player profile. This does not grant staff or admin permissions.</p>
+                    <button class="qol-button" type="button" @click="loginWithDiscord" :disabled="busy">{{busy?'Connecting to Discord...':'Continue with Discord'}}</button>
                 </div>
             </template>
             <template v-else>
@@ -201,7 +211,7 @@ export default {
                     <div class="qol-profile-hero">
                         <img v-if="avatarUrl" :src="avatarUrl" alt="" class="qol-profile-avatar">
                         <span v-else class="qol-profile-avatar qol-avatar-fallback">{{(displayName||'S').slice(0,1).toUpperCase()}}</span>
-                        <div><span class="qol-eyebrow">SIGNED IN</span><h2>{{displayName||user.email}} <span v-if="countryCode" class="country-flag" :title="countryName(countryCode)">{{countryFlag(countryCode)}}</span></h2><p>{{user.email}}</p></div>
+                        <div><span class="qol-eyebrow">SIGNED IN WITH DISCORD</span><h2>{{displayName||'Discord user'}} <span v-if="countryCode" class="country-flag" :title="countryName(countryCode)">{{countryFlag(countryCode)}}</span></h2><p>{{signup?.discord_global_name||signup?.discord_username||'Discord account connected'}}</p></div>
                     </div>
                     <section class="avatar-editor">
                         <label class="avatar-dropzone" @dragover.prevent @drop="onAvatarDrop">
@@ -217,7 +227,14 @@ export default {
                         </div>
                     </section>
                     <div class="qol-form">
-                        <label>Public display name<input v-model.trim="displayName" maxlength="32"></label>
+                        <label>Public display name<input v-model.trim="displayName" maxlength="32" :readonly="signup?.status==='approved'"><small v-if="signup?.status==='approved'">Your name is locked to the approved leaderboard player.</small></label>
+                        <label v-if="signup && signup.status==='pending'">Existing leaderboard name to link (optional)
+                            <input v-model.trim="requestedPlayerName" maxlength="32" placeholder="Exact current leaderboard username">
+                            <small>Staff will review this request. Your old records will not be changed until it is approved.</small>
+                        </label>
+                        <p v-if="signup?.status==='pending'" class="qol-notification-banner">{{requestedPlayerName?'Your leaderboard link request is pending staff approval.':'Your Discord account is registered. You can request a link to your existing leaderboard name above.'}}</p>
+                        <p v-else-if="signup?.status==='approved'" class="qol-notification-banner">Linked to leaderboard player: <strong>{{signup.linked_player_name}}</strong>. New approved records submitted from this account can be grouped with that player.</p>
+                        <p v-else-if="signup?.status==='rejected'" class="qol-notification-banner">Your previous leaderboard link request was not approved. Contact SNALIST staff for help.</p>
                         <label>Country
                             <select v-model="countryCode">
                                 <option value="">No country selected</option>
@@ -249,7 +266,7 @@ export default {
                 <button class="qol-button qol-button-subtle" type="button" @click="logout">Sign out</button>
             </template>
             <p v-if="error" class="qol-error">{{error}}</p><p v-if="message" class="qol-success">{{message}}</p>
-            <p class="qol-footnote">You can still submit without an account, but only submissions linked to your signed-in account appear in this tracker.</p>
+            <p class="qol-footnote">You can still submit without an account, but signing in with Discord lets you track your submissions and request a link to your existing leaderboard name.</p>
         </section></main>
     `,
 };
