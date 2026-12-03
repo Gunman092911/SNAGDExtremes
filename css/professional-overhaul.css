@@ -712,3 +712,27 @@ main.page-leaderboard-container .page-leaderboard .player .table tr td:not(:last
     }
 }
 
+
+/* Discord player signup review cards in the staff dashboard. */
+.admin-player-signup-identity {
+    display:flex;
+    align-items:center;
+    gap:1rem;
+    margin-bottom:.8rem;
+}
+.admin-player-signup-identity > div:last-child {
+    display:flex;
+    flex-direction:column;
+    min-width:0;
+    gap:.2rem;
+}
+.admin-player-signup-identity .site-profile-preview {
+    flex:0 0 3rem;
+    width:3rem;
+    height:3rem;
+    object-fit:cover;
+    border-radius:50%;
+}
+.admin-player-signup-identity small {
+    overflow-wrap:anywhere;
+}
