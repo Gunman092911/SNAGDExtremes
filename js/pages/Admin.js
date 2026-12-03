@@ -1,7 +1,7 @@
 import { supabase } from '../supabase.js?v=snagd-list-script-repair-20261130';
 import { store } from '../store.js?v=snagd-theme-switch-20261202';
 import { fetchList, fetchLeaderboard, LOCKED_PLACEMENT_KEYS, LOCKED_PLACEMENT_POSITIONS, isPlacementLockedPath } from '../content.js?v=player-countries-20261203';
-import { COUNTRIES } from '../countries.js?v=player-countries-20261203';
+import { COUNTRIES, countryFlag, countryName } from '../countries.js?v=player-countries-20261203';
 
 export default {
     template: `
@@ -178,7 +178,7 @@ export default {
                         <div v-else class="admin-leaderboard-name-list">
                             <article v-for="player in filteredLeaderboardNameRows" :key="player.key" class="submission-card admin-leaderboard-name-card">
                                 <div class="admin-leaderboard-name-identity">
-                                    <strong>#{{ player.rank }} · {{ player.username }}</strong>
+                                    <strong>#{{ player.rank }} · {{ player.username }} <span v-if="player.countryCode" class="country-flag" :title="countryName(player.countryCode)">{{ countryFlag(player.countryCode) }}</span></strong>
                                     <small>{{ Number(player.points).toLocaleString(undefined, { maximumFractionDigits: 3 }) }} points</small>
                                 </div>
                                 <label class="admin-leaderboard-name-input">Public display name
@@ -337,6 +337,7 @@ export default {
         },
     },
     methods: {
+        countryFlag, countryName,
         async loadLeaderboardNames() {
             this.leaderboardNamesLoading = true;
             try {
@@ -359,6 +360,7 @@ export default {
                         key: username.toLowerCase(),
                         username,
                         rank: index + 1,
+                        countryCode: player.countryCode || '',
                         points: Number(player.total) || 0,
                         displayName,
                         draft: displayName,
