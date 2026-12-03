@@ -1,4 +1,4 @@
-import { fetchList } from '../content.js?v=country-ownership-display-fix-20261203';
+import { fetchList } from '../content.js?v=player-route-param-fix-20261203';
 import { supabase } from '../supabase.js?v=snagd-list-script-repair-20261130';
 import { score } from '../score.js';
 import { countryFlagUrl, countryName } from '../countries.js?v=country-ownership-display-fix-20261203';
@@ -21,7 +21,7 @@ export default {
     watch: { '$route.params.username': { handler() { this.loadPlayer(); }, immediate: true } },
     async loadPlayer() {
         this.loading = true; this.error = '';
-        const requestedUsername = decodeURIComponent(String(this.$route.params.username || ''));
+        const requestedUsername = String(this.$route.params.username || '').trim();
         const presentation = PLAYER_PRESENTATION[normalize(requestedUsername)] || null;
         this.username = presentation?.canonicalUsername || requestedUsername;
         this.displayName = presentation?.displayName || this.username;
