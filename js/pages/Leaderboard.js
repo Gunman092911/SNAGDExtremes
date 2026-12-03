@@ -1,4 +1,4 @@
-import { fetchLeaderboard } from '../content.js?v=snagd-leaderboard-name-overrides-20261202';
+import { fetchLeaderboard } from '../content.js?v=player-countries-20261203';
 import { localize } from '../util.js';
 import { countryFlag, countryName } from '../countries.js?v=player-countries-20261203';
 
