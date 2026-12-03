@@ -736,3 +736,67 @@ main.page-leaderboard-container .page-leaderboard .player .table tr td:not(:last
 .admin-player-signup-identity small {
     overflow-wrap:anywhere;
 }
+
+
+/* Main navigation: keep every page visible without a More dropdown. */
+header {
+    grid-template-rows:auto auto;
+    row-gap:.14rem;
+    padding-bottom:.38rem;
+}
+header .nav {
+    flex-wrap:wrap;
+    align-content:center;
+    justify-content:center;
+    gap:.08rem .14rem;
+    min-height:0;
+    height:auto;
+    padding:.14rem 0;
+    overflow:visible;
+}
+header .nav .nav__tab {
+    min-height:2.4rem;
+    padding-inline:clamp(.32rem,.55vw,.62rem);
+    font-size:clamp(.68rem,.75vw,.8rem);
+}
+@media (max-width:1200px) {
+    header .nav {
+        column-gap:.06rem;
+    }
+    header .nav .nav__tab {
+        min-height:2.25rem;
+        padding-inline:.34rem;
+        font-size:.73rem;
+    }
+}
+@media (max-width:900px) {
+    header {
+        grid-template-rows:auto auto;
+        row-gap:.18rem;
+        padding-bottom:.4rem;
+    }
+    header .nav {
+        flex-wrap:wrap;
+        justify-content:center;
+        min-height:0;
+        height:auto;
+        overflow:visible;
+        padding:.1rem 0;
+    }
+    header .nav .nav__tab {
+        min-height:2.2rem;
+        padding-inline:.42rem;
+        font-size:.74rem;
+    }
+}
+@media (max-width:520px) {
+    header .nav {
+        justify-content:center;
+        row-gap:.02rem;
+    }
+    header .nav .nav__tab {
+        min-height:2.05rem;
+        padding-inline:.36rem;
+        font-size:.69rem;
+    }
+}
