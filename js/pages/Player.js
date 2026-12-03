@@ -1,4 +1,4 @@
-import { fetchList } from '../content.js?v=player-route-param-fix-20261203';
+import { fetchList } from '../content.js?v=player-profile-loader-fix-20261203';
 import { supabase } from '../supabase.js?v=snagd-list-script-repair-20261130';
 import { score } from '../score.js';
 import { countryFlagUrl, countryName } from '../countries.js?v=country-ownership-display-fix-20261203';
@@ -11,56 +11,130 @@ const PLAYER_PRESENTATION = Object.freeze({
 });
 
 export default {
-    data: () => ({ username: '', displayName: '', subscriberCount: null, profile: null, countryCode: '', entries: [], loading: true, error: '' }),
+    data: () => ({
+        username: '',
+        displayName: '',
+        subscriberCount: null,
+        profile: null,
+        countryCode: '',
+        entries: [],
+        loading: true,
+        error: '',
+        loadRequestId: 0,
+    }),
     computed: {
         points() { return this.entries.reduce((sum, record) => sum + record.points, 0); },
         completions() { return this.entries.filter(record => record.percent >= 100); },
-        hardest() { return this.completions.length ? [...this.completions].sort((a,b) => a.rank-b.rank)[0] : null; },
+        hardest() { return this.completions.length ? [...this.completions].sort((a, b) => a.rank - b.rank)[0] : null; },
         progressCount() { return this.entries.filter(record => record.percent < 100).length; },
     },
-    watch: { '$route.params.username': { handler() { this.loadPlayer(); }, immediate: true } },
-    async loadPlayer() {
-        this.loading = true; this.error = '';
-        const requestedUsername = String(this.$route.params.username || '').trim();
-        const presentation = PLAYER_PRESENTATION[normalize(requestedUsername)] || null;
-        this.username = presentation?.canonicalUsername || requestedUsername;
-        this.displayName = presentation?.displayName || this.username;
-        this.subscriberCount = presentation?.subscribers ?? null;
-        try {
-            const [list, profileResult] = await Promise.all([
-                fetchList(),
-                supabase.from('snagd_user_profiles').select('display_name, avatar_url, bio, country_code, banner_url, avatar_decoration_url'),
-            ]);
-            if (!list) throw new Error('The public list could not be loaded.');
-            if(profileResult.error) throw new Error('Public player profile could not be read: '+profileResult.error.message);
-            this.profile = (profileResult.data || []).find(item => normalize(item.display_name) === normalize(this.username)) || null;
-            if (!presentation?.displayName) this.displayName = this.profile?.display_name || this.username;
-            const matchingRecords = list.flatMap(([level]) => (level?.records || [])
-                .filter(record => normalize(record.user) === normalize(this.username)));
-            this.countryCode = presentation?.hideCountryFlag ? '' : (this.profile?.country_code || matchingRecords.find(record => record.countryCode)?.countryCode || '');
-            const entries = [];
-            list.forEach(([level], index) => {
-                if (!level) return;
-                for (const record of level.records || []) {
-                    if (normalize(record.user) !== normalize(this.username)) continue;
-                    const percent = Number(record.percent) || 0;
-                    entries.push({
-                        levelName: level.name, levelKey: level.path, rank: index + 1,
-                        percent, points: score(index + 1, percent, Number(level.percentToQualify) || 100),
-                        link: record.link || '', createdAt: record.createdAt || null,
-                    });
-                }
-            });
-            this.entries = entries.sort((a,b) => a.rank-b.rank || b.percent-a.percent);
-            if (!this.entries.length) this.error = 'No current SNALIST records were found for this player.';
-        } catch (error) {
-            this.error = error.message || 'Could not load this player profile.';
-        } finally { this.loading = false; }
+    watch: {
+        '$route.params.username': {
+            handler(username) { this.loadPlayer(username); },
+            immediate: true,
+        },
     },
     methods: {
-        countryFlagUrl, countryName,
-        formatPoints(value) { return Number(value || 0).toLocaleString(undefined, { maximumFractionDigits: 3 }); },
+        countryFlagUrl,
+        countryName,
+        formatPoints(value) {
+            return Number(value || 0).toLocaleString(undefined, { maximumFractionDigits: 3 });
+        },
         formatDate(value) { return value ? new Date(value).toLocaleDateString() : '—'; },
+
+        // This must live in Vue's methods option: the route watcher calls
+        // this.loadPlayer() whenever a player profile is opened.
+        async loadPlayer(requestedUsername = this.$route.params.username) {
+            const requestId = ++this.loadRequestId;
+            this.loading = true;
+            this.error = '';
+            this.entries = [];
+            this.profile = null;
+            this.countryCode = '';
+
+            const requestedName = String(requestedUsername || '').trim();
+            const presentation = PLAYER_PRESENTATION[normalize(requestedName)] || null;
+            this.username = presentation?.canonicalUsername || requestedName;
+            this.displayName = presentation?.displayName || this.username;
+            this.subscriberCount = presentation?.subscribers ?? null;
+
+            try {
+                if (!requestedName) throw new Error('No player was specified.');
+
+                const [list, profileResult] = await Promise.all([
+                    fetchList(),
+                    supabase
+                        .from('snagd_user_profiles')
+                        .select('display_name, avatar_url, bio, country_code, banner_url, avatar_decoration_url'),
+                ]);
+
+                // A newer navigation may have started while these requests ran.
+                if (requestId !== this.loadRequestId) return;
+                if (!list) throw new Error('The public list could not be loaded.');
+                if (profileResult.error) {
+                    throw new Error('Public player profile could not be read: ' + profileResult.error.message);
+                }
+
+                const profileNames = new Set(
+                    [requestedName, this.username, presentation?.displayName]
+                        .map(normalize)
+                        .filter(Boolean),
+                );
+                this.profile = (profileResult.data || []).find(profile =>
+                    profileNames.has(normalize(profile.display_name)),
+                ) || null;
+
+                if (!presentation?.displayName) {
+                    this.displayName = this.profile?.display_name || this.username;
+                }
+
+                // Accounts can have a displayed name that differs from their
+                // original/canonical list name. Match all known aliases.
+                const playerNames = new Set([
+                    requestedName,
+                    this.username,
+                    this.profile?.display_name,
+                    presentation?.displayName,
+                ].map(normalize).filter(Boolean));
+
+                const matchingRecords = list.flatMap(([level]) =>
+                    (level?.records || []).filter(record => playerNames.has(normalize(record.user))),
+                );
+                this.countryCode = presentation?.hideCountryFlag
+                    ? ''
+                    : (this.profile?.country_code || matchingRecords.find(record => record.countryCode)?.countryCode || '');
+
+                const entries = [];
+                list.forEach(([level], index) => {
+                    if (!level) return;
+                    for (const record of level.records || []) {
+                        if (!playerNames.has(normalize(record.user))) continue;
+                        const percent = Number(record.percent) || 0;
+                        entries.push({
+                            levelName: level.name,
+                            levelKey: level.path,
+                            rank: index + 1,
+                            percent,
+                            points: score(index + 1, percent, Number(level.percentToQualify) || 100),
+                            link: record.link || '',
+                            createdAt: record.createdAt || null,
+                        });
+                    }
+                });
+
+                if (requestId !== this.loadRequestId) return;
+                this.entries = entries.sort((a, b) => a.rank - b.rank || b.percent - a.percent);
+                if (!this.entries.length) {
+                    this.error = 'No current SNALIST records were found for this player.';
+                }
+            } catch (error) {
+                if (requestId === this.loadRequestId) {
+                    this.error = error.message || 'Could not load this player profile.';
+                }
+            } finally {
+                if (requestId === this.loadRequestId) this.loading = false;
+            }
+        },
     },
     template: `
         <main class="qol-page"><section class="qol-shell">
