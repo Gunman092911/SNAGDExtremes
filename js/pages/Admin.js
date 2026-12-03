@@ -1,6 +1,7 @@
 import { supabase } from '../supabase.js?v=snagd-list-script-repair-20261130';
 import { store } from '../store.js?v=snagd-theme-switch-20261202';
-import { fetchList, fetchLeaderboard, LOCKED_PLACEMENT_KEYS, LOCKED_PLACEMENT_POSITIONS, isPlacementLockedPath } from '../content.js?v=snagd-leaderboard-name-overrides-20261202';
+import { fetchList, fetchLeaderboard, LOCKED_PLACEMENT_KEYS, LOCKED_PLACEMENT_POSITIONS, isPlacementLockedPath } from '../content.js?v=player-countries-20261203';
+import { COUNTRIES } from '../countries.js?v=player-countries-20261203';
 
 export default {
     template: `
@@ -51,6 +52,12 @@ export default {
                             <img v-if="personalAvatarDraft" :src="personalAvatarDraft" class="site-profile-preview" alt="Your profile picture preview" @error="personalAvatarPreviewError = true" @load="personalAvatarPreviewError = false">
                             <div v-else class="site-profile-preview site-profile-preview-empty">{{ (personalNameDraft || user.user_metadata.global_name || user.user_metadata.name || user.email || 'D').charAt(0).toUpperCase() }}</div>
                         </div>
+                        <label class="site-profile-url-label">Country
+                            <select v-model="personalCountryDraft">
+                                <option value="">No country selected</option>
+                                <option v-for="country in countries" :key="country.code" :value="country.code">{{ country.name }}</option>
+                            </select>
+                        </label>
                         <label class="site-profile-url-label">Profile picture URL
                             <input v-model.trim="personalAvatarDraft" type="url" maxlength="1000" placeholder="https://example.com/your-avatar.png">
                         </label>
@@ -255,7 +262,7 @@ export default {
         user: null, submissions: [], levelRequests: [], levels: [], orderedLevels: [], activeAdminTab: 'levels',
         isOwner: false, discordStaffRows: [], newDiscordId: '', newDiscordRole: 'staff',
         levelsLoading: false, levelLoadError: '',
-        personalNameDraft: '', personalAvatarDraft: '', personalAvatarPreviewError: false,
+        personalNameDraft: '', personalAvatarDraft: '', personalCountryDraft: '', countries: COUNTRIES, personalAvatarPreviewError: false,
         leaderboardNameRows: [], leaderboardNameSearch: '', leaderboardNamesLoading: false,
         originalOrder: [], movedLevelPaths: [],
         dragIndex: null, dragOverIndex: null,
@@ -485,10 +492,11 @@ export default {
         async loadPersonalProfile() {
             try {
                 const { data, error } = await supabase.from('snagd_user_profiles')
-                    .select('display_name, avatar_url').eq('user_id', this.user.id).maybeSingle();
+                    .select('display_name, avatar_url, country_code').eq('user_id', this.user.id).maybeSingle();
                 if (error) throw error;
                 this.personalNameDraft = data?.display_name || this.user.user_metadata?.global_name || this.user.user_metadata?.full_name || this.user.user_metadata?.name || this.user.email?.split('@')[0] || 'Discord user';
                 this.personalAvatarDraft = data?.avatar_url || '';
+                this.personalCountryDraft = data?.country_code || '';
             } catch (error) {
                 this.error = error.message || 'Could not load your profile.';
             }
@@ -498,6 +506,10 @@ export default {
             const avatarUrl = this.personalAvatarDraft.trim();
             const displayName = this.personalNameDraft.trim();
             if (!displayName) { this.error = 'Please enter a display name.'; return; }
+            if (this.personalCountryDraft && !COUNTRIES.some(country => country.code === this.personalCountryDraft)) {
+                this.error = 'Choose a valid country.';
+                return;
+            }
             if (avatarUrl && !/^https?:\/\//i.test(avatarUrl)) {
                 this.error = 'Please enter a valid public image URL beginning with https://.';
                 return;
@@ -508,6 +520,7 @@ export default {
                     user_id: this.user.id,
                     display_name: displayName,
                     avatar_url: avatarUrl || null,
+                    country_code: this.personalCountryDraft || null,
                     updated_at: new Date().toISOString(),
                 }, { onConflict: 'user_id' });
                 if (error) throw error;
