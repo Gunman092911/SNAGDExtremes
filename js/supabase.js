@@ -12,14 +12,13 @@ export const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
 export const authRecoveryReady = (async () => {
     const params = new URLSearchParams(window.location.search);
     const code = params.get('code');
+    if (!code) return null;
 
-    if (params.get('reset-password') !== '1' || !code) return null;
-
+    // Both Discord OAuth and password-recovery links use the PKCE code flow.
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     if (error) return error.message;
 
-    // Remove the one-time code from the address bar, but keep the reset flag
-    // so the router can send the user to the password reset page.
+    // Remove the one-time code but preserve reset flags and the Vue route hash.
     params.delete('code');
     const query = params.toString();
     const cleanUrl = window.location.pathname
