@@ -29,9 +29,10 @@ export default {
         try {
             const [list, profileResult] = await Promise.all([
                 fetchList(),
-                supabase.from('snagd_user_profiles').select('display_name, avatar_url, bio, country_code'),
+                supabase.from('snagd_user_profiles').select('display_name, avatar_url, bio, country_code, banner_url, avatar_decoration_url'),
             ]);
             if (!list) throw new Error('The public list could not be loaded.');
+            if(profileResult.error) throw new Error('Public player profile could not be read: '+profileResult.error.message);
             this.profile = (profileResult.data || []).find(item => normalize(item.display_name) === normalize(this.username)) || null;
             if (!presentation?.displayName) this.displayName = this.profile?.display_name || this.username;
             const matchingRecords = list.flatMap(([level]) => (level?.records || [])
@@ -65,10 +66,12 @@ export default {
         <main class="qol-page"><section class="qol-shell">
             <p v-if="loading" class="qol-muted">Loading player profile...</p>
             <template v-else>
-                <div class="qol-profile-hero">
-                    <img v-if="profile?.avatar_url" :src="profile.avatar_url" alt="" class="qol-profile-avatar">
-                    <span v-else class="qol-profile-avatar qol-avatar-fallback">{{ username.slice(0,1).toUpperCase() }}</span>
+                <div class="qol-public-profile">
+                    <div v-if="profile?.banner_url" class="snagd-profile-banner"><img :src="profile.banner_url" alt="Profile banner"></div>
+                    <div class="qol-profile-hero">
+                    <div class="snagd-profile-avatar-wrap"><img v-if="profile?.avatar_url" :src="profile.avatar_url" alt="" class="qol-profile-avatar"><span v-else class="qol-profile-avatar qol-avatar-fallback">{{ username.slice(0,1).toUpperCase() }}</span><img v-if="profile?.avatar_decoration_url" :src="profile.avatar_decoration_url" alt="" class="snagd-avatar-decoration"></div>
                     <div><span class="qol-eyebrow">SNALIST PLAYER PROFILE</span><h1>{{ displayName || profile?.display_name || username }}<span v-if="subscriberCount !== null"> | {{ subscriberCount.toLocaleString() }} SUBS</span><img v-if="countryCode" class="country-flag-image" :src="countryFlagUrl(countryCode)" :alt="countryName(countryCode)" :title="countryName(countryCode)"></h1><p>Public statistics calculated from currently listed records.</p><p v-if="profile?.bio" class="qol-player-bio">{{ profile.bio }}</p></div>
+                    </div>
                 </div>
                 <p v-if="error" class="qol-muted">{{ error }}</p>
                 <div class="qol-stat-grid">

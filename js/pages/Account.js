@@ -3,7 +3,7 @@ import { COUNTRIES, countryFlagUrl, countryName } from '../countries.js?v=player
 
 export default {
     data:()=>({
-        user:null,displayName:'',avatarUrl:'',bio:'',countryCode:'',countries:COUNTRIES,submissions:[],submissionChannel:null,signup:null,requestedPlayerName:'',
+        user:null,displayName:'',avatarUrl:'',bannerUrl:'',avatarDecorationUrl:'',bio:'',countryCode:'',countries:COUNTRIES,submissions:[],submissionChannel:null,signup:null,requestedPlayerName:'',
         avatarPreview:'',avatarImage:null,cropSize:192,avatarZoom:1,avatarOffset:{x:0,y:0},avatarDrag:null,
         loading:true,busy:false,error:'',message:'',notification:'',
     }),
@@ -75,10 +75,28 @@ export default {
             }catch(error){this.error=error.message||'Could not upload your profile picture.';}
             finally{this.busy=false;}
         },
+        async uploadProfileArt(kind,file){
+            if(!this.user||!file)return;
+            if(!['image/png','image/jpeg','image/webp'].includes(file.type)){this.error='Choose a PNG, JPG, or WebP image.';return;}
+            if(file.size>2*1024*1024){this.error='Choose an image smaller than 2 MB.';return;}
+            this.busy=true;this.error='';this.message='';
+            try{
+                const extension=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';
+                const path=this.user.id+'/'+kind+'.'+extension;
+                const bucket=supabase.storage.from('snagd-avatars');
+                const {error}=await bucket.upload(path,file,{upsert:true,contentType:file.type,cacheControl:'3600'});
+                if(error)throw error;
+                const url=bucket.getPublicUrl(path).data.publicUrl+'?v='+Date.now();
+                if(kind==='banner')this.bannerUrl=url;else this.avatarDecorationUrl=url;
+                await this.saveProfile();
+                if(!this.error)this.message=kind==='banner'?'Your profile banner has been saved.':'Your avatar decoration has been saved.';
+            }catch(error){this.error=error.message||'Could not upload profile artwork.';}
+            finally{this.busy=false;}
+        },
         async loadAccount(user){
             this.user=user;
             const [profile,submissions,signup]=await Promise.all([
-                supabase.from('snagd_user_profiles').select('display_name,avatar_url,bio,country_code').eq('user_id',user.id).maybeSingle(),
+                supabase.from('snagd_user_profiles').select('display_name,avatar_url,bio,country_code,banner_url,avatar_decoration_url').eq('user_id',user.id).maybeSingle(),
                 supabase.from('snagd_submissions').select('id,username,level_name,percent,status,reviewer_notes,response_notes,response_proof_url,responded_at,created_at,reviewed_at,requested_changes_at,proof_url').eq('user_id',user.id).order('created_at',{ascending:false}),
                 supabase.from('snagd_player_signups').select('discord_user_id,discord_username,discord_global_name,requested_player_name,linked_player_name,status,created_at,reviewed_at').eq('user_id',user.id).maybeSingle(),
             ]);
@@ -88,6 +106,8 @@ export default {
             this.requestedPlayerName=this.signup?.requested_player_name||'';
             this.displayName=this.signup?.linked_player_name||profile.data?.display_name||user.user_metadata?.custom_claims?.global_name||user.user_metadata?.global_name||user.user_metadata?.full_name||user.user_metadata?.name||'Discord user';
             this.avatarUrl=profile.data?.avatar_url||user.user_metadata?.avatar_url||user.user_metadata?.picture||'';
+            this.bannerUrl=profile.data?.banner_url||'';
+            this.avatarDecorationUrl=profile.data?.avatar_decoration_url||'';
             this.bio=profile.data?.bio||'';
             this.countryCode=profile.data?.country_code||'';
             if(this.submissionChannel) supabase.removeChannel(this.submissionChannel);
@@ -114,16 +134,16 @@ export default {
         async saveProfile(){
             if(!this.user)return;
             this.error='';this.message='';
-            const name=this.displayName.trim(),avatar=this.avatarUrl.trim(),bio=this.bio.trim(),countryCode=String(this.countryCode||'').toUpperCase();
+            const name=this.displayName.trim(),avatar=this.avatarUrl.trim(),banner=this.bannerUrl.trim(),decoration=this.avatarDecorationUrl.trim(),bio=this.bio.trim(),countryCode=String(this.countryCode||'').toUpperCase();
             if(!name||name.length>32){this.error='Display name must be between 1 and 32 characters.';return;}
             if(this.signup?.status==='approved' && name!==this.signup.linked_player_name){this.error='Your leaderboard identity is linked to '+this.signup.linked_player_name+'. Contact staff if it needs to be changed.';return;}
-            if(avatar&&!/^https?:\/\//i.test(avatar)){this.error='Avatar URL must begin with https:// or http://.';return;}
+            if([avatar,banner,decoration].some(url=>url&&!/^https?:\/\//i.test(url))){this.error='Profile image URLs must begin with https:// or http://.';return;}
             if(bio.length>240){this.error='Biography must be 240 characters or fewer.';return;}
             if(countryCode && !COUNTRIES.some(country=>country.code===countryCode)){this.error='Choose a valid country.';return;}
             this.busy=true;
             try{
                 const {error}=await supabase.from('snagd_user_profiles').upsert({
-                    user_id:this.user.id,display_name:name,avatar_url:avatar||null,bio,country_code:countryCode||null,updated_at:new Date().toISOString(),
+                    user_id:this.user.id,display_name:name,avatar_url:avatar||null,banner_url:banner||null,avatar_decoration_url:decoration||null,bio,country_code:countryCode||null,updated_at:new Date().toISOString(),
                 },{onConflict:'user_id'});
                 if(error)throw error;
                 if(this.signup && this.signup.status==='pending'){
@@ -209,10 +229,15 @@ export default {
             <template v-else>
                 <div class="qol-account-card">
                     <div class="qol-profile-hero">
-                        <img v-if="avatarUrl" :src="avatarUrl" alt="" class="qol-profile-avatar">
-                        <span v-else class="qol-profile-avatar qol-avatar-fallback">{{(displayName||'S').slice(0,1).toUpperCase()}}</span>
+                        <div class="snagd-profile-avatar-wrap"><img v-if="avatarUrl" :src="avatarUrl" alt="" class="qol-profile-avatar"><span v-else class="qol-profile-avatar qol-avatar-fallback">{{(displayName||'S').slice(0,1).toUpperCase()}}</span><img v-if="avatarDecorationUrl" :src="avatarDecorationUrl" alt="" class="snagd-avatar-decoration"></div>
                         <div><span class="qol-eyebrow">SIGNED IN WITH DISCORD</span><h2>{{displayName||'Discord user'}} <img v-if="countryCode" class="country-flag-image" :src="countryFlagUrl(countryCode)" :alt="countryName(countryCode)" :title="countryName(countryCode)"></h2><p>{{signup?.discord_global_name||signup?.discord_username||'Discord account connected'}}</p></div>
                     </div>
+                    <section class="snagd-profile-art-editor">
+                        <label>Profile banner <input type="file" accept="image/png,image/jpeg,image/webp" @change="uploadProfileArt('banner',$event.target.files[0]);$event.target.value=''"><small>Wide image shown across the top of your public profile. PNG, JPG, or WebP · up to 2 MB.</small></label>
+                        <div v-if="bannerUrl" class="snagd-banner-preview"><img :src="bannerUrl" alt="Current profile banner"></div>
+                        <label>Avatar decoration <input type="file" accept="image/png,image/jpeg,image/webp" @change="uploadProfileArt('decoration',$event.target.files[0]);$event.target.value=''"><small>Upload a transparent overlay/frame to sit around your avatar. PNG recommended · up to 2 MB.</small></label>
+                        <div v-if="avatarDecorationUrl" class="snagd-decoration-preview"><img :src="avatarDecorationUrl" alt="Current avatar decoration preview"><button class="qol-button qol-button-subtle" type="button" @click="avatarDecorationUrl='';saveProfile()" :disabled="busy">Remove decoration</button></div>
+                    </section>
                     <section class="avatar-editor">
                         <label class="avatar-dropzone" @dragover.prevent @drop="onAvatarDrop">
                             <input type="file" accept="image/jpeg,image/png,image/webp" @change="chooseAvatar($event.target.files[0]); $event.target.value=''">

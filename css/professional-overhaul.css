@@ -811,3 +811,16 @@ header .nav .nav__tab {
         font-size:.69rem;
     }
 }
+
+/* Public player profile artwork and avatar overlays. */
+.snagd-profile-banner{width:100%;height:clamp(112px,20vw,190px);overflow:hidden;border-radius:1rem;background:var(--snagd-panel-soft);margin-bottom:-.25rem}
+.snagd-profile-banner img,.snagd-banner-preview img{display:block;width:100%;height:100%;object-fit:cover}
+.snagd-profile-avatar-wrap{position:relative;flex:0 0 auto;width:4.5rem;height:4.5rem;display:grid;place-items:center}
+.snagd-profile-avatar-wrap .qol-profile-avatar{width:4.5rem;height:4.5rem;object-fit:cover}
+.snagd-avatar-decoration{position:absolute;inset:-12%;width:124%;height:124%;object-fit:contain;pointer-events:none}
+.snagd-profile-art-editor{display:grid;gap:.9rem;margin:1rem 0}
+.snagd-profile-art-editor>label{display:grid;gap:.35rem;font-weight:700}
+.snagd-profile-art-editor small{color:var(--snagd-muted);font-size:.78rem;font-weight:400}
+.snagd-banner-preview{width:100%;height:110px;overflow:hidden;border-radius:.7rem;background:var(--snagd-panel-soft)}
+.snagd-decoration-preview{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.snagd-decoration-preview img{width:4rem;height:4rem;object-fit:contain}
