@@ -6,7 +6,7 @@ import { countryFlag, countryName } from '../countries.js?v=player-countries-202
 const normalize = value => String(value || '').trim().toLowerCase();
 
 export default {
-    data: () => ({ username: '', profile: null, entries: [], loading: true, error: '' }),
+    data: () => ({ username: '', profile: null, countryCode: '', entries: [], loading: true, error: '' }),
     computed: {
         points() { return this.entries.reduce((sum, record) => sum + record.points, 0); },
         completions() { return this.entries.filter(record => record.percent >= 100); },
@@ -24,6 +24,9 @@ export default {
             ]);
             if (!list) throw new Error('The public list could not be loaded.');
             this.profile = (profileResult.data || []).find(item => normalize(item.display_name) === normalize(this.username)) || null;
+            const matchingRecords = list.flatMap(([level]) => (level?.records || [])
+                .filter(record => normalize(record.user) === normalize(this.username)));
+            this.countryCode = this.profile?.country_code || matchingRecords.find(record => record.countryCode)?.countryCode || '';
             const entries = [];
             list.forEach(([level], index) => {
                 if (!level) return;
@@ -55,7 +58,7 @@ export default {
                 <div class="qol-profile-hero">
                     <img v-if="profile?.avatar_url" :src="profile.avatar_url" alt="" class="qol-profile-avatar">
                     <span v-else class="qol-profile-avatar qol-avatar-fallback">{{ username.slice(0,1).toUpperCase() }}</span>
-                    <div><span class="qol-eyebrow">SNALIST PLAYER PROFILE</span><h1>{{ profile?.display_name || username }} <span v-if="profile?.country_code" class="country-flag" :title="countryName(profile.country_code)">{{ countryFlag(profile.country_code) }}</span></h1><p>Public statistics calculated from currently listed records.</p><p v-if="profile?.bio" class="qol-player-bio">{{ profile.bio }}</p></div>
+                    <div><span class="qol-eyebrow">SNALIST PLAYER PROFILE</span><h1>{{ profile?.display_name || username }} <span v-if="countryCode" class="country-flag" :title="countryName(countryCode)">{{ countryFlag(countryCode) }}</span></h1><p>Public statistics calculated from currently listed records.</p><p v-if="profile?.bio" class="qol-player-bio">{{ profile.bio }}</p></div>
                 </div>
                 <p v-if="error" class="qol-muted">{{ error }}</p>
                 <div class="qol-stat-grid">
