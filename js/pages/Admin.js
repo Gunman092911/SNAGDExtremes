@@ -439,8 +439,9 @@ export default {
                 return;
             }
             store.staff = true;
-            const ownerResult = await supabase.rpc('snagd_is_owner');
-            this.isOwner = !ownerResult.error && ownerResult.data === true;
+            const ownerResult = await supabase.from('snagd_discord_staff_allowlist')
+                .select('discord_user_id').limit(1);
+            this.isOwner = !ownerResult.error && Array.isArray(ownerResult.data) && ownerResult.data.length > 0;
             await Promise.all([
                 this.loadSubmissions(), this.loadLevels(), this.loadLevelRequests(), this.loadPersonalProfile(),
                 this.isOwner ? this.loadDiscordStaff() : Promise.resolve(),
