@@ -39,6 +39,7 @@ export default {
                         });
                     }
                     const player = map.get(id);
+                    if (!player.countryCode && record.countryCode) player.countryCode = record.countryCode;
                     const percent = Number(record.percent) || 0;
                     const points = score(index + 1, percent, Number(level.percentToQualify) || 100);
                     player.points += points;
