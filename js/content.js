@@ -367,6 +367,21 @@ export async function fetchLeaderboard() {
         console.warn('Could not load leaderboard display-name overrides:', error.message);
     }
 
+    let profileCountries = new Map();
+    try {
+        const { data, error } = await supabase
+            .from('snagd_user_profiles')
+            .select('display_name, country_code')
+            .not('country_code', 'is', null);
+        if (error) throw error;
+        profileCountries = new Map((data || []).map(item => [
+            String(item.display_name || '').trim().toLowerCase(),
+            item.country_code,
+        ]).filter(([name, countryCode]) => name && countryCode));
+    } catch (error) {
+        console.warn('Could not load player countries for leaderboard:', error.message);
+    }
+
     const getPlayerScores = username => {
         const originalUsername = String(username || '').trim();
         const key = originalUsername.toLowerCase();
@@ -375,6 +390,7 @@ export async function fetchLeaderboard() {
             scoreMap.set(key, {
                 username: originalUsername,
                 user: nameOverrides.get(key) || originalUsername,
+                countryCode: profileCountries.get(key) || null,
                 verified: [],
                 completed: [],
                 progressed: [],
