@@ -33,7 +33,7 @@ export default {
                     if (!map.has(id)) {
                         const profile = profileByName.get(id);
                         map.set(id, {
-                            username, avatar: profile?.avatar_url || '', bio: profile?.bio || '', countryCode: profile?.country_code || '', points: 0,
+                            username, avatar: profile?.avatar_url || '', bio: profile?.bio || '', countryCode: profile?.country_code || record.countryCode || '', points: 0,
                             completions: 0, records: 0, verified: 0, entries: [],
                             hardest: null, lastActivity: null,
                         });
