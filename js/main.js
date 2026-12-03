@@ -1,8 +1,8 @@
 import { store } from './store.js?v=snagd-theme-switch-20261202';
-import routes from './routes.js?v=snagd-leaderboard-name-overrides-20261202';
-import { supabase, authRecoveryReady } from './supabase.js?v=snagd-list-script-repair-20261130';
+import routes from './routes.js?v=discord-oauth-20261203';
+import { supabase, authRecoveryReady } from './supabase.js?v=discord-oauth-20261203';
 
-// Finish exchanging a password-recovery code before the app checks auth state.
+// Finish exchanging an OAuth or password-recovery code before the app checks auth state.
 await authRecoveryReady;
 
 export { store };
