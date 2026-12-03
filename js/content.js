@@ -110,21 +110,24 @@ export async function fetchList() {
         try {
             const { data, error } = await supabase
                 .from('snagd_submissions')
-                .select('level_key, username, proof_url, percent, hz, created_at')
+                .select('level_key, username, proof_url, percent, hz, created_at, user_id')
                 .eq('status', 'approved');
             if (error) throw error;
             for (const submission of data || []) {
                 const entry = levels.find(([level]) => level?.path === submission.level_key);
                 if (!entry) continue;
                 const records = entry[0].records;
-                const duplicate = records.some(record =>
+                const duplicate = records.find(record =>
                     record.user?.toLowerCase() === submission.username.toLowerCase() &&
                     Number(record.percent) === Number(submission.percent) &&
                     record.link === submission.proof_url
                 );
-                if (!duplicate) {
+                if (duplicate) {
+                    if (submission.user_id) duplicate.userId = submission.user_id;
+                } else {
                     records.push({
                         user: submission.username,
+                        userId: submission.user_id || null,
                         link: submission.proof_url,
                         percent: Number(submission.percent),
                         hz: Number.isFinite(Number(submission.hz)) ? Number(submission.hz) : 0,
@@ -305,6 +308,30 @@ export async function fetchList() {
                 console.warn('Could not load custom record order:', error.message);
             }
         }
+        // Add optional public country metadata to each record. Match by the
+        // linked account ID when available, otherwise by the player's display name.
+        try {
+            const { data: profiles, error } = await supabase
+                .from('snagd_user_profiles')
+                .select('user_id, display_name, country_code')
+                .not('country_code', 'is', null);
+            if (error) throw error;
+            const profileByUserId = new Map((profiles || []).map(profile => [profile.user_id, profile]));
+            const profileByName = new Map((profiles || []).map(profile => [
+                String(profile.display_name || '').trim().toLowerCase(),
+                profile,
+            ]).filter(([name]) => name));
+            for (const [level] of levels) {
+                if (!level) continue;
+                for (const record of level.records || []) {
+                    const profile = (record.userId && profileByUserId.get(record.userId))
+                        || profileByName.get(String(record.user || '').trim().toLowerCase());
+                    record.countryCode = profile?.country_code || null;
+                }
+            }
+        } catch (error) {
+            console.warn('Could not load player country flags:', error.message);
+        }
         return levels;
     } catch {
         console.error('Failed to load list.');
@@ -370,6 +397,7 @@ export async function fetchLeaderboard() {
         level.records.forEach(record => {
             const playerScores = getPlayerScores(record.user);
             if (!playerScores) return;
+            if (record.countryCode) playerScores.countryCode = record.countryCode;
             if (record.percent === 100) {
                 playerScores.completed.push({
                     rank: rank + 1,
@@ -395,6 +423,7 @@ export async function fetchLeaderboard() {
         return {
             user: player.user,
             username: player.username,
+            countryCode: player.countryCode || null,
             total: round(total),
             verified,
             completed,
