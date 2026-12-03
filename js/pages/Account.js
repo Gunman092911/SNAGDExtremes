@@ -1,8 +1,9 @@
 import { supabase } from '../supabase.js?v=snagd-list-script-repair-20261130';
+import { COUNTRIES, countryFlag, countryName } from '../countries.js?v=player-countries-20261203';
 
 export default {
     data:()=>({
-        user:null,email:'',password:'',displayName:'',avatarUrl:'',bio:'',submissions:[],submissionChannel:null,
+        user:null,email:'',password:'',displayName:'',avatarUrl:'',bio:'',countryCode:'',countries:COUNTRIES,submissions:[],submissionChannel:null,
         avatarPreview:'',avatarImage:null,cropSize:192,avatarZoom:1,avatarOffset:{x:0,y:0},avatarDrag:null,
         loading:true,busy:false,error:'',message:'',notification:'',mode:'signin',
     }),
@@ -77,13 +78,14 @@ export default {
         async loadAccount(user){
             this.user=user;
             const [profile,submissions]=await Promise.all([
-                supabase.from('snagd_user_profiles').select('display_name,avatar_url,bio').eq('user_id',user.id).maybeSingle(),
+                supabase.from('snagd_user_profiles').select('display_name,avatar_url,bio,country_code').eq('user_id',user.id).maybeSingle(),
                 supabase.from('snagd_submissions').select('id,username,level_name,percent,status,reviewer_notes,response_notes,response_proof_url,responded_at,created_at,reviewed_at,requested_changes_at,proof_url').eq('user_id',user.id).order('created_at',{ascending:false}),
             ]);
             if(profile.error) this.error=profile.error.message;
             this.displayName=profile.data?.display_name||user.user_metadata?.name||user.email?.split('@')[0]||'';
             this.avatarUrl=profile.data?.avatar_url||'';
             this.bio=profile.data?.bio||'';
+            this.countryCode=profile.data?.country_code||'';
             if(this.submissionChannel) supabase.removeChannel(this.submissionChannel);
             this.submissionChannel=supabase.channel('account-submissions-'+user.id)
                 .on('postgres_changes',{event:'UPDATE',schema:'public',table:'snagd_submissions',filter:'user_id=eq.'+user.id},payload=>this.handleSubmissionUpdate(payload))
@@ -110,14 +112,15 @@ export default {
         async saveProfile(){
             if(!this.user)return;
             this.error='';this.message='';
-            const name=this.displayName.trim(),avatar=this.avatarUrl.trim(),bio=this.bio.trim();
+            const name=this.displayName.trim(),avatar=this.avatarUrl.trim(),bio=this.bio.trim(),countryCode=String(this.countryCode||'').toUpperCase();
             if(!name||name.length>32){this.error='Display name must be between 1 and 32 characters.';return;}
             if(avatar&&!/^https?:\/\//i.test(avatar)){this.error='Avatar URL must begin with https:// or http://.';return;}
             if(bio.length>240){this.error='Biography must be 240 characters or fewer.';return;}
+            if(countryCode && !COUNTRIES.some(country=>country.code===countryCode)){this.error='Choose a valid country.';return;}
             this.busy=true;
             try{
                 const {error}=await supabase.from('snagd_user_profiles').upsert({
-                    user_id:this.user.id,display_name:name,avatar_url:avatar||null,bio,updated_at:new Date().toISOString(),
+                    user_id:this.user.id,display_name:name,avatar_url:avatar||null,bio,country_code:countryCode||null,updated_at:new Date().toISOString(),
                 },{onConflict:'user_id'});
                 if(error)throw error;
                 this.message='Your public profile has been saved.';
@@ -175,6 +178,7 @@ export default {
         },
         statusLabel(item){if(item.responded_at && item.status==='needs_info') return 'Response sent';const status=item.status;return status==='approved'?'Accepted':status==='rejected'?'Rejected':status==='under_review'?'Under consideration':status==='needs_info'?'More proof requested':'Pending review';},
         statusHelp(item){if(item.responded_at && item.status==='needs_info') return 'Your response is waiting for staff to review it.';const status=item.status;return status==='needs_info'?'Staff requested additional proof or clarification.':status==='under_review'?'A moderator is reviewing this submission.':status==='approved'?'This record has been accepted.':status==='rejected'?'This submission was declined.':'Waiting for a moderator to review this submission.';},
+        countryFlag, countryName,
         formatDate(value){return value?new Date(value).toLocaleString():'—';},
     },
     template:`
@@ -197,7 +201,7 @@ export default {
                     <div class="qol-profile-hero">
                         <img v-if="avatarUrl" :src="avatarUrl" alt="" class="qol-profile-avatar">
                         <span v-else class="qol-profile-avatar qol-avatar-fallback">{{(displayName||'S').slice(0,1).toUpperCase()}}</span>
-                        <div><span class="qol-eyebrow">SIGNED IN</span><h2>{{displayName||user.email}}</h2><p>{{user.email}}</p></div>
+                        <div><span class="qol-eyebrow">SIGNED IN</span><h2>{{displayName||user.email}} <span v-if="countryCode" class="country-flag" :title="countryName(countryCode)">{{countryFlag(countryCode)}}</span></h2><p>{{user.email}}</p></div>
                     </div>
                     <section class="avatar-editor">
                         <label class="avatar-dropzone" @dragover.prevent @drop="onAvatarDrop">
@@ -214,6 +218,13 @@ export default {
                     </section>
                     <div class="qol-form">
                         <label>Public display name<input v-model.trim="displayName" maxlength="32"></label>
+                        <label>Country
+                            <select v-model="countryCode">
+                                <option value="">No country selected</option>
+                                <option v-for="country in countries" :key="country.code" :value="country.code">{{country.name}}</option>
+                            </select>
+                            <small>Your flag appears beside your name on leaderboards, player pages, and record lists.</small>
+                        </label>
                         <label>Biography <textarea v-model.trim="bio" maxlength="240" rows="3" placeholder="A little about your Geometry Dash journey..."></textarea><small>{{ bio.length }}/240 characters</small></label>
                         <button class="qol-button" type="button" @click="saveProfile" :disabled="busy">Save profile</button>
                         <router-link v-if="playerProfileUrl" :to="playerProfileUrl">View public stats profile ↗</router-link>
