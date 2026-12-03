@@ -322,6 +322,32 @@ export default {
                 }
                 this.playerNames = [...knownPlayers.values()];
 
+                // Auto-select a staff-approved player link for future submissions.
+                if (!this.selectedExistingPlayer && !this.form.username) {
+                    try {
+                        const { data: authData } = await supabase.auth.getUser();
+                        if (authData?.user?.id) {
+                            const { data: playerLink, error: playerLinkError } = await supabase
+                                .from('snagd_player_signups')
+                                .select('status, linked_player_name')
+                                .eq('user_id', authData.user.id)
+                                .maybeSingle();
+                            if (playerLinkError) throw playerLinkError;
+                            if (playerLink?.status === 'approved' && playerLink.linked_player_name) {
+                                const linkedPlayer = this.existingPlayers.find(player =>
+                                    player.username.toLowerCase() === playerLink.linked_player_name.toLowerCase()
+                                );
+                                if (linkedPlayer) {
+                                    this.selectedExistingPlayer = linkedPlayer.username;
+                                    this.form.username = linkedPlayer.username;
+                                }
+                            }
+                        }
+                    } catch (playerLinkError) {
+                        console.warn('Could not load the approved player link for this account:', playerLinkError);
+                    }
+                }
+
                 if (this.selectedExistingPlayer && !this.existingPlayers.some(player => player.username === this.selectedExistingPlayer)) {
                     this.selectedExistingPlayer = '';
                 }
