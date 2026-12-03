@@ -495,7 +495,7 @@ export default {
                 .select('discord_user_id').limit(1);
             this.isOwner = !ownerResult.error && Array.isArray(ownerResult.data) && ownerResult.data.length > 0;
             await Promise.all([
-                this.loadSubmissions(), this.loadLevels(), this.loadLevelRequests(), this.loadPersonalProfile(), this.loadPlayerSignups(),
+                this.loadSubmissions(), this.loadLevels(), this.loadLevelRequests(), this.loadPersonalProfile(), this.loadPlayerSignups(false),
                 this.isOwner ? this.loadDiscordStaff() : Promise.resolve(),
             ]);
             this.restoreAdminDrafts();
@@ -534,8 +534,8 @@ export default {
             } catch (error) { this.error = error.message || 'Could not revoke that Discord account.'; }
             finally { this.busy = false; }
         },
-        async loadPlayerSignups() {
-            if (!this.leaderboardNameRows.length) await this.loadLeaderboardNames();
+        async loadPlayerSignups(loadPlayers = true) {
+            if (loadPlayers && !this.leaderboardNameRows.length) await this.loadLeaderboardNames();
             const { data, error } = await supabase.from('snagd_player_signups')
                 .select('user_id,discord_user_id,discord_username,discord_global_name,discord_avatar_url,requested_player_name,linked_player_name,status,created_at,reviewed_at,reviewed_by')
                 .order('created_at', { ascending: false });
