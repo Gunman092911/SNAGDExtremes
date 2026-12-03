@@ -5,7 +5,7 @@ export default {
     data:()=>({
         user:null,displayName:'',avatarUrl:'',bio:'',countryCode:'',countries:COUNTRIES,submissions:[],submissionChannel:null,signup:null,requestedPlayerName:'',
         avatarPreview:'',avatarImage:null,cropSize:192,avatarZoom:1,avatarOffset:{x:0,y:0},avatarDrag:null,
-        loading:true,busy:false,error:'',message:'',notification:'',mode:'signin',
+        loading:true,busy:false,error:'',message:'',notification:'',
     }),
     computed:{playerProfileUrl(){return this.displayName?'/player/'+encodeURIComponent(this.displayName):'';}},
     watch:{avatarZoom(){this.clampAvatarOffset();}},
@@ -227,7 +227,7 @@ export default {
                         </div>
                     </section>
                     <div class="qol-form">
-                        <label>Public display name<input v-model.trim="displayName" maxlength="32" :readonly="signup?.status==='approved'"><small v-if="signup?.status==='approved'">Your name is locked to the approved leaderboard player.</small></label>
+                        <label>Public display name<input v-model.trim="displayName" maxlength="32" :readonly="!!signup"><small v-if="signup">SNALIST staff manages this name so your leaderboard identity stays linked correctly.</small></label>
                         <label v-if="signup && signup.status==='pending'">Existing leaderboard name to link (optional)
                             <input v-model.trim="requestedPlayerName" maxlength="32" placeholder="Exact current leaderboard username">
                             <small>Staff will review this request. Your old records will not be changed until it is approved.</small>
