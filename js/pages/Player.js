@@ -1,4 +1,4 @@
-import { fetchList } from '../content.js?v=snagd-list-script-repair-20261130';
+import { fetchList } from '../content.js?v=player-countries-20261203';
 import { supabase } from '../supabase.js?v=snagd-list-script-repair-20261130';
 import { score } from '../score.js';
 import { countryFlag, countryName } from '../countries.js?v=player-countries-20261203';
