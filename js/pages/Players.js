@@ -1,6 +1,7 @@
 import { fetchList } from '../content.js?v=snagd-list-script-repair-20261130';
 import { supabase } from '../supabase.js?v=snagd-list-script-repair-20261130';
 import { score } from '../score.js';
+import { countryFlag, countryName } from '../countries.js?v=player-countries-20261203';
 
 const key = value => String(value || '').trim().toLowerCase();
 
@@ -17,7 +18,7 @@ export default {
         try {
             const [list, profileResult] = await Promise.all([
                 fetchList(),
-                supabase.from('snagd_user_profiles').select('display_name, avatar_url, bio'),
+                supabase.from('snagd_user_profiles').select('display_name, avatar_url, bio, country_code'),
             ]);
             if (!list) throw new Error('The level list could not be loaded.');
             const profiles = profileResult.error ? [] : (profileResult.data || []);
@@ -32,7 +33,7 @@ export default {
                     if (!map.has(id)) {
                         const profile = profileByName.get(id);
                         map.set(id, {
-                            username, avatar: profile?.avatar_url || '', bio: profile?.bio || '', points: 0,
+                            username, avatar: profile?.avatar_url || '', bio: profile?.bio || '', countryCode: profile?.country_code || '', points: 0,
                             completions: 0, records: 0, verified: 0, entries: [],
                             hardest: null, lastActivity: null,
                         });
@@ -67,6 +68,7 @@ export default {
         }
     },
     methods: {
+        countryFlag, countryName,
         formatPoints(value) { return Number(value || 0).toLocaleString(undefined, { maximumFractionDigits: 3 }); },
     },
     template: `
@@ -86,7 +88,7 @@ export default {
                         <tbody>
                             <tr v-for="(player,index) in visiblePlayers" :key="player.username">
                                 <td class="qol-number">#{{ index + 1 }}</td>
-                                <td><div class="qol-directory-player"><router-link class="qol-player-link" :to="{ name: 'player', params: { username: player.username } }"><img v-if="player.avatar" :src="player.avatar" alt="" class="qol-avatar"><span v-else class="qol-avatar qol-avatar-fallback">{{ player.username.slice(0,1).toUpperCase() }}</span>{{ player.username }}</router-link><small v-if="player.bio">{{ player.bio }}</small></div></td>
+                                <td><div class="qol-directory-player"><router-link class="qol-player-link" :to="{ name: 'player', params: { username: player.username } }"><img v-if="player.avatar" :src="player.avatar" alt="" class="qol-avatar"><span v-else class="qol-avatar qol-avatar-fallback">{{ player.username.slice(0,1).toUpperCase() }}</span>{{ player.username }}<span v-if="player.countryCode" class="country-flag" :title="countryName(player.countryCode)">{{ countryFlag(player.countryCode) }}</span></router-link><small v-if="player.bio">{{ player.bio }}</small></div></td>
                                 <td class="qol-number">{{ formatPoints(player.points) }}</td>
                                 <td>{{ player.completions }}</td><td>{{ player.records }}</td>
                                 <td><router-link v-if="player.hardest" :to="'/level/' + player.hardest.path">{{ player.hardest.name }} <small>#{{ player.hardest.rank }}</small></router-link><span v-else>—</span></td>
