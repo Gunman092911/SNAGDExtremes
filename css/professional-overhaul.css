@@ -660,6 +660,19 @@ main.page-leaderboard-container .page-leaderboard .player .table tr td:not(:last
     main.page-leaderboard-container .page-leaderboard .player .table a { font-size:.78rem; }
 }
 
+/* Small, consistent player-country flags across leaderboards and record listings. */
+.country-flag {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-inline-start: .36em;
+    font-family: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif;
+    font-size: 1.05em;
+    line-height: 1;
+    white-space: nowrap;
+    vertical-align: -0.08em;
+}
+
 /* Favorite controls: one quick-save star per level, with a restrained, anchored hover animation. */
 .page-list .list .level > .favorite-toggle {
     transform:translateY(-50%) scale(1);
