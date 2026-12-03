@@ -1,6 +1,7 @@
 import { fetchList } from '../content.js?v=snagd-list-script-repair-20261130';
 import { supabase } from '../supabase.js?v=snagd-list-script-repair-20261130';
 import { score } from '../score.js';
+import { countryFlag, countryName } from '../countries.js?v=player-countries-20261203';
 
 const normalize = value => String(value || '').trim().toLowerCase();
 
@@ -19,7 +20,7 @@ export default {
         try {
             const [list, profileResult] = await Promise.all([
                 fetchList(),
-                supabase.from('snagd_user_profiles').select('display_name, avatar_url, bio'),
+                supabase.from('snagd_user_profiles').select('display_name, avatar_url, bio, country_code'),
             ]);
             if (!list) throw new Error('The public list could not be loaded.');
             this.profile = (profileResult.data || []).find(item => normalize(item.display_name) === normalize(this.username)) || null;
@@ -43,6 +44,7 @@ export default {
         } finally { this.loading = false; }
     },
     methods: {
+        countryFlag, countryName,
         formatPoints(value) { return Number(value || 0).toLocaleString(undefined, { maximumFractionDigits: 3 }); },
         formatDate(value) { return value ? new Date(value).toLocaleDateString() : '—'; },
     },
@@ -53,7 +55,7 @@ export default {
                 <div class="qol-profile-hero">
                     <img v-if="profile?.avatar_url" :src="profile.avatar_url" alt="" class="qol-profile-avatar">
                     <span v-else class="qol-profile-avatar qol-avatar-fallback">{{ username.slice(0,1).toUpperCase() }}</span>
-                    <div><span class="qol-eyebrow">SNALIST PLAYER PROFILE</span><h1>{{ profile?.display_name || username }}</h1><p>Public statistics calculated from currently listed records.</p><p v-if="profile?.bio" class="qol-player-bio">{{ profile.bio }}</p></div>
+                    <div><span class="qol-eyebrow">SNALIST PLAYER PROFILE</span><h1>{{ profile?.display_name || username }} <span v-if="profile?.country_code" class="country-flag" :title="countryName(profile.country_code)">{{ countryFlag(profile.country_code) }}</span></h1><p>Public statistics calculated from currently listed records.</p><p v-if="profile?.bio" class="qol-player-bio">{{ profile.bio }}</p></div>
                 </div>
                 <p v-if="error" class="qol-muted">{{ error }}</p>
                 <div class="qol-stat-grid">
