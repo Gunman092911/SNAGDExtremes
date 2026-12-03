@@ -1,16 +1,16 @@
-import List from './pages/List.js?v=snagd-list-script-repair-20261130';
-import Leaderboard from './pages/Leaderboard.js?v=snagd-leaderboard-name-overrides-20261202';
+import List from './pages/List.js?v=player-countries-20261203';
+import Leaderboard from './pages/Leaderboard.js?v=player-countries-20261203';
 import Roulette from './pages/Roulette.js?v=snagd-list-script-repair-20261130';
 import Submit from './pages/Submit.js?v=snagd-leaderboard-name-overrides-20261202';
-import Admin from './pages/Admin.js?v=discord-oauth-20261203c';
+import Admin from './pages/Admin.js?v=player-countries-20261203';
 import ResetPassword from './pages/ResetPassword.js?v=snagd-list-script-repair-20261130';
-import Players from './pages/Players.js?v=snagd-list-script-repair-20261130';
-import Player from './pages/Player.js?v=snagd-list-script-repair-20261130';
+import Players from './pages/Players.js?v=player-countries-20261203';
+import Player from './pages/Player.js?v=player-countries-20261203';
 import Compare from './pages/Compare.js?v=snagd-list-script-repair-20261130';
-import Records from './pages/Records.js?v=snagd-list-script-repair-20261130';
+import Records from './pages/Records.js?v=player-countries-20261203';
 import TimeMachine from './pages/TimeMachine.js?v=snagd-list-script-repair-20261130';
 import Changelog from './pages/Changelog.js?v=snagd-list-script-repair-20261130';
-import Account from './pages/Account.js?v=snagd-account-syntax-fix-20261130';
+import Account from './pages/Account.js?v=player-countries-20261203';
 
 
 export default [
