@@ -18,12 +18,14 @@ export default {
         profile: null,
         countryCode: '',
         entries: [],
+        verified: [],
         loading: true,
         error: '',
         loadRequestId: 0,
     }),
     computed: {
-        points() { return this.entries.reduce((sum, record) => sum + record.points, 0); },
+        points() { return [...this.entries, ...this.verified].reduce((sum, record) => sum + record.points, 0); },
+        verifiedCount() { return this.verified.length; },
         completions() { return this.entries.filter(record => record.percent >= 100); },
         hardest() { return this.completions.length ? [...this.completions].sort((a, b) => a.rank - b.rank)[0] : null; },
         progressCount() { return this.entries.filter(record => record.percent < 100).length; },
@@ -49,6 +51,7 @@ export default {
             this.loading = true;
             this.error = '';
             this.entries = [];
+            this.verified = [];
             this.profile = null;
             this.countryCode = '';
 
@@ -105,17 +108,33 @@ export default {
                     : (this.profile?.country_code || matchingRecords.find(record => record.countryCode)?.countryCode || '');
 
                 const entries = [];
+                const verified = [];
                 list.forEach(([level], index) => {
                     if (!level) return;
+                    const rank = index + 1;
+                    const minimumPercent = Number(level.percentToQualify) || 100;
+
+                    // Verification points are also part of a player's
+                    // leaderboard total, so show and count them on profiles.
+                    if (playerNames.has(normalize(level.verifier))) {
+                        verified.push({
+                            levelName: level.name,
+                            levelKey: level.path,
+                            rank,
+                            points: score(rank, 100, minimumPercent),
+                            link: level.verification || '',
+                        });
+                    }
+
                     for (const record of level.records || []) {
                         if (!playerNames.has(normalize(record.user))) continue;
                         const percent = Number(record.percent) || 0;
                         entries.push({
                             levelName: level.name,
                             levelKey: level.path,
-                            rank: index + 1,
+                            rank,
                             percent,
-                            points: score(index + 1, percent, Number(level.percentToQualify) || 100),
+                            points: score(rank, percent, minimumPercent),
                             link: record.link || '',
                             createdAt: record.createdAt || null,
                         });
@@ -124,8 +143,9 @@ export default {
 
                 if (requestId !== this.loadRequestId) return;
                 this.entries = entries.sort((a, b) => a.rank - b.rank || b.percent - a.percent);
-                if (!this.entries.length) {
-                    this.error = 'No current SNALIST records were found for this player.';
+                this.verified = verified.sort((a, b) => a.rank - b.rank);
+                if (!this.entries.length && !this.verified.length) {
+                    this.error = 'No current SNALIST records or verified levels were found for this player.';
                 }
             } catch (error) {
                 if (requestId === this.loadRequestId) {
@@ -152,6 +172,7 @@ export default {
                     <article><span>Total points</span><strong>{{ formatPoints(points) }}</strong></article>
                     <article><span>Victories</span><strong>{{ completions.length }}</strong></article>
                     <article><span>Progress records</span><strong>{{ progressCount }}</strong></article>
+                    <article><span>Verified levels</span><strong>{{ verifiedCount }}</strong></article>
                     <article><span>Hardest completion</span><strong>{{ hardest ? '#' + hardest.rank : '—' }}</strong><small v-if="hardest">{{ hardest.levelName }}</small></article>
                 </div>
                 <div class="qol-section-heading"><h2>Records & completions</h2><span>{{ entries.length }} entries</span></div>
@@ -161,6 +182,16 @@ export default {
                         <td><router-link :to="'/level/' + record.levelKey">{{ record.levelName }}</router-link></td>
                         <td class="qol-number">#{{ record.rank }}</td><td>{{ record.percent }}%</td>
                         <td class="qol-number">{{ formatPoints(record.points) }}</td><td>{{ formatDate(record.createdAt) }}</td>
+                        <td><a v-if="record.link" :href="record.link" target="_blank" rel="noopener">Watch ↗</a><span v-else>—</span></td>
+                    </tr></tbody>
+                </table></div>
+                <div v-if="verified.length" class="qol-section-heading"><h2>Verified levels</h2><span>{{ verified.length }} entries</span></div>
+                <div v-if="verified.length" class="qol-table-wrap"><table class="qol-table">
+                    <thead><tr><th>Level</th><th>Placement</th><th>Points</th><th>Verification</th></tr></thead>
+                    <tbody><tr v-for="record in verified" :key="'verified-' + record.levelKey">
+                        <td><router-link :to="'/level/' + record.levelKey">{{ record.levelName }}</router-link></td>
+                        <td class="qol-number">#{{ record.rank }}</td>
+                        <td class="qol-number">{{ formatPoints(record.points) }}</td>
                         <td><a v-if="record.link" :href="record.link" target="_blank" rel="noopener">Watch ↗</a><span v-else>—</span></td>
                     </tr></tbody>
                 </table></div>
