@@ -1,4 +1,4 @@
-import { fetchLeaderboard } from '../content.js?v=country-ownership-display-fix-20261203';
+import { fetchLeaderboard } from '../content.js?v=editable-player-display-name-20261203';
 import { localize } from '../util.js';
 import { countryFlagUrl, countryName } from '../countries.js?v=country-ownership-display-fix-20261203';
 

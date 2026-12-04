@@ -312,11 +312,11 @@ export async function fetchList() {
         try {
             const { data: profiles, error } = await supabase
                 .from('snagd_user_profiles')
-                .select('display_name, country_code')
+                .select('display_name, leaderboard_username, country_code')
                 .not('country_code', 'is', null);
             if (error) throw error;
             const profileByName = new Map((profiles || []).map(profile => [
-                String(profile.display_name || '').trim().toLowerCase(),
+                String(profile.leaderboard_username || profile.display_name || '').trim().toLowerCase(),
                 profile,
             ]).filter(([name]) => name));
             for (const [level] of levels) {
@@ -368,15 +368,30 @@ export async function fetchLeaderboard() {
     try {
         const { data, error } = await supabase
             .from('snagd_user_profiles')
-            .select('display_name, country_code')
+            .select('display_name, leaderboard_username, country_code')
             .not('country_code', 'is', null);
         if (error) throw error;
         profileCountries = new Map((data || []).map(item => [
-            String(item.display_name || '').trim().toLowerCase(),
+            String(item.leaderboard_username || item.display_name || '').trim().toLowerCase(),
             item.country_code,
         ]).filter(([name, countryCode]) => name && countryCode));
     } catch (error) {
         console.warn('Could not load player countries for leaderboard:', error.message);
+    }
+
+    let profileDisplayNames = new Map();
+    try {
+        const { data, error } = await supabase
+            .from('snagd_user_profiles')
+            .select('display_name, leaderboard_username')
+            .not('leaderboard_username', 'is', null);
+        if (error) throw error;
+        profileDisplayNames = new Map((data || []).map(item => [
+            String(item.leaderboard_username || '').trim().toLowerCase(),
+            String(item.display_name || '').trim(),
+        ]).filter(([username, displayName]) => username && displayName));
+    } catch (error) {
+        console.warn('Could not load public player display names:', error.message);
     }
 
     const getPlayerScores = username => {
@@ -386,7 +401,7 @@ export async function fetchLeaderboard() {
         if (!scoreMap.has(key)) {
             scoreMap.set(key, {
                 username: originalUsername,
-                user: nameOverrides.get(key) || originalUsername,
+                user: nameOverrides.get(key) || profileDisplayNames.get(key) || originalUsername,
                 countryCode: profileCountries.get(key) || null,
                 verified: [],
                 completed: [],

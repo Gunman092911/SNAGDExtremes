@@ -3,7 +3,7 @@ import { COUNTRIES, countryFlagUrl, countryName } from '../countries.js?v=player
 
 export default {
     data:()=>({
-        user:null,displayName:'',avatarUrl:'',bannerUrl:'',avatarDecorationUrl:'',bio:'',countryCode:'',countries:COUNTRIES,submissions:[],submissionChannel:null,signup:null,requestedPlayerName:'',
+        user:null,displayName:'',leaderboardUsername:'',avatarUrl:'',bannerUrl:'',avatarDecorationUrl:'',bio:'',countryCode:'',countries:COUNTRIES,submissions:[],submissionChannel:null,signup:null,requestedPlayerName:'',
         avatarPreview:'',avatarImage:null,cropSize:192,avatarZoom:1,avatarOffset:{x:0,y:0},avatarDrag:null,
         loading:true,busy:false,error:'',message:'',notification:'',
     }),
@@ -96,7 +96,7 @@ export default {
         async loadAccount(user){
             this.user=user;
             const [profile,submissions,signup]=await Promise.all([
-                supabase.from('snagd_user_profiles').select('display_name,avatar_url,bio,country_code,banner_url,avatar_decoration_url').eq('user_id',user.id).maybeSingle(),
+                supabase.from('snagd_user_profiles').select('display_name,leaderboard_username,avatar_url,bio,country_code,banner_url,avatar_decoration_url').eq('user_id',user.id).maybeSingle(),
                 supabase.from('snagd_submissions').select('id,username,level_name,percent,status,reviewer_notes,response_notes,response_proof_url,responded_at,created_at,reviewed_at,requested_changes_at,proof_url').eq('user_id',user.id).order('created_at',{ascending:false}),
                 supabase.from('snagd_player_signups').select('discord_user_id,discord_username,discord_global_name,requested_player_name,linked_player_name,status,created_at,reviewed_at').eq('user_id',user.id).maybeSingle(),
             ]);
@@ -104,7 +104,8 @@ export default {
             if(signup.error) this.error=signup.error.message;
             this.signup=signup.data||null;
             this.requestedPlayerName=this.signup?.requested_player_name||'';
-            this.displayName=this.signup?.linked_player_name||profile.data?.display_name||user.user_metadata?.custom_claims?.global_name||user.user_metadata?.global_name||user.user_metadata?.full_name||user.user_metadata?.name||'Discord user';
+            this.leaderboardUsername=profile.data?.leaderboard_username||this.signup?.linked_player_name||'';
+            this.displayName=profile.data?.display_name||this.signup?.linked_player_name||user.user_metadata?.custom_claims?.global_name||user.user_metadata?.global_name||user.user_metadata?.full_name||user.user_metadata?.name||'Discord user';
             this.avatarUrl=profile.data?.avatar_url||user.user_metadata?.avatar_url||user.user_metadata?.picture||'';
             this.bannerUrl=profile.data?.banner_url||'';
             this.avatarDecorationUrl=profile.data?.avatar_decoration_url||'';
@@ -136,14 +137,13 @@ export default {
             this.error='';this.message='';
             const name=this.displayName.trim(),avatar=this.avatarUrl.trim(),banner=this.bannerUrl.trim(),decoration=this.avatarDecorationUrl.trim(),bio=this.bio.trim(),countryCode=String(this.countryCode||'').toUpperCase();
             if(!name||name.length>32){this.error='Display name must be between 1 and 32 characters.';return;}
-            if(this.signup?.status==='approved' && name!==this.signup.linked_player_name){this.error='Your leaderboard identity is linked to '+this.signup.linked_player_name+'. Contact staff if it needs to be changed.';return;}
             if([avatar,banner,decoration].some(url=>url&&!/^https?:\/\//i.test(url))){this.error='Profile image URLs must begin with https:// or http://.';return;}
             if(bio.length>240){this.error='Biography must be 240 characters or fewer.';return;}
             if(countryCode && !COUNTRIES.some(country=>country.code===countryCode)){this.error='Choose a valid country.';return;}
             this.busy=true;
             try{
                 const {error}=await supabase.from('snagd_user_profiles').upsert({
-                    user_id:this.user.id,display_name:name,avatar_url:avatar||null,banner_url:banner||null,avatar_decoration_url:decoration||null,bio,country_code:countryCode||null,updated_at:new Date().toISOString(),
+                    user_id:this.user.id,display_name:name,leaderboard_username:this.leaderboardUsername||null,avatar_url:avatar||null,banner_url:banner||null,avatar_decoration_url:decoration||null,bio,country_code:countryCode||null,updated_at:new Date().toISOString(),
                 },{onConflict:'user_id'});
                 if(error)throw error;
                 if(this.signup && this.signup.status==='pending'){

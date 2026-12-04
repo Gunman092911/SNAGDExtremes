@@ -23,11 +23,11 @@ export default {
         try {
             const [list, profileResult] = await Promise.all([
                 fetchList(),
-                supabase.from('snagd_user_profiles').select('display_name, avatar_url, bio, country_code'),
+                supabase.from('snagd_user_profiles').select('display_name, leaderboard_username, avatar_url, bio, country_code'),
             ]);
             if (!list) throw new Error('The level list could not be loaded.');
             const profiles = profileResult.error ? [] : (profileResult.data || []);
-            const profileByName = new Map(profiles.map(profile => [key(profile.display_name), profile]));
+            const profileByName = new Map(profiles.map(profile => [key(profile.leaderboard_username || profile.display_name), profile]));
             const map = new Map();
             list.forEach(([level, error], index) => {
                 if (!level) return;
@@ -39,7 +39,7 @@ export default {
                         const profile = profileByName.get(id);
                         const presentation = PLAYER_PRESENTATION[id] || null;
                         map.set(id, {
-                            username, displayName: presentation?.displayName || username,
+                            username, displayName: profile?.display_name || presentation?.displayName || username,
                             subscribers: presentation?.subscribers ?? null,
                             hideCountryFlag: !!presentation?.hideCountryFlag,
                             avatar: profile?.avatar_url || '', bio: profile?.bio || '',

@@ -1,4 +1,4 @@
-import { fetchList } from '../content.js?v=snagd-list-script-repair-20261130';
+import { fetchList } from '../content.js?v=editable-player-display-name-20261203';
 
 export default {
     data: () => ({ list: [], firstKey: '', secondKey: '', loading: true, error: '', copied: false }),

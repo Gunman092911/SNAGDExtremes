@@ -1,6 +1,6 @@
 import { supabase } from '../supabase.js?v=snagd-list-script-repair-20261130';
 import { store } from '../store.js?v=snagd-theme-switch-20261202';
-import { fetchList, fetchLeaderboard, LOCKED_PLACEMENT_KEYS, LOCKED_PLACEMENT_POSITIONS, isPlacementLockedPath } from '../content.js?v=country-ownership-display-fix-20261203';
+import { fetchList, fetchLeaderboard, LOCKED_PLACEMENT_KEYS, LOCKED_PLACEMENT_POSITIONS, isPlacementLockedPath } from '../content.js?v=editable-player-display-name-20261203';
 import { COUNTRIES, countryFlagUrl, countryName } from '../countries.js?v=country-ownership-display-fix-20261203';
 
 export default {
@@ -562,15 +562,18 @@ export default {
             this.error = ''; this.message = ''; this.busy = true;
             try {
                 const { data: profile, error: profileError } = await supabase.from('snagd_user_profiles')
-                    .select('avatar_url,bio,country_code')
+                    .select('display_name,leaderboard_username,avatar_url,bio,country_code,banner_url,avatar_decoration_url')
                     .eq('user_id', signup.user_id).maybeSingle();
                 if (profileError) throw profileError;
                 const { error: saveProfileError } = await supabase.from('snagd_user_profiles').upsert({
                     user_id: signup.user_id,
-                    display_name: player.username,
+                    display_name: profile?.display_name || player.username,
+                    leaderboard_username: player.username,
                     avatar_url: profile?.avatar_url || signup.discord_avatar_url || null,
                     bio: profile?.bio || '',
                     country_code: profile?.country_code || null,
+                    banner_url: profile?.banner_url || null,
+                    avatar_decoration_url: profile?.avatar_decoration_url || null,
                     updated_at: new Date().toISOString(),
                 }, { onConflict: 'user_id' });
                 if (saveProfileError) throw saveProfileError;

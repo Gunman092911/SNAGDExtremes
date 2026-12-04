@@ -1,4 +1,4 @@
-import { fetchList } from '../content.js?v=player-route-param-fix-20261203';
+import { fetchList } from '../content.js?v=editable-player-display-name-20261203';
 import { countryFlagUrl, countryName } from '../countries.js?v=country-ownership-display-fix-20261203';
 
 const norm=value=>String(value||'').toLowerCase();

@@ -68,7 +68,7 @@ export default {
                     fetchList(),
                     supabase
                         .from('snagd_user_profiles')
-                        .select('display_name, avatar_url, bio, country_code, banner_url, avatar_decoration_url'),
+                        .select('display_name, leaderboard_username, avatar_url, bio, country_code, banner_url, avatar_decoration_url'),
                 ]);
 
                 // A newer navigation may have started while these requests ran.
@@ -84,12 +84,11 @@ export default {
                         .filter(Boolean),
                 );
                 this.profile = (profileResult.data || []).find(profile =>
-                    profileNames.has(normalize(profile.display_name)),
+                    profileNames.has(normalize(profile.display_name)) || profileNames.has(normalize(profile.leaderboard_username)),
                 ) || null;
 
-                if (!presentation?.displayName) {
-                    this.displayName = this.profile?.display_name || this.username;
-                }
+                if (this.profile?.leaderboard_username) this.username = this.profile.leaderboard_username;
+                this.displayName = this.profile?.display_name || presentation?.displayName || this.username;
 
                 // Accounts can have a displayed name that differs from their
                 // original/canonical list name. Match all known aliases.
@@ -97,6 +96,7 @@ export default {
                     requestedName,
                     this.username,
                     this.profile?.display_name,
+                    this.profile?.leaderboard_username,
                     presentation?.displayName,
                 ].map(normalize).filter(Boolean));
 

@@ -1,5 +1,5 @@
 import { store } from './store.js?v=snagd-theme-switch-20261202';
-import routes from './routes.js?v=player-points-verified-fix-20261203';
+import routes from './routes.js?v=editable-player-display-name-20261203';
 import { supabase, authRecoveryReady } from './supabase.js?v=discord-oauth-20261203';
 
 // Finish exchanging an OAuth or password-recovery code before the app checks auth state.
