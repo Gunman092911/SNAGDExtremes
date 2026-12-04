@@ -1,4 +1,4 @@
-import { supabase } from './supabase.js?v=snagd-list-script-repair-20261130';
+import { supabase } from './supabase.js?v=snagd-aredl-creator-refresh-20261203';
 
 import { round, score } from './score.js';
 
@@ -181,9 +181,12 @@ export async function fetchList() {
                 const item = overrides.get(level.path);
                 if (item.name) level.name = item.name;
                 if (item.level_id) level.id = item.level_id;
-                if (Array.isArray(item.creators)) {
+                // AREDL is the source of truth for credited creators on rated levels.
+                // Keep staff metadata overrides for other fields, but do not let an
+                // older saved creator array replace the freshly synced AREDL credits.
+                if (Array.isArray(item.creators) && level.creatorSource !== 'aredl') {
                     level.creators = item.creators;
-                    level.author = item.creators[0] || '';
+                    if (item.creators.length) level.author = item.creators[0];
                 }
                 if (item.publisher !== null && item.publisher !== undefined) level.publisher = item.publisher;
                 if (item.verifier) level.verifier = item.verifier;
