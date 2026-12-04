@@ -88,14 +88,19 @@ const outcomes = await mapWithConcurrency(targets, CONCURRENCY, async target => 
     const names = [...new Set(creators
       .map(person => typeof person === 'string' ? person : (person?.global_name || person?.username || ''))
       .map(name => String(name).trim())
-      .filter(Boolean))];
+      .filter(name => name && !['-', 'n/a', 'unknown'].includes(name.toLowerCase())))];
+    const changed = JSON.stringify(target.level.creators || []) !== JSON.stringify(names)
+      || (names.length > 0 && target.level.author !== names[0])
+      || target.level.creatorSource !== 'aredl';
     target.level.creators = names;
     if (names.length) target.level.author = names[0];
     target.level.creatorSource = 'aredl';
-    target.level.creatorsUpdatedAt = new Date().toISOString();
-    await writeFile(target.filePath, JSON.stringify(target.level, null, 4) + '\n');
-    console.log(`Updated ${target.key} (${target.aredlName}): ${names.length} creator(s)`);
-    return { key: target.key, ok: true, count: names.length };
+    if (changed) {
+      target.level.creatorsUpdatedAt = new Date().toISOString();
+      await writeFile(target.filePath, JSON.stringify(target.level, null, 4) + '\n');
+    }
+    console.log(`${changed ? 'Updated' : 'Already current'} ${target.key} (${target.aredlName}): ${names.length} creator(s)`);
+    return { key: target.key, ok: true, count: names.length, changed };
   } catch (error) {
     console.warn(`Could not refresh ${target.key}; existing creator data preserved: ${error.message}`);
     return { key: target.key, ok: false };
