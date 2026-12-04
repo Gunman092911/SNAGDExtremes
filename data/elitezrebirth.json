@@ -1,12 +1,17 @@
 {
     "id": 26157409,
     "name": "Elite Z Rebirth",
-    "author": "KrmaL",
-    "creators": ["KrmaL"],
+    "author": "Play 4075365",
+    "creators": [
+        "Play 4075365",
+        "Eternaswip",
+        "KrmaL"
+    ],
     "verifier": "Element",
     "verification": "https://youtu.be/pzyucElsve4?si=An5yZNzSR247Ndqv",
     "percentToQualify": "100",
     "password": [],
-    "records": [
-    ]
+    "records": [],
+    "creatorSource": "aredl",
+    "creatorsUpdatedAt": "2026-12-04T03:14:27.758Z"
 }

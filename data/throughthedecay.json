@@ -2,17 +2,18 @@
     "id": 114933189,
     "name": "Through The Decay",
     "author": "sparktwo",
-    "creators": ["sparktwo"],
+    "creators": [],
     "verifier": "Orbitra",
     "verification": "https://youtu.be/eUgbxT0HorU",
     "percentToQualify": "100",
     "password": [],
     "records": [
-          {
+        {
             "user": "Flight",
             "link": "https://youtu.be/Gd8H9KUbsk4",
             "percent": 100
-          }
-              ]
         }
-
+    ],
+    "creatorSource": "aredl",
+    "creatorsUpdatedAt": "2026-12-04T03:14:29.664Z"
+}

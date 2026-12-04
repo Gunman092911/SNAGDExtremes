@@ -1,12 +1,34 @@
 {
     "id": 19759411,
     "name": "Phobos",
-    "author": "KrmaL",
-    "creators": ["GMTSean, KobaZz, Honeyb, TechneT, Jobet, Eduard0, iBlade, Palery, Smokes, Jo2000, DreamEater, Tygrysek, Iqrar99, Skitten, Kubs0n, Andromeda, Caernarvon725, Razur, WOOGI1411, Riqirez"],
+    "author": "Technet",
+    "creators": [
+        "Technet",
+        "KobaZz",
+        "Andromeda",
+        "Iqrar99",
+        "Razur",
+        "Jo2000",
+        "iBlade",
+        "Nitro451",
+        "Tygrysek",
+        "Riqirez",
+        "Jobet",
+        "GMTSean",
+        "Tandrii",
+        "DreamEater",
+        "Caernarvon725",
+        "Skitten",
+        "Smokes",
+        "Palery",
+        "WOOGI1411",
+        "Kubs0n"
+    ],
     "verifier": "Orbitra",
     "verification": "https://youtu.be/iMa8zbFpLSQ",
     "percentToQualify": "100",
     "password": [],
-    "records": [
-    ]
+    "records": [],
+    "creatorSource": "aredl",
+    "creatorsUpdatedAt": "2026-12-04T03:14:24.630Z"
 }

@@ -1,12 +1,24 @@
 {
     "id": 64658786,
     "name": "Wasureta",
-    "author": "HelpegasuS",
-    "creators": ["XLSpiral, Helpegasus, Deadlox, augi, Isane, BelonziK, El3ctr0, LimeTime313, Splash"],
+    "author": "XLSpiral",
+    "creators": [
+        "XLSpiral",
+        "Helpegasus",
+        "Deadlox",
+        "augi",
+        "Isane",
+        "BelonziK",
+        "El3ctr0",
+        "LimeTime313",
+        "-",
+        "Splash"
+    ],
     "verifier": "Arranged",
     "verification": "https://youtu.be/7ngAalKGVKA",
     "percentToQualify": "100",
     "password": [],
-    "records": [
-    ]
+    "records": [],
+    "creatorSource": "aredl",
+    "creatorsUpdatedAt": "2026-12-04T03:14:22.824Z"
 }

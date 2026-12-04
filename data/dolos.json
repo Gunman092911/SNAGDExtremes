@@ -1,12 +1,25 @@
 {
     "id": 58417850,
     "name": "Dolos",
-    "author": "Enzeux",
+    "author": "HugoLa",
     "verifier": "Orbitra",
-    "creators" :["Helpegasus, FrancaDash, HugoLa, IvanPercie, MrMeurick, Mitz, Digex, Jhemyson, Keitch, vit12, Enzeux"],
+    "creators": [
+        "HugoLa",
+        "Helpegasus",
+        "Digex",
+        "vit12",
+        "MrMeurick",
+        "Jhemyson",
+        "IvanPercie",
+        "Mitz",
+        "Keitch",
+        "Enzeux",
+        "FrancaDash"
+    ],
     "verification": "https://www.youtube.com/watch?v=2sUBL71JZhQ",
     "percentToQualify": "100",
     "password": [],
-    "records": [
-    ]
+    "records": [],
+    "creatorSource": "aredl",
+    "creatorsUpdatedAt": "2026-12-04T03:14:24.271Z"
 }

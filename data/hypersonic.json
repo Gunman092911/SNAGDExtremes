@@ -1,12 +1,26 @@
 {
     "id": 30219145,
     "name": "HyperSonic",
-    "author": "ViPriN",
-    "creators": ["ViPriN, Dudex, Serponge, Manix648, Vlacc, Rustam, nasgubb, ZenthicAlpha, Panman, Evasium, Etzer, Terron"],
+    "author": "ZenthicAlpha",
+    "creators": [
+        "ZenthicAlpha",
+        "Vlacc",
+        "Serponge",
+        "nasgubb",
+        "Evasium622",
+        "-",
+        "Rustam",
+        "Pan",
+        "Terron",
+        "Etzer",
+        "Dudex",
+        "Manix648"
+    ],
     "verifier": "Arranged",
     "verification": "https://medal.tv/games/geometry-dash/clips/nNvknr7KgUkJc4JkQ?invite=cr-MSxFMlEsMjY3ODg1ODUw",
     "percentToQualify": "100",
     "password": [],
-    "records": [
-    ]
+    "records": [],
+    "creatorSource": "aredl",
+    "creatorsUpdatedAt": "2026-12-04T03:14:28.278Z"
 }

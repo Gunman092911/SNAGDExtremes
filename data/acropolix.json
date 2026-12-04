@@ -2,11 +2,12 @@
     "id": 19300593,
     "name": "AcropoliX",
     "author": "SoulsTRK",
-    "creators": ["SoulsTRK"],
+    "creators": [],
     "verifier": "Orbitra",
     "verification": "https://youtu.be/iMa8zbFpLSQ",
     "percentToQualify": "100",
     "password": [],
-    "records": [
-    ]
+    "records": [],
+    "creatorSource": "aredl",
+    "creatorsUpdatedAt": "2026-12-04T03:14:28.469Z"
 }

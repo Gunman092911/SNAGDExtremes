@@ -1,12 +1,22 @@
 {
     "id": 21280210,
     "name": "The Flawless",
-    "author": "IIIRyanIII",
-    "creators": ["IIIRyanIII & More"],
+    "author": "crispy creepz",
+    "creators": [
+        "crispy creepz",
+        "raptorz",
+        "codly",
+        "megaspeed",
+        "atheoz",
+        "reverier",
+        "xevenfurious",
+        "fin"
+    ],
     "verifier": "Orbitra",
     "verification": "https://medal.tv/games/geometry-dash/clips/lihhy9ygdBtHv_qrC?invite=cr-MSxZMjcsNDI3NzQ3NTE2",
     "percentToQualify": "100",
     "password": [],
-    "records": [
-    ]
+    "records": [],
+    "creatorSource": "aredl",
+    "creatorsUpdatedAt": "2026-12-04T03:14:28.467Z"
 }

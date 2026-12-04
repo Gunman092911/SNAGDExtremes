@@ -2,11 +2,12 @@
     "id": 60197839,
     "name": "Precipitance",
     "author": "Extravagon",
-    "creators": ["Extravagon"],
+    "creators": [],
     "verifier": "Flight",
     "verification": "https://youtu.be/2lp_VElGAks?si=2T8kFlLtq9WLBHRK",
     "percentToQualify": "100",
     "password": [],
-    "records": [
-    ]
-} 
+    "records": [],
+    "creatorSource": "aredl",
+    "creatorsUpdatedAt": "2026-12-04T03:14:29.313Z"
+}

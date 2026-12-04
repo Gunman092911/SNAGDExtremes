@@ -2,26 +2,28 @@
     "id": 81148582,
     "name": "Sweater Weather",
     "author": "VelYT",
-    "creators": ["VelYT"],
+    "creators": [],
     "verifier": "Silva",
     "verification": "https://youtu.be/7K3y2ennDcc",
     "percentToQualify": "100",
     "password": [],
     "records": [
         {
-        "user": "MikeyGD",
-        "link": "https://youtu.be/_gPJClXsxhU",
-        "percent": 100
+            "user": "MikeyGD",
+            "link": "https://youtu.be/_gPJClXsxhU",
+            "percent": 100
         },
         {
-        "user": "Flight",
-        "link": "https://youtu.be/-73Wpc8_m1M",
-        "percent": 100
+            "user": "Flight",
+            "link": "https://youtu.be/-73Wpc8_m1M",
+            "percent": 100
         },
         {
-        "user": "Orbitra",
-        "link": "https://youtu.be/3aNsKGCUngM",
-        "percent": 100
+            "user": "Orbitra",
+            "link": "https://youtu.be/3aNsKGCUngM",
+            "percent": 100
         }
-    ]
+    ],
+    "creatorSource": "aredl",
+    "creatorsUpdatedAt": "2026-12-04T03:14:30.014Z"
 }

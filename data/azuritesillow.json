@@ -2,7 +2,7 @@
     "id": 62214792,
     "name": "Azurite (Sillow)",
     "author": "Sillow",
-    "creators": ["Sillow"],
+    "creators": [],
     "verifier": "Flight",
     "verification": "https://youtu.be/7-TBUQYnaKU",
     "percentToQualify": 100,
@@ -18,5 +18,7 @@
             "link": "https://youtu.be/xGipHJ54SBA",
             "percent": 100
         }
-    ]
+    ],
+    "creatorSource": "aredl",
+    "creatorsUpdatedAt": "2026-12-04T03:14:29.869Z"
 }

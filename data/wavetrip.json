@@ -2,9 +2,7 @@
     "id": 118697760,
     "name": "Wavetrip",
     "author": "BombCraft2010",
-    "creators": [
-        "BombCraft2010"
-    ],
+    "creators": [],
     "verifier": "Flight",
     "verification": "https://youtu.be/07NNRBQkI6s",
     "percentToQualify": "100",
@@ -15,5 +13,7 @@
             "link": "https://youtu.be/m7x8cYyFRYw",
             "percent": 100
         }
-    ]
+    ],
+    "creatorSource": "aredl",
+    "creatorsUpdatedAt": "2026-12-04T03:14:28.961Z"
 }

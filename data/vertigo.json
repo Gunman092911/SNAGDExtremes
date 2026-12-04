@@ -2,11 +2,12 @@
     "id": 108664680,
     "name": "Vertigo (PAHC)",
     "author": "PAHC",
-    "creators": ["PAHC"],
+    "creators": [],
     "verifier": "Element",
     "verification": "https://youtu.be/6MtyuO77G6I?si=TN3ece5LjjZALkSc",
     "percentToQualify": "100",
     "password": [],
-    "records": [
-    ]
+    "records": [],
+    "creatorSource": "aredl",
+    "creatorsUpdatedAt": "2026-12-04T03:14:27.916Z"
 }

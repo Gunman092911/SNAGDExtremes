@@ -3,10 +3,11 @@
     "name": "Black Blizzard",
     "author": "KrmaL",
     "verifier": "Orbitra",
-    "creators" :["KrmaL"],
+    "creators": [],
     "verification": "https://www.youtube.com/watch?v=CFkWNEWZGr4",
     "percentToQualify": "100",
     "password": [],
-    "records": [
-    ]
+    "records": [],
+    "creatorSource": "aredl",
+    "creatorsUpdatedAt": "2026-12-04T03:14:23.916Z"
 }

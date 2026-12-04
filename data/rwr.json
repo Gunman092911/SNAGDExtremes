@@ -1,17 +1,25 @@
 {
     "id": 20077821,
     "name": "Red World Rebirth",
-    "author": "Riot",
-    "creators":["Riot, Findexi, NePtunE, saRy"],
+    "author": "NePtunE",
+    "creators": [
+        "NePtunE",
+        "saRy",
+        "-",
+        "Findexi",
+        "Riot"
+    ],
     "verifier": "Flight",
     "verification": "https://youtu.be/aJ5BamyN9Vk",
     "percentToQualify": "100",
     "password": [],
     "records": [
         {
-        "user": "Orbitra",
-        "link": "https://youtu.be/Vq8aikMgAIU",
-        "percent": 100
+            "user": "Orbitra",
+            "link": "https://youtu.be/Vq8aikMgAIU",
+            "percent": 100
         }
-    ]
+    ],
+    "creatorSource": "aredl",
+    "creatorsUpdatedAt": "2026-12-04T03:14:27.412Z"
 }

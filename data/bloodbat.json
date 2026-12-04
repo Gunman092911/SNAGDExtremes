@@ -1,12 +1,15 @@
 {
     "id": 149528359,
     "name": "BloodBat",
-    "author": "EchoTheBat",
-    "creators": ["EchoTheBat"],
+    "author": "Echo the Bat 🦇",
+    "creators": [
+        "Echo the Bat 🦇"
+    ],
     "verifier": "Shepster",
     "verification": "https://www.youtube.com/watch?v=7OeigF2syPM",
     "percentToQualify": "100",
     "password": [],
-    "records": [
-    ]
+    "records": [],
+    "creatorSource": "aredl",
+    "creatorsUpdatedAt": "2026-12-04T03:14:25.997Z"
 }

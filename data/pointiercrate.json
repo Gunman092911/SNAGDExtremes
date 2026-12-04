@@ -2,11 +2,12 @@
     "id": 123066284,
     "name": "Pointiercrate",
     "author": "Astrala",
-    "creators": ["Astrala"],
+    "creators": [],
     "verifier": "Element",
     "verification": "https://youtu.be/rPCOsI-LKOQ",
     "percentToQualify": "100",
     "password": [],
-    "records": [
-    ]
+    "records": [],
+    "creatorSource": "aredl",
+    "creatorsUpdatedAt": "2026-12-04T03:14:28.118Z"
 }

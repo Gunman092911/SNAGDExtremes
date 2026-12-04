@@ -1,22 +1,27 @@
 {
     "id": 2374518,
     "name": "Red World",
-    "author": "saRy",
-    "creators": ["saRy, Neptune"],
+    "author": "NePtunE",
+    "creators": [
+        "NePtunE",
+        "saRy"
+    ],
     "verifier": "Orbitra",
     "verification": "https://youtu.be/Nx3AJqzw2Kc",
     "percentToQualify": "100",
     "password": [],
     "records": [
         {
-        "user": "Element",
-        "link": "https://youtu.be/MNbVElBct9Y",
-        "percent": 100
+            "user": "Element",
+            "link": "https://youtu.be/MNbVElBct9Y",
+            "percent": 100
         },
         {
-        "user": "Flight",
-        "link": "https://youtu.be/mbtodtGQZOo",
-        "percent": 100
+            "user": "Flight",
+            "link": "https://youtu.be/mbtodtGQZOo",
+            "percent": 100
         }
-    ]
+    ],
+    "creatorSource": "aredl",
+    "creatorsUpdatedAt": "2026-12-04T03:14:30.222Z"
 }

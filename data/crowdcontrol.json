@@ -1,8 +1,14 @@
 {
     "id": 69491632,
     "name": "Crowd Control",
-    "author": "Deadlox",
-    "creators": ["Deadlox & More"],
+    "author": "Ka1ns",
+    "creators": [
+        "Ka1ns",
+        "Endlevel",
+        "Deadlox",
+        "ewop",
+        "silver"
+    ],
     "verifier": "Shepster",
     "verification": "https://youtu.be/30KhXJI_Qqk?si=Xl9TzCz_f8l8QFFy",
     "percentToQualify": 100,
@@ -23,5 +29,7 @@
             "link": "https://youtu.be/eieUmiVa-O4?si=P4Bb6lZRu8INVIMB",
             "percent": 100
         }
-    ]
+    ],
+    "creatorSource": "aredl",
+    "creatorsUpdatedAt": "2026-12-04T03:14:27.401Z"
 }

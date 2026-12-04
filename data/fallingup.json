@@ -2,22 +2,23 @@
     "id": 24301797,
     "name": "Falling Up",
     "author": "KrmaL",
-    "creators": ["KrmaL"],
+    "creators": [],
     "verifier": "Element",
     "verification": "https://youtu.be/EoEc7OY5OmY",
     "percentToQualify": "100",
     "password": [],
     "records": [
-          {
+        {
             "user": "Flight",
             "link": "https://youtu.be/7Tfd32862Xw",
             "percent": 100
-          },
-          {
+        },
+        {
             "user": "Orbitra",
             "link": "https://youtu.be/oiNPSpnzmdE",
             "percent": 100
-          }
-              ]
         }
-
+    ],
+    "creatorSource": "aredl",
+    "creatorsUpdatedAt": "2026-12-04T03:14:26.701Z"
+}

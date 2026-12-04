@@ -1,12 +1,25 @@
 {
     "id": 87425029,
     "name": "Niwa",
-    "author": "Teno",
-    "creators": ["Teno & more"],
+    "author": "KrazyGFX",
+    "creators": [
+        "KrazyGFX",
+        "Mrgm",
+        "peng",
+        "Blaze",
+        "-",
+        "Teno",
+        "Titoalper",
+        "ar12",
+        "BeClan",
+        "Asuith",
+        "Genoxide"
+    ],
     "verifier": "Element",
     "verification": "https://youtu.be/zxNWAr5Xh7I?si=uSEwVtmRpehX8ZLl",
     "percentToQualify": "100",
     "password": [],
-    "records": [
-    ]
+    "records": [],
+    "creatorSource": "aredl",
+    "creatorsUpdatedAt": "2026-12-04T03:14:29.869Z"
 }

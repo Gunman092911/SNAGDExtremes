@@ -1,12 +1,15 @@
 {
     "id": 62869408,
     "name": "Chromatic Haze",
-    "author": "Cirtrax",
-    "creators": "-",
+    "author": "Gizbro",
+    "creators": [
+        "Gizbro"
+    ],
     "verifier": "Element",
     "verification": "https://youtu.be/vpS8DQsrk6U?si=yE_GopwJB7aJVzit",
     "percentToQualify": "100",
     "password": [],
-    "records": [
-    ]
+    "records": [],
+    "creatorSource": "aredl",
+    "creatorsUpdatedAt": "2026-12-04T03:14:23.482Z"
 }

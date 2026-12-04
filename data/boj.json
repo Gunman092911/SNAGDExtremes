@@ -1,12 +1,17 @@
 {
     "id": 35448603,
     "name": "Blade of Justice",
-    "author": "Manix648",
-    "creators": ["Manix648, LazerBlitz"],
+    "author": "LazerBlitz",
+    "creators": [
+        "LazerBlitz",
+        "Panman",
+        "Manix648"
+    ],
     "verifier": "Orbitra",
     "verification": "https://www.youtube.com/watch?v=_TMmUHgi8cU",
     "percentToQualify": "100",
     "password": [],
-    "records": [
-    ]
+    "records": [],
+    "creatorSource": "aredl",
+    "creatorsUpdatedAt": "2026-12-04T03:14:24.945Z"
 }

@@ -2,11 +2,15 @@
     "id": 31462941,
     "name": "Erebus",
     "author": "Rustam",
-    "creators": ["Rustam"],
+    "creators": [
+        "Rustam",
+        "ILRELL"
+    ],
     "verifier": "Orbitra",
     "verification": "https://youtu.be/iik25wqIuFo?si=DAz_RC0lh2eVDG5Q",
     "percentToQualify": "100",
     "password": [],
-    "records": [
-    ]
+    "records": [],
+    "creatorSource": "aredl",
+    "creatorsUpdatedAt": "2026-12-04T03:14:23.118Z"
 }

@@ -2,7 +2,7 @@
     "id": 61079355,
     "name": "Acu",
     "author": "neigefeu",
-    "creators": ["neigefeu"],
+    "creators": [],
     "verifier": "MikeyGD",
     "verification": "https://youtu.be/ZGG2Ilw5mo4?si=ZvCs7MLJX8aNxEBk",
     "percentToQualify": 100,
@@ -28,5 +28,7 @@
             "link": "https://youtu.be/VL02AEP1QWQ?si=oZET4vIM2xCZwuRG",
             "percent": 100
         }
-    ]
+    ],
+    "creatorSource": "aredl",
+    "creatorsUpdatedAt": "2026-12-04T03:14:30.235Z"
 }

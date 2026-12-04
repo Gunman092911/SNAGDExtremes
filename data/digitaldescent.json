@@ -1,12 +1,31 @@
 {
     "id": 37456092,
     "name": "Digital Descent",
-    "author": "ViPriN",
-    "creators": "Viprin, Codex, Kips, nasgubb, Terron, AbstractDark, Samifying, Manix648, TheDevon, Etzer, loogiah, LazerBlitz, G4lvatron, KrmaL, Vlacc, Serponge, Hinds and Rustam",
+    "author": "Vlacc",
+    "creators": [
+        "Vlacc",
+        "Serponge",
+        "nasgubb",
+        "-",
+        "Kips",
+        "Rustam",
+        "AbstractDark",
+        "LazerBlitz",
+        "Terron",
+        "Etzer",
+        "Codex",
+        "KrmaL",
+        "Manix648",
+        "Loogiah",
+        "TheDevon",
+        "G4lvatron",
+        "Samifying"
+    ],
     "verifier": "Orbitra",
     "verification": "https://youtu.be/iMa8zbFpLSQ",
     "percentToQualify": "100",
     "password": [],
-    "records": [
-    ]
+    "records": [],
+    "creatorSource": "aredl",
+    "creatorsUpdatedAt": "2026-12-04T03:14:23.555Z"
 }

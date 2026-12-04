@@ -1,12 +1,22 @@
 {
     "id": 94164875,
     "name": "Microsoft DriveThru",
-    "author": "i dont fucking know",
-    "creators": ["idk too lazy"],
+    "author": "solarion",
+    "creators": [
+        "solarion",
+        "Saziur",
+        "nab",
+        "Lmntal",
+        "Qerwl",
+        "Stellar",
+        "Jakalope",
+        "Zeba"
+    ],
     "verifier": "Orbitra",
     "verification": "https://youtu.be/wLuxwwmGA6U?si=rHNLvCmanr7jmXTH",
     "percentToQualify": "100",
     "password": [],
-    "records": [
-    ]
+    "records": [],
+    "creatorSource": "aredl",
+    "creatorsUpdatedAt": "2026-12-04T03:14:24.916Z"
 }

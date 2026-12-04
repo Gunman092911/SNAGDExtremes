@@ -1,17 +1,23 @@
 {
     "id": 52919433,
     "name": "Arctic Lights",
-    "author": "Metalface221",
-    "creators": "-",
+    "author": "Endlevel",
+    "creators": [
+        "Endlevel",
+        "iIiViRuZiIi",
+        "Hantein"
+    ],
     "verifier": "Orbitra",
     "verification": "https://www.youtube.com/watch?v=MvEU6uKCxYM",
     "percentToQualify": "100",
     "password": [],
     "records": [
-          {
+        {
             "user": "Shepster",
             "link": "https://www.youtube.com/watch?v=IkxgJROAyfo",
             "percent": 100
-          }
-              ]
         }
+    ],
+    "creatorSource": "aredl",
+    "creatorsUpdatedAt": "2026-12-04T03:14:22.751Z"
+}

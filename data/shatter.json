@@ -2,11 +2,12 @@
     "id": 67622133,
     "name": "SHATTER",
     "author": "efext",
-    "creators": ["efext"],
+    "creators": [],
     "verifier": "Element",
     "verification": "https://youtu.be/MfPySpkGOwE",
     "percentToQualify": "100",
     "password": [],
-    "records": [
-    ]
+    "records": [],
+    "creatorSource": "aredl",
+    "creatorsUpdatedAt": "2026-12-04T03:14:26.346Z"
 }

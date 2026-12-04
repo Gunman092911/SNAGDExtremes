@@ -1,12 +1,16 @@
 {
     "id": 37398911,
     "name": "Stalemate Redux",
-    "author": " GDTehTactiq",
-    "creators": [" GDTehTactiq and TheFrozenTide"],
+    "author": "TheFrozenTide",
+    "creators": [
+        "TheFrozenTide",
+        "TehTactiq"
+    ],
     "verifier": "Element",
     "verification": "https://youtu.be/zLCxM6Nfl9I?si=mtZbV0PblfgHHxBm",
     "percentToQualify": "100",
     "password": [],
-    "records": [
-    ]
+    "records": [],
+    "creatorSource": "aredl",
+    "creatorsUpdatedAt": "2026-12-04T03:14:23.828Z"
 }
