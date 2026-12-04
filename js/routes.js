@@ -1,16 +1,16 @@
-import List from './pages/List.js?v=editable-player-display-name-20261203';
-import Leaderboard from './pages/Leaderboard.js?v=editable-player-display-name-20261203';
+import List from './pages/List.js?v=editable-player-display-name-20261203b';
+import Leaderboard from './pages/Leaderboard.js?v=editable-player-display-name-20261203b';
 import Roulette from './pages/Roulette.js?v=snagd-list-script-repair-20261130';
 import Submit from './pages/Submit.js?v=discord-player-signups-20261203b';
-import Admin from './pages/Admin.js?v=editable-player-display-name-20261203';
+import Admin from './pages/Admin.js?v=editable-player-display-name-20261203b';
 import ResetPassword from './pages/ResetPassword.js?v=snagd-list-script-repair-20261130';
-import Players from './pages/Players.js?v=editable-player-display-name-20261203';
-import Player from './pages/Player.js?v=editable-player-display-name-20261203';
-import Compare from './pages/Compare.js?v=editable-player-display-name-20261203';
-import Records from './pages/Records.js?v=editable-player-display-name-20261203';
+import Players from './pages/Players.js?v=editable-player-display-name-20261203b';
+import Player from './pages/Player.js?v=editable-player-display-name-20261203b';
+import Compare from './pages/Compare.js?v=editable-player-display-name-20261203b';
+import Records from './pages/Records.js?v=editable-player-display-name-20261203b';
 import TimeMachine from './pages/TimeMachine.js?v=snagd-list-script-repair-20261130';
 import Changelog from './pages/Changelog.js?v=snagd-list-script-repair-20261130';
-import Account from './pages/Account.js?v=editable-player-display-name-20261203';
+import Account from './pages/Account.js?v=editable-player-display-name-20261203b';
 
 
 export default [

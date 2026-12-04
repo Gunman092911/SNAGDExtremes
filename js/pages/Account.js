@@ -252,7 +252,7 @@ export default {
                         </div>
                     </section>
                     <div class="qol-form">
-                        <label>Public display name<input v-model.trim="displayName" maxlength="32" :readonly="!!signup"><small v-if="signup">SNALIST staff manages this name so your leaderboard identity stays linked correctly.</small></label>
+                        <label>Public display name<input v-model.trim="displayName" maxlength="32"><small>This is the name shown on your public profile. Your leaderboard records stay linked to the player identity approved by staff.</small></label>
                         <label v-if="signup && signup.status==='pending'">Existing leaderboard name to link (optional)
                             <input v-model.trim="requestedPlayerName" maxlength="32" placeholder="Exact current leaderboard username">
                             <small>Staff will review this request. Your old records will not be changed until it is approved.</small>
