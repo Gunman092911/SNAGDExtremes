@@ -1,4 +1,4 @@
-import { supabase } from './supabase.js?v=snagd-aredl-creator-refresh-20261203';
+import { supabase } from './supabase.js?v=snagd-aredl-creator-refresh-20261204';
 
 import { round, score } from './score.js';
 
