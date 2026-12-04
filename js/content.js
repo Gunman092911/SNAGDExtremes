@@ -1,4 +1,4 @@
-import { supabase } from './supabase.js?v=snagd-aredl-creator-refresh-20261204';
+import { supabase } from './supabase.js?v=snagd-aredl-creator-refresh-20261204-new-levels';
 
 import { round, score } from './score.js';
 
@@ -43,6 +43,59 @@ function applyLockedPlacementSlots(levels) {
 
 const dir = './data';
 
+// Newly added staff levels live in Supabase rather than data/*.json.
+// Resolve them against AREDL at runtime so a newly added rated level gets
+// its current credited creators without waiting for the next source-data commit.
+const AREDL_API = 'https://api.aredl.net/v2/api/aredl';
+let aredlLevelsPromise = null;
+
+async function fetchAredlLevels() {
+    if (!aredlLevelsPromise) {
+        aredlLevelsPromise = fetch(`${AREDL_API}/levels`, {
+            headers: { Accept: 'application/json' },
+        }).then(async response => {
+            if (!response.ok) throw new Error(`AREDL levels request failed: HTTP ${response.status}`);
+            const payload = await response.json();
+            const levels = Array.isArray(payload) ? payload : (payload.data || payload.levels || []);
+            if (!Array.isArray(levels)) throw new Error('AREDL returned an unexpected level list.');
+            return levels;
+        }).catch(error => {
+            aredlLevelsPromise = null;
+            throw error;
+        });
+    }
+    return aredlLevelsPromise;
+}
+
+async function syncNewLevelCreators(level) {
+    const gdId = Number(level?.id);
+    if (!Number.isSafeInteger(gdId) || gdId <= 0) return;
+    try {
+        const aredlLevels = await fetchAredlLevels();
+        const match = aredlLevels.find(item => String(item.level_id) === String(gdId));
+        // No AREDL match means it is not currently rated on AREDL; leave it alone.
+        if (!match?.id) return;
+        const response = await fetch(`${AREDL_API}/levels/${encodeURIComponent(match.id)}/creators`, {
+            headers: { Accept: 'application/json' },
+        });
+        if (!response.ok) throw new Error(`AREDL creators request failed: HTTP ${response.status}`);
+        const payload = await response.json();
+        const creators = Array.isArray(payload) ? payload : (Array.isArray(payload?.data) ? payload.data : null);
+        if (!creators) throw new Error('AREDL returned an unexpected creators response.');
+        const names = [...new Set(creators
+            .map(person => typeof person === 'string' ? person : (person?.global_name || person?.username || ''))
+            .map(name => String(name).trim())
+            .filter(name => name && !['-', 'n/a', 'unknown'].includes(name.toLowerCase())))];
+        level.creators = names;
+        if (names.length) level.author = names[0];
+        level.creatorSource = 'aredl';
+        level.creatorsUpdatedAt = new Date().toISOString();
+    } catch (error) {
+        console.warn(`Could not load AREDL creator credits for newly added level "${level.name}":`, error.message);
+    }
+}
+
+
 export async function fetchList() {
     const listResult = await fetch(`${dir}/_list.json`);
     try {
@@ -71,7 +124,7 @@ export async function fetchList() {
             if (error) throw error;
             for (const item of data || []) {
                 if (levels.some(([level]) => level?.path === item.level_key)) continue;
-                levels.push([{
+                const newLevel = {
                     id: item.id,
                     name: item.name,
                     author: '',
@@ -82,7 +135,12 @@ export async function fetchList() {
                     password: [],
                     records: [],
                     path: item.level_key,
-                }, null]);
+                    isStaffAdded: true,
+                };
+                levels.push([newLevel, null]);
+                // Resolve only levels newly created in Supabase; existing static
+                // list entries continue using the scheduled, committed AREDL sync.
+                await syncNewLevelCreators(newLevel);
             }
         } catch (error) {
             if (error.code !== '42P01' && error.code !== 'PGRST205') {
