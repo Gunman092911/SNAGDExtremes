@@ -1,7 +1,7 @@
 import { store } from './store.js?v=snagd-theme-switch-20261202';
-import routes from './routes.js?v=discord-avatar-modal-20261205';
-import { supabase, authRecoveryReady } from './supabase.js?v=discord-oauth-20261203';
-import PlayerIdentity from './components/PlayerIdentity.js?v=discord-avatar-modal-20261205';
+import routes from './routes.js?v=list-render-hotfix-20261205';
+import { supabase, authRecoveryReady } from './supabase.js?v=snagd-list-script-repair-20261130';
+import PlayerIdentity from './components/PlayerIdentity.js?v=list-render-hotfix-20261205';
 
 // Finish exchanging an OAuth or password-recovery code before the app checks auth state.
 await authRecoveryReady;

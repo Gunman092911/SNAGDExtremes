@@ -27,6 +27,13 @@ export default {
         openPreview() {
             if (this.imageSource && !this.imageFailed) this.previewOpen = true;
         },
+        handleImageError() {
+            this.imageFailed = true;
+            this.previewOpen = false;
+        },
+        closePreview() {
+            this.previewOpen = false;
+        },
     },
     template: `
         <span class="snagd-player-identity" :class="identityClass">
@@ -35,11 +42,11 @@ export default {
                 :disabled="!imageSource || imageFailed"
                 :aria-label="'View full-size profile picture for ' + label"
                 :title="imageSource && !imageFailed ? 'View full-size profile picture' : 'No profile picture uploaded'"
-                @click.stop.prevent="openPreview">
+                @click="openPreview">
                 <span class="snagd-player-identity-avatar__crop">
                     <img v-if="imageSource && !imageFailed" class="snagd-player-identity-avatar__image"
                         :src="imageSource" :alt="label" loading="lazy"
-                        @error="imageFailed = true; previewOpen = false">
+                        @error="handleImageError">
                     <span v-else class="snagd-player-identity-fallback">{{ initial }}</span>
                 </span>
                 <img v-if="decorationSource" class="snagd-player-identity-decoration"
@@ -51,22 +58,20 @@ export default {
                 <span class="snagd-player-identity-name">{{ label }}</span>
             </router-link>
             <span v-else-if="showName" class="snagd-player-identity-name">{{ label }}</span>
-        </span>
-        <teleport to="body">
-            <div v-if="previewOpen && imageSource && !imageFailed" class="snagd-avatar-lightbox"
+            <span v-if="previewOpen && imageSource && !imageFailed" class="snagd-avatar-lightbox"
                 role="dialog" aria-modal="true" :aria-label="label + ' profile picture preview'"
-                @click.self="previewOpen = false">
+                @click.self="closePreview">
                 <button class="snagd-avatar-lightbox-close" type="button" aria-label="Close image preview"
-                    @click="previewOpen = false">×</button>
-                <div class="snagd-avatar-lightbox-card" @click.stop>
+                    @click="closePreview">×</button>
+                <span class="snagd-avatar-lightbox-card">
                     <img class="snagd-avatar-lightbox-image" :src="imageSource" :alt="label">
                     <strong class="snagd-avatar-lightbox-name">{{ label }}</strong>
-                    <div class="snagd-avatar-lightbox-actions">
+                    <span class="snagd-avatar-lightbox-actions">
                         <a :href="imageSource" target="_blank" rel="noopener" class="snagd-avatar-lightbox-action">Open original</a>
                         <a :href="imageSource" :download="(routeUsername || label) + '-avatar'" class="snagd-avatar-lightbox-action">Save image</a>
-                    </div>
-                </div>
-            </div>
-        </teleport>
+                    </span>
+                </span>
+            </span>
+        </span>
     `,
 };
