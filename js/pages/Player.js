@@ -1,4 +1,4 @@
-import { fetchList } from '../content.js?v=player-profile-loader-fix-20261203';
+import { fetchList } from '../content.js?v=global-player-identities-20261204';
 import { supabase } from '../supabase.js?v=snagd-list-script-repair-20261130';
 import { score } from '../score.js';
 import { countryFlagUrl, countryName } from '../countries.js?v=country-ownership-display-fix-20261203';
@@ -163,7 +163,7 @@ export default {
                 <div class="qol-public-profile">
                     <div v-if="profile?.banner_url" class="snagd-profile-banner"><img :src="profile.banner_url" alt="Profile banner"></div>
                     <div class="qol-profile-hero">
-                    <div class="snagd-profile-avatar-wrap"><img v-if="profile?.avatar_url" :src="profile.avatar_url" alt="" class="qol-profile-avatar"><span v-else class="qol-profile-avatar qol-avatar-fallback">{{ username.slice(0,1).toUpperCase() }}</span><img v-if="profile?.avatar_decoration_url" :src="profile.avatar_decoration_url" alt="" class="snagd-avatar-decoration"></div>
+                    <PlayerIdentity :username="username" :display-name="displayName" :profile="profile" size="large" :show-name="false" />
                     <div><span class="qol-eyebrow">SNALIST PLAYER PROFILE</span><h1>{{ displayName || profile?.display_name || username }}<span v-if="subscriberCount !== null"> | {{ subscriberCount.toLocaleString() }} SUBS</span><img v-if="countryCode" class="country-flag-image" :src="countryFlagUrl(countryCode)" :alt="countryName(countryCode)" :title="countryName(countryCode)"></h1><p>Public statistics calculated from currently listed records.</p><p v-if="profile?.bio" class="qol-player-bio">{{ profile.bio }}</p></div>
                     </div>
                 </div>

@@ -1,5 +1,6 @@
 // Public display names are user-editable; leaderboard_username preserves the approved record identity.
 import { supabase } from '../supabase.js?v=snagd-list-script-repair-20261130';
+import { fetchPlayerProfiles } from '../content.js?v=global-player-identities-20261204';
 import { COUNTRIES, countryFlagUrl, countryName } from '../countries.js?v=player-ui-flight-20261203';
 
 export default {
@@ -117,7 +118,10 @@ export default {
                 .on('postgres_changes',{event:'UPDATE',schema:'public',table:'snagd_submissions',filter:'user_id=eq.'+user.id},payload=>this.handleSubmissionUpdate(payload))
                 .subscribe();
             if(submissions.error) this.error=submissions.error.message;
-            else this.submissions=submissions.data||[];
+            else {
+                const { byName } = await fetchPlayerProfiles();
+                this.submissions=(submissions.data||[]).map(item=>({...item,playerProfile:byName.get(String(item.username||'').trim().toLowerCase())||null}));
+            }
         },
         async loginWithDiscord(){
             this.error='';this.message='';this.busy=true;
@@ -165,7 +169,10 @@ export default {
         async refreshSubmissions(){
             if(!this.user)return;
             const {data,error}=await supabase.from('snagd_submissions').select('id,username,level_name,percent,status,reviewer_notes,response_notes,response_proof_url,responded_at,created_at,reviewed_at,requested_changes_at,proof_url').eq('user_id',this.user.id).order('created_at',{ascending:false});
-            if(error)this.error=error.message;else this.submissions=data||[];
+            if(error)this.error=error.message;else {
+                const { byName } = await fetchPlayerProfiles(true);
+                this.submissions=(data||[]).map(item=>({...item,playerProfile:byName.get(String(item.username||'').trim().toLowerCase())||null}));
+            }
         },
         async handleSubmissionUpdate(payload){
             const changed = this.submissions.find(item => item.id === payload?.new?.id);
@@ -230,7 +237,8 @@ export default {
             <template v-else>
                 <div class="qol-account-card">
                     <div class="qol-profile-hero">
-                        <div class="snagd-profile-avatar-wrap"><img v-if="avatarUrl" :src="avatarUrl" alt="" class="qol-profile-avatar"><span v-else class="qol-profile-avatar qol-avatar-fallback">{{(displayName||'S').slice(0,1).toUpperCase()}}</span><img v-if="avatarDecorationUrl" :src="avatarDecorationUrl" alt="" class="snagd-avatar-decoration"></div>
+                        <PlayerIdentity v-if="leaderboardUsername" :username="leaderboardUsername" :display-name="displayName" :avatar-url="avatarUrl" :avatar-decoration-url="avatarDecorationUrl" size="large" />
+                        <div v-else class="snagd-profile-avatar-wrap"><img v-if="avatarUrl" :src="avatarUrl" alt="" class="qol-profile-avatar"><span v-else class="qol-profile-avatar qol-avatar-fallback">{{(displayName||'S').slice(0,1).toUpperCase()}}</span><img v-if="avatarDecorationUrl" :src="avatarDecorationUrl" alt="" class="snagd-avatar-decoration"></div>
                         <div><span class="qol-eyebrow">SIGNED IN WITH DISCORD</span><h2>{{displayName||'Discord user'}} <img v-if="countryCode" class="country-flag-image" :src="countryFlagUrl(countryCode)" :alt="countryName(countryCode)" :title="countryName(countryCode)"></h2><p>{{signup?.discord_global_name||signup?.discord_username||'Discord account connected'}}</p></div>
                     </div>
                     <section class="snagd-profile-art-editor">
@@ -277,7 +285,7 @@ export default {
                 <div class="qol-section-heading"><h2>My record submissions</h2><button class="qol-button qol-button-subtle" @click="refreshSubmissions">Refresh</button></div>
                 <p v-if="!submissions.length" class="qol-muted">No submissions are linked to this account yet. Sign in before submitting a record to track it here.</p>
                 <div v-else class="qol-table-wrap"><table class="qol-table"><thead><tr><th>Level</th><th>Progress</th><th>Status</th><th>Submitted</th><th>Reviewed</th><th>Proof</th></tr></thead>
-                    <tbody><tr v-for="item in submissions" :key="item.id"><td>{{item.level_name}}</td><td>{{item.percent}}%</td>
+                    <tbody><tr v-for="item in submissions" :key="item.id"><td><span>{{item.level_name}}</span><small class="account-submission-player"><PlayerIdentity :username="item.username" :profile="item.playerProfile" size="small" /></small></td><td>{{item.percent}}%</td>
                     <td><span class="qol-status" :class="item.responded_at && item.status==='needs_info' ? 'under_review' : item.status">{{statusLabel(item)}}</span><small class="qol-status-help">{{statusHelp(item)}}</small><p v-if="item.reviewer_notes" class="qol-reviewer-note">{{item.reviewer_notes}}</p>
                         <p v-if="item.response_notes" class="qol-reviewer-note"><strong>Your response:</strong> {{item.response_notes}}</p>
                         <p v-if="item.response_proof_url" class="qol-reviewer-note"><a :href="item.response_proof_url" target="_blank" rel="noopener">Open updated proof ↗</a></p>

@@ -1,4 +1,4 @@
-import { fetchList } from '../content.js?v=editable-player-display-name-20261203';
+import { fetchList } from '../content.js?v=global-player-identities-20261204';
 import { countryFlagUrl, countryName } from '../countries.js?v=country-ownership-display-fix-20261203';
 
 const norm=value=>String(value||'').toLowerCase();
@@ -23,7 +23,7 @@ export default {
         try{
             const list=await fetchList(); if(!list) throw new Error('Could not load the level list.');
             this.records=list.flatMap(([level],index)=>(level?.records||[]).map(record=>({
-                user:String(record.user||'Unknown'),countryCode:record.countryCode||'',levelName:level.name,levelKey:level.path,rank:index+1,
+                user:String(record.user||'Unknown'),displayName:record.displayName||record.user||'Unknown',avatarUrl:record.avatarUrl||'',avatarDecorationUrl:record.avatarDecorationUrl||'',countryCode:record.countryCode||'',levelName:level.name,levelKey:level.path,rank:index+1,
                 percent:Number(record.percent)||0,link:record.link||'',createdAt:record.createdAt||null,
             })));
         }catch(error){this.error=error.message||'Could not load records.';}
@@ -41,7 +41,7 @@ export default {
             <p v-if="loading" class="qol-muted">Collecting public records...</p><p v-else-if="error" class="qol-error">{{ error }}</p><p v-else-if="!visibleRecords.length" class="qol-muted">No records match those filters.</p>
             <div v-else class="qol-table-wrap"><table class="qol-table"><thead><tr><th>Player</th><th>Level</th><th>Placement</th><th>Progress</th><th>Submitted</th><th>Proof</th></tr></thead>
                 <tbody><tr v-for="(record,index) in visibleRecords" :key="record.levelKey+'-'+record.user+'-'+record.percent+'-'+index">
-                    <td><router-link :to="{ name: 'player', params: { username: record.user } }">{{ record.user }}<img v-if="record.countryCode" class="country-flag-image" :src="countryFlagUrl(record.countryCode)" :alt="countryName(record.countryCode)" :title="countryName(record.countryCode)"></router-link></td>
+                    <td><PlayerIdentity :username="record.user" :display-name="record.displayName" :avatar-url="record.avatarUrl" :avatar-decoration-url="record.avatarDecorationUrl" size="medium" /><img v-if="record.countryCode" class="country-flag-image" :src="countryFlagUrl(record.countryCode)" :alt="countryName(record.countryCode)" :title="countryName(record.countryCode)"></td>
                     <td><router-link :to="'/level/'+record.levelKey">{{ record.levelName }}</router-link></td>
                     <td class="qol-number">#{{ record.rank }}</td><td>{{ record.percent }}%</td>
                     <td>{{ record.createdAt?new Date(record.createdAt).toLocaleDateString():'—' }}</td>

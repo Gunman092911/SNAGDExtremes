@@ -1,16 +1,16 @@
-import List from './pages/List.js?v=editable-player-display-name-20261203b';
-import Leaderboard from './pages/Leaderboard.js?v=editable-player-display-name-20261203b';
+import List from './pages/List.js?v=global-player-identities-20261204';
+import Leaderboard from './pages/Leaderboard.js?v=global-player-identities-20261204';
 import Roulette from './pages/Roulette.js?v=snagd-list-script-repair-20261130';
-import Submit from './pages/Submit.js?v=discord-player-signups-20261203b';
-import Admin from './pages/Admin.js?v=admin-statistics-accuracy-20261204c';
+import Submit from './pages/Submit.js?v=global-player-identities-20261204';
+import Admin from './pages/Admin.js?v=global-player-identities-20261204';
 import ResetPassword from './pages/ResetPassword.js?v=snagd-list-script-repair-20261130';
-import Players from './pages/Players.js?v=editable-player-display-name-20261203b';
-import Player from './pages/Player.js?v=editable-player-display-name-20261203b';
+import Players from './pages/Players.js?v=global-player-identities-20261204';
+import Player from './pages/Player.js?v=global-player-identities-20261204';
 import Compare from './pages/Compare.js?v=editable-player-display-name-20261203b';
-import Records from './pages/Records.js?v=editable-player-display-name-20261203b';
+import Records from './pages/Records.js?v=global-player-identities-20261204';
 import TimeMachine from './pages/TimeMachine.js?v=snagd-list-script-repair-20261130';
-import Changelog from './pages/Changelog.js?v=snagd-list-script-repair-20261130';
-import Account from './pages/Account.js?v=editable-player-display-name-20261203b';
+import Changelog from './pages/Changelog.js?v=global-player-identities-20261204';
+import Account from './pages/Account.js?v=global-player-identities-20261204';
 
 
 export default [

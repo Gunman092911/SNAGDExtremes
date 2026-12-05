@@ -1,5 +1,5 @@
 import { supabase } from '../supabase.js?v=snagd-list-script-repair-20261130';
-import { fetchList, fetchLeaderboard } from '../content.js?v=snagd-leaderboard-name-overrides-20261202';
+import { fetchList, fetchLeaderboard } from '../content.js?v=global-player-identities-20261204';
 
 // Reject the protected level name and close variants before they reach the database.
 function aquaticAurorasDistance(left, right) {
@@ -99,6 +99,10 @@ export default {
                                 <option v-for="player in existingPlayers" :key="player.key" :value="player.username">#{{ player.rank }} · {{ player.displayName }} · {{ player.points.toLocaleString(undefined, { maximumFractionDigits: 3 }) }} pts</option>
                             </select>
                         </label>
+                        <div v-if="selectedExistingPlayerInfo" class="submission-existing-player-preview">
+                            <PlayerIdentity :username="selectedExistingPlayerInfo.username" :display-name="selectedExistingPlayerInfo.displayName" :avatar-url="selectedExistingPlayerInfo.avatarUrl" :avatar-decoration-url="selectedExistingPlayerInfo.avatarDecorationUrl" size="medium" />
+                            <span>#{{ selectedExistingPlayerInfo.rank }} · {{ selectedExistingPlayerInfo.points.toLocaleString(undefined, { maximumFractionDigits: 3 }) }} pts</span>
+                        </div>
                         <div class="submission-existing-player-footer">
                             <small>Automatically refreshes when approved records are added or you return to this page.</small>
                             <button type="button" @click="loadLevels" :disabled="levelsLoading">{{ levelsLoading ? 'Updating...' : 'Refresh players' }}</button>
@@ -110,13 +114,17 @@ export default {
                     <div v-if="form.username.trim() && !selectedExistingPlayer && playerNameMatches.length" class="submission-player-match" aria-live="polite">
                         <template v-if="uniquePlayerMatch">
                             <span class="submission-player-match-icon" aria-hidden="true">✓</span>
-                            <div><strong>{{ keepEnteredUsername ? 'Keeping the username as entered' : 'Existing player found: ' + playerNameMatches[0].name }}</strong><small>{{ keepEnteredUsername ? 'This will remain a separate player name.' : 'We’ll attach this record to that player’s profile, even though the spelling is slightly different.' }}</small></div>
+                            <div><strong>{{ keepEnteredUsername ? 'Keeping the username as entered' : 'Existing player found: ' + playerNameMatches[0].name }}</strong><small>{{ keepEnteredUsername ? 'This will remain a separate player name.' : 'We’ll attach this record to that player’s profile, even though the spelling is slightly different.' }}</small><PlayerIdentity v-if="!keepEnteredUsername && existingPlayerForName(playerNameMatches[0].name)" :username="existingPlayerForName(playerNameMatches[0].name).username" :display-name="existingPlayerForName(playerNameMatches[0].name).displayName" :avatar-url="existingPlayerForName(playerNameMatches[0].name).avatarUrl" size="small" /></div>
                             <button v-if="!keepEnteredUsername" class="submission-player-keep" type="button" @click="keepTypedUsername">Not them? Keep the username I entered</button>
                         </template>
                         <template v-else>
                             <div class="submission-player-match-heading"><strong>Did you mean an existing player?</strong><small>Choose the correct profile, or keep the username exactly as entered.</small></div>
                             <div class="submission-player-match-options">
-                                <button v-for="match in playerNameMatches" :key="match.name" type="button" @click="applyPlayerMatch(match.name)">{{ match.name }} <small>{{ match.distance }} {{ match.distance === 1 ? 'character' : 'characters' }} different</small></button>
+                                <div v-for="match in playerNameMatches" :key="match.name" class="submission-player-match-option">
+                                    <PlayerIdentity v-if="existingPlayerForName(match.name)" :username="existingPlayerForName(match.name).username" :display-name="existingPlayerForName(match.name).displayName" :avatar-url="existingPlayerForName(match.name).avatarUrl" size="small" />
+                                    <span v-else>{{ match.name }}</span>
+                                    <button type="button" @click="applyPlayerMatch(match.name)">Use this player <small>{{ match.distance }} {{ match.distance === 1 ? 'character' : 'characters' }} different</small></button>
+                                </div>
                             </div>
                             <button class="submission-player-keep" type="button" @click="keepTypedUsername">Keep “{{ form.username }}” as a separate player</button>
                         </template>
@@ -234,6 +242,9 @@ export default {
         selectedLevel() {
             return this.levels.find(level => level.key === this.form.levelKey) || null;
         },
+        selectedExistingPlayerInfo() {
+            return this.existingPlayers.find(player => player.username === this.selectedExistingPlayer) || null;
+        },
         availableLevelCount() {
             return this.levels.filter(level => level.available).length;
         },
@@ -296,6 +307,8 @@ export default {
                     rank: index + 1,
                     completions: Array.isArray(player.completed) ? player.completed.length : 0,
                     verified: Array.isArray(player.verified) ? player.verified.length : 0,
+                    avatarUrl: player.avatarUrl || '',
+                    avatarDecorationUrl: player.avatarDecorationUrl || '',
                 })).filter(player => player.username);
 
                 // Build the typo-matching directory from registered profile names
@@ -401,6 +414,10 @@ export default {
             this.keepEnteredUsername = false;
             this.error = '';
             this.success = '';
+        },
+        existingPlayerForName(name) {
+            const key = String(name || '').trim().toLowerCase();
+            return this.existingPlayers.find(player => player.username.toLowerCase() === key || player.displayName.toLowerCase() === key) || null;
         },
         keepTypedUsername() {
             this.keepEnteredUsername = true;

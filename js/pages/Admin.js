@@ -1,6 +1,6 @@
 import { supabase } from '../supabase.js?v=snagd-list-script-repair-20261130';
 import { store } from '../store.js?v=snagd-theme-switch-20261202';
-import { fetchList, fetchLeaderboard, LOCKED_PLACEMENT_KEYS, LOCKED_PLACEMENT_POSITIONS, isPlacementLockedPath } from '../content.js?v=snagd-aredl-creator-refresh-20261204-new-levels';
+import { fetchList, fetchLeaderboard, fetchPlayerProfiles, LOCKED_PLACEMENT_KEYS, LOCKED_PLACEMENT_POSITIONS, isPlacementLockedPath } from '../content.js?v=global-player-identities-20261204';
 import { COUNTRIES, countryFlagUrl, countryName } from '../countries.js?v=country-ownership-display-fix-20261203';
 
 export default {
@@ -141,7 +141,7 @@ export default {
                                         <div v-for="(player, index) in statisticsTopPlayers" :key="player.username" class="admin-statistics-ranked-item admin-statistics-player-item">
                                             <span class="admin-statistics-rank">{{ index + 1 }}</span>
                                             <div class="admin-statistics-ranked-copy">
-                                                <strong>{{ player.user || player.username }}</strong>
+                                                <PlayerIdentity :username="player.username" :display-name="player.user || player.username" :avatar-url="player.avatarUrl" :avatar-decoration-url="player.avatarDecorationUrl" size="small" />
                                                 <small>{{ player.completed?.length || 0 }} completions · {{ formatStatisticsNumber(player.total) }} points</small>
                                             </div>
                                             <b>{{ formatStatisticsNumber(player.total) }}</b>
@@ -170,6 +170,7 @@ export default {
                                         <div v-else class="site-profile-preview site-profile-preview-empty">{{ (signup.discord_global_name || signup.discord_username || 'D').charAt(0).toUpperCase() }}</div>
                                         <div>
                                             <strong>{{ signup.discord_global_name || signup.discord_username || 'Discord user' }}</strong>
+                                            <PlayerIdentity v-if="signup.status === 'approved' && signup.linked_player_name" :username="signup.linked_player_name" :avatar-url="signup.linkedPlayer?.avatarUrl" :avatar-decoration-url="signup.linkedPlayer?.avatarDecorationUrl" size="small" />
                                             <small>{{ signup.discord_username }} · Discord ID {{ signup.discord_user_id }}</small>
                                             <small>Signed up {{ new Date(signup.created_at).toLocaleString() }}</small>
                                         </div>
@@ -284,7 +285,7 @@ export default {
                                                 @dragover.prevent="recordDragOverIndex = recordIndex" @drop.prevent="dropRecord(recordIndex)">
                                                 <span class="record-drag-handle" draggable="true" title="Hold and drag to reorder"
                                                     @dragstart="startRecordDrag(recordIndex, $event)" @dragend="endRecordDrag">⠿</span>
-                                                <div class="record-sort-details"><strong>{{ record.user }} — {{ record.percent }}%</strong><p><a :href="record.link" target="_blank" rel="noopener">Proof video</a></p></div>
+                                                <div class="record-sort-details"><PlayerIdentity :username="record.user" :display-name="record.displayName" :avatar-url="record.avatarUrl" :avatar-decoration-url="record.avatarDecorationUrl" size="small" /><strong>{{ record.percent }}%</strong><p><a :href="record.link" target="_blank" rel="noopener">Proof video</a></p></div>
                                                 <button class="btn btn-danger" @click="deleteRecord(record)" :disabled="busy">Remove</button>
                                             </article>
                                         </transition-group>
@@ -329,7 +330,7 @@ export default {
                         <div v-else class="admin-leaderboard-name-list">
                             <article v-for="player in filteredLeaderboardNameRows" :key="player.key" class="submission-card admin-leaderboard-name-card">
                                 <div class="admin-leaderboard-name-identity">
-                                    <strong>#{{ player.rank }} · {{ player.username }} <img v-if="player.countryCode" class="country-flag-image" :src="countryFlagUrl(player.countryCode)" :alt="countryName(player.countryCode)" :title="countryName(player.countryCode)"></strong>
+                                    <div class="admin-leaderboard-name-player"><strong>#{{ player.rank }}</strong><PlayerIdentity :username="player.username" :display-name="player.displayName" :avatar-url="player.avatarUrl" :avatar-decoration-url="player.avatarDecorationUrl" size="small" /><img v-if="player.countryCode" class="country-flag-image" :src="countryFlagUrl(player.countryCode)" :alt="countryName(player.countryCode)" :title="countryName(player.countryCode)"></div>
                                     <small>{{ Number(player.points).toLocaleString(undefined, { maximumFractionDigits: 3 }) }} points</small>
                                 </div>
                                 <label class="admin-leaderboard-name-input">Public display name
@@ -353,7 +354,7 @@ export default {
                                 <h3>{{ request.level_name }}</h3>
                                 <div class="level-request-meta">
                                     <span><strong>Level ID</strong> {{ request.level_id }}</span>
-                                    <span><strong>Verifier</strong> {{ request.verifier }}</span>
+                                    <span><strong>Verifier</strong> <PlayerIdentity :username="request.verifier" :profile="request.verifierProfile" size="small" /></span>
                                     <span v-if="request.aredl_rank"><strong>AREDL</strong> #{{ request.aredl_rank }}</span>
                                 </div>
                                 <a class="level-request-video" :href="request.verification_url" target="_blank" rel="noopener">Watch verification video ↗</a>
@@ -707,6 +708,8 @@ export default {
                         rank: index + 1,
                         countryCode: player.countryCode || '',
                         points: Number(player.total) || 0,
+                        avatarUrl: player.avatarUrl || '',
+                        avatarDecorationUrl: player.avatarDecorationUrl || '',
                         displayName,
                         draft: displayName,
                         hasOverride: Boolean(override),
@@ -850,7 +853,8 @@ export default {
                 const match = this.leaderboardNameRows.find(player =>
                     player.username.toLowerCase() === requested || player.displayName.toLowerCase() === requested
                 );
-                return { ...signup, linkDraft: signup.linked_player_name || match?.username || '' };
+                const linkedPlayer = this.leaderboardNameRows.find(player => player.username.toLowerCase() === String(signup.linked_player_name || '').toLowerCase());
+                return { ...signup, linkDraft: signup.linked_player_name || match?.username || '', linkedPlayer: linkedPlayer || null };
             });
         },
         async approvePlayerSignup(signup) {
@@ -1545,7 +1549,13 @@ export default {
             const { data, error } = await supabase.from('snagd_level_requests')
                 .select('*').eq('status', 'pending').order('created_at', { ascending: true });
             if (error) this.error = error.message;
-            else this.levelRequests = data || [];
+            else {
+                const { byName } = await fetchPlayerProfiles();
+                this.levelRequests = (data || []).map(item => ({
+                    ...item,
+                    verifierProfile: byName.get(String(item.verifier || '').trim().toLowerCase()) || null,
+                }));
+            }
         },
         async reviewLevelRequest(request, status) {
             this.error = ''; this.message = ''; this.busy = true;
@@ -1618,7 +1628,13 @@ export default {
             this.loading = true;
             const { data, error } = await supabase.from('snagd_submissions').select('*').in('status', ['pending', 'under_review', 'needs_info']).order('created_at', { ascending: true });
             if (error) this.error = error.message;
-            else this.submissions = data || [];
+            else {
+                const { byName } = await fetchPlayerProfiles();
+                this.submissions = (data || []).map(item => ({
+                    ...item,
+                    playerProfile: byName.get(String(item.username || '').trim().toLowerCase()) || null,
+                }));
+            }
             this.loading = false;
         },
         async addLevel() {

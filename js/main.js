@@ -1,5 +1,5 @@
 import { store } from './store.js?v=snagd-theme-switch-20261202';
-import routes from './routes.js?v=editable-player-display-name-20261203b';
+import routes from './routes.js?v=global-player-identities-20261204';
 import { supabase, authRecoveryReady } from './supabase.js?v=discord-oauth-20261203';
 import PlayerIdentity from './components/PlayerIdentity.js?v=global-player-identities-20261204';
 

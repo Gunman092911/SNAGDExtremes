@@ -1,4 +1,4 @@
-import { fetchLeaderboard } from '../content.js?v=editable-player-display-name-20261203';
+import { fetchLeaderboard } from '../content.js?v=global-player-identities-20261204';
 import { localize } from '../util.js';
 import { countryFlagUrl, countryName } from '../countries.js?v=country-ownership-display-fix-20261203';
 
@@ -35,16 +35,18 @@ export default {
                                 <p class="type-label-lg">{{ localize(ientry.total) }}</p>
                             </td>
                             <td class="user" :class="{ 'active': selected == i }">
-                                <button @click="selected = i">
-                                    <span class="type-label-lg">{{ ientry.user }}</span><img v-if="ientry.countryCode" class="country-flag-image" :src="countryFlagUrl(ientry.countryCode)" :alt="countryName(ientry.countryCode)" :title="countryName(ientry.countryCode)">
-                                </button>
+                                <div class="leaderboard-player-identity-cell">
+                                    <PlayerIdentity :username="ientry.username" :display-name="ientry.user" :avatar-url="ientry.avatarUrl" :avatar-decoration-url="ientry.avatarDecorationUrl" size="medium" />
+                                    <button class="leaderboard-player-stats-button" type="button" @click="selected = i" :aria-label="'Show leaderboard details for ' + ientry.user">Stats</button>
+                                    <img v-if="ientry.countryCode" class="country-flag-image" :src="countryFlagUrl(ientry.countryCode)" :alt="countryName(ientry.countryCode)" :title="countryName(ientry.countryCode)">
+                                </div>
                             </td>
                         </tr>
                     </table>
                 </div>
                 <div class="player-container">
                     <div class="player">
-                        <h1>#{{ selected + 1 }} {{ entry.user }} <img v-if="entry.countryCode" class="country-flag-image" :src="countryFlagUrl(entry.countryCode)" :alt="countryName(entry.countryCode)" :title="countryName(entry.countryCode)"></h1>
+                        <h1 class="leaderboard-selected-player"><span>#{{ selected + 1 }}</span><PlayerIdentity :username="entry.username" :display-name="entry.user" :avatar-url="entry.avatarUrl" :avatar-decoration-url="entry.avatarDecorationUrl" size="large" /><img v-if="entry.countryCode" class="country-flag-image" :src="countryFlagUrl(entry.countryCode)" :alt="countryName(entry.countryCode)" :title="countryName(entry.countryCode)"></h1>
                         <h3>{{ entry.total }}</h3>
                         <h2 v-if="entry.verified.length > 0">Verified ({{ entry.verified.length}})</h2>
                         <table class="table">
