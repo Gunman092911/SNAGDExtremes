@@ -887,3 +887,52 @@ main.qol-page .qol-record-search {
         width: calc(100% - 1.6rem);
     }
 }
+
+
+/* Remove decorative double borders and focus outlines from search controls.
+   The search field itself remains fully usable; the surrounding page layout
+   supplies its spacing instead of nested bordered rectangles. */
+.page-list .level-search,
+.submission-level-search,
+main.qol-page .qol-search,
+main.qol-page .qol-record-search {
+    border: 0 !important;
+    outline: 0 !important;
+    box-shadow: none !important;
+    background: transparent !important;
+}
+
+.page-list .level-search:focus-within,
+.submission-level-search:focus-within,
+main.qol-page .qol-search:focus-within,
+main.qol-page .qol-record-search:focus-within {
+    border: 0 !important;
+    outline: 0 !important;
+    box-shadow: none !important;
+}
+
+.page-list .level-search input,
+.submission-level-search input,
+main.qol-page .qol-search input,
+main.qol-page .qol-record-search input,
+input[type="search"] {
+    border: 0 !important;
+    outline: 0 !important;
+    box-shadow: none !important;
+    background: transparent !important;
+}
+
+.page-list .level-search input:focus,
+.page-list .level-search input:focus-visible,
+.submission-level-search input:focus,
+.submission-level-search input:focus-visible,
+main.qol-page .qol-search input:focus,
+main.qol-page .qol-search input:focus-visible,
+main.qol-page .qol-record-search input:focus,
+main.qol-page .qol-record-search input:focus-visible,
+input[type="search"]:focus,
+input[type="search"]:focus-visible {
+    border: 0 !important;
+    outline: 0 !important;
+    box-shadow: none !important;
+}
