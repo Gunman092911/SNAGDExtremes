@@ -1056,8 +1056,8 @@ export default {
                     const name = normalizeName(item.name ?? item.title ?? item.level_name);
                     if (name) rankByName.set(name, rank);
                 }
-                if (!rankById.size && !rankByName.size) {
-                    throw new Error('AREDL did not return any recognizable level placements.');
+                if (!rankById.size) {
+                    throw new Error('AREDL did not return usable Geometry Dash IDs for exact coverage matching.');
                 }
                 this.orderedLevels = this.orderedLevels.map(level => {
                     const gameId = String(level.id);
