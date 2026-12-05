@@ -85,7 +85,7 @@ export default {
                                 </article>
                                 <article class="admin-statistics-insight">
                                     <span>AREDL COVERAGE</span><strong>{{ formatStatisticsNumber(statisticsMetrics.aredlRated) }}</strong>
-                                    <small>{{ statisticsMetrics.aredlRated === null ? 'Live AREDL data unavailable' : 'Levels matched to current AREDL rankings' }}</small>
+                                    <small>{{ statisticsMetrics.aredlRated === null ? 'Live AREDL data unavailable' : 'Matched to AREDL by Geometry Dash ID' }}</small>
                                     <div class="admin-statistics-track"><i :style="{ width: statisticsMetrics.levels ? (statisticsMetrics.aredlRated / statisticsMetrics.levels * 100) + '%' : '0%' }"></i></div>
                                 </article>
                             </div>
@@ -93,7 +93,7 @@ export default {
                             <div class="admin-statistics-panels">
                                 <section class="admin-statistics-panel admin-statistics-history">
                                     <div class="admin-statistics-panel-heading">
-                                        <div><span class="admin-eyebrow">LIST HISTORY</span><h3>Activity over time</h3><p>Daily snapshots saved by the staff dashboard.</p></div>
+                                        <div><span class="admin-eyebrow">LIST HISTORY</span><h3>List totals over time</h3><p>Daily saved list snapshots · latest 14 entries.</p></div>
                                         <div class="admin-statistics-chart-tabs" role="group" aria-label="Choose chart metric">
                                             <button type="button" :class="{ active: statisticsTrendMetric === 'victories' }" @click="setStatisticsTrendMetric('victories')">Completions</button>
                                             <button type="button" :class="{ active: statisticsTrendMetric === 'records' }" @click="setStatisticsTrendMetric('records')">Records</button>
@@ -118,7 +118,7 @@ export default {
 
                                 <section class="admin-statistics-panel">
                                     <div class="admin-statistics-panel-heading">
-                                        <div><span class="admin-eyebrow">LEVELS</span><h3>Most completed levels</h3><p>Ranked by approved 100% records.</p></div>
+                                        <div><span class="admin-eyebrow">LEVELS</span><h3>Most completed levels</h3><p>Ranked by listed 100% records.</p></div>
                                     </div>
                                     <div v-if="statisticsTopLevels.length" class="admin-statistics-ranked-list">
                                         <div v-for="(item, index) in statisticsTopLevels" :key="item.path" class="admin-statistics-ranked-item">
@@ -150,7 +150,7 @@ export default {
                                     <p v-else class="admin-statistics-panel-empty">Leaderboard data will appear after it loads.</p>
                                 </section>
                             </div>
-                            <p class="admin-statistics-footnote">Counts are calculated from the current public list and its records. Player totals use the same scoring formula as the public leaderboard. Historical charts begin with the first saved snapshot.</p>
+                            <p class="admin-statistics-footnote">Counts use the same post-approval, post-removal list data as the public pages. Record holders are unique listed record usernames; leaderboard rankings include verifier points. Historical charts show saved list totals, not daily additions.</p>
                         </template>
                     </section>
                     <section v-if="activeAdminTab === 'player-signups'" class="admin-section admin-player-signups">
@@ -533,7 +533,7 @@ export default {
                 mainLevels: Math.min(levels.length, 75),
                 legacyLevels: Math.max(0, levels.length - 75),
                 aredlRated: this.aredlRanksAvailable
-                    ? levels.filter(level => Number(level.aredlRank) > 0).length
+                    ? levels.filter(level => level.aredlMatchedById === true).length
                     : null,
             };
         },
@@ -543,7 +543,7 @@ export default {
                 { key: 'levels', label: 'Listed levels', value: this.statisticsAnimated.levels, detail: 'Current public placements' },
                 { key: 'players', label: 'Record holders', value: this.statisticsAnimated.players, detail: 'Unique usernames with listed records' },
                 { key: 'records', label: 'Total records', value: this.statisticsAnimated.records, detail: 'Completions and progress' },
-                { key: 'victories', label: 'Completions', value: this.statisticsAnimated.victories, detail: 'Approved 100% records' },
+                { key: 'victories', label: 'Completions', value: this.statisticsAnimated.victories, detail: '100% records on public levels' },
                 { key: 'creators', label: 'Credited creators', value: this.statisticsAnimated.creators, detail: 'Unique creator credits' },
                 { key: 'verifiers', label: 'Verifiers', value: this.statisticsAnimated.verifiers, detail: 'Unique level verifiers' },
             ].map(card => ({ ...card, target: metrics[card.key] || 0 }));
@@ -1059,10 +1059,16 @@ export default {
                 if (!rankById.size && !rankByName.size) {
                     throw new Error('AREDL did not return any recognizable level placements.');
                 }
-                this.orderedLevels = this.orderedLevels.map(level => ({
-                    ...level,
-                    aredlRank: rankById.get(String(level.id)) ?? rankByName.get(normalizeName(level.name)) ?? null,
-                }));
+                this.orderedLevels = this.orderedLevels.map(level => {
+                    const gameId = String(level.id);
+                    return {
+                        ...level,
+                        aredlRank: rankById.get(gameId) ?? rankByName.get(normalizeName(level.name)) ?? null,
+                        // Coverage totals only count exact Geometry Dash ID matches;
+                        // display-only name fallbacks must not inflate the statistic.
+                        aredlMatchedById: rankById.has(gameId),
+                    };
+                });
                 this.aredlRanksAvailable = true;
             } catch (error) {
                 this.aredlRanksAvailable = false;
