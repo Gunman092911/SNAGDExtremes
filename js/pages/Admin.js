@@ -1,6 +1,6 @@
 import { supabase } from '../supabase.js?v=snagd-list-script-repair-20261130';
 import { store } from '../store.js?v=snagd-theme-switch-20261202';
-import { fetchList, fetchLeaderboard, LOCKED_PLACEMENT_KEYS, LOCKED_PLACEMENT_POSITIONS, isPlacementLockedPath } from '../content.js?v=editable-player-display-name-20261203';
+import { fetchList, fetchLeaderboard, LOCKED_PLACEMENT_KEYS, LOCKED_PLACEMENT_POSITIONS, isPlacementLockedPath } from '../content.js?v=snagd-aredl-creator-refresh-20261204-new-levels';
 import { COUNTRIES, countryFlagUrl, countryName } from '../countries.js?v=country-ownership-display-fix-20261203';
 
 export default {
@@ -23,6 +23,7 @@ export default {
                         <aside class="admin-sidebar" aria-label="Admin sections">
                             <div class="admin-sidebar-label">WORKSPACE</div>
                             <button type="button" :class="{ active: activeAdminTab === 'overview' }" @click="activeAdminTab = 'overview'"><span>⌂</span> Overview</button>
+                            <button type="button" :class="{ active: activeAdminTab === 'statistics' }" @click="activeAdminTab = 'statistics'; loadStatistics()"><span>▥</span> Statistics</button>
                             <button type="button" :class="{ active: activeAdminTab === 'levels' }" @click="activeAdminTab = 'levels'"><span>▤</span> Levels <em>{{ orderedLevels.length }}</em></button>
                             <button type="button" :class="{ active: activeAdminTab === 'leaderboard' }" @click="activeAdminTab = 'leaderboard'; loadLeaderboardNames()"><span>♙</span> Leaderboard names <em>{{ leaderboardNameRows.length }}</em></button>
                             <button type="button" :class="{ active: activeAdminTab === 'player-signups' }" @click="activeAdminTab = 'player-signups'; loadPlayerSignups()"><span>＋</span> Player signups <em v-if="playerSignups.filter(item => item.status === 'pending').length">{{ playerSignups.filter(item => item.status === 'pending').length }}</em></button>
@@ -44,7 +45,114 @@ export default {
                                 </div>
                                 <div class="admin-quick-panel"><div><span class="admin-eyebrow">QUICK ACTIONS</span><h3>Jump back into managing SNAGD</h3></div><div class="admin-quick-actions"><button class="btn" @click="activeAdminTab = 'submissions'">Review submissions</button><button class="btn btn-secondary" @click="activeAdminTab = 'levels'">Manage levels</button></div></div>
                             </section>
-                    <section v-if="activeAdminTab === 'player-signups'" class="admin-section admin-player-signups">
+
+                    <section v-if="activeAdminTab === 'statistics'" class="admin-section admin-statistics">
+                        <div class="admin-page-heading admin-statistics-heading">
+                            <div>
+                                <span class="admin-eyebrow">SNALIST ANALYTICS</span>
+                                <h2>Statistics</h2>
+                                <p class="submission-intro">A live overview of levels, player activity, completions, and list growth.</p>
+                            </div>
+                            <div class="admin-statistics-heading-actions">
+                                <span v-if="statisticsRefreshedAt" class="admin-section-chip">UPDATED {{ new Date(statisticsRefreshedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) }}</span>
+                                <button class="btn btn-secondary" type="button" @click="loadStatistics(true)" :disabled="statisticsLoading || levelsLoading">{{ statisticsLoading ? 'Refreshing...' : 'Refresh statistics' }}</button>
+                            </div>
+                        </div>
+                        <p v-if="statisticsError" class="submission-error">{{ statisticsError }}</p>
+                        <p v-if="statisticsLoading && !statisticsRefreshedAt" class="submission-intro admin-statistics-loading">Calculating live SNALIST statistics...</p>
+                        <template v-else>
+                            <div class="admin-stat-grid admin-statistics-grid">
+                                <article v-for="(card, index) in statisticsCards" :key="card.key" class="admin-stat-card admin-statistics-stat-card" :style="{ '--stat-order': index }">
+                                    <div class="admin-statistics-stat-copy">
+                                        <span>{{ card.label }}</span>
+                                        <small>{{ card.detail }}</small>
+                                    </div>
+                                    <strong>{{ formatStatisticsNumber(card.value) }}</strong>
+                                </article>
+                            </div>
+
+                            <div class="admin-statistics-insight-row">
+                                <article class="admin-statistics-insight">
+                                    <span>MAIN LIST</span><strong>{{ formatStatisticsNumber(statisticsMetrics.mainLevels) }}</strong>
+                                    <small>Placements #1–75</small>
+                                    <div class="admin-statistics-track"><i :style="{ width: statisticsMetrics.levels ? (statisticsMetrics.mainLevels / statisticsMetrics.levels * 100) + '%' : '0%' }"></i></div>
+                                </article>
+                                <article class="admin-statistics-insight">
+                                    <span>LEGACY LIST</span><strong>{{ formatStatisticsNumber(statisticsMetrics.legacyLevels) }}</strong>
+                                    <small>Placements #76 and below</small>
+                                    <div class="admin-statistics-track"><i :style="{ width: statisticsMetrics.levels ? (statisticsMetrics.legacyLevels / statisticsMetrics.levels * 100) + '%' : '0%' }"></i></div>
+                                </article>
+                                <article class="admin-statistics-insight">
+                                    <span>AREDL COVERAGE</span><strong>{{ formatStatisticsNumber(statisticsMetrics.aredlRated) }}</strong>
+                                    <small>Levels matched to AREDL</small>
+                                    <div class="admin-statistics-track"><i :style="{ width: statisticsMetrics.levels ? (statisticsMetrics.aredlRated / statisticsMetrics.levels * 100) + '%' : '0%' }"></i></div>
+                                </article>
+                            </div>
+
+                            <div class="admin-statistics-panels">
+                                <section class="admin-statistics-panel admin-statistics-history">
+                                    <div class="admin-statistics-panel-heading">
+                                        <div><span class="admin-eyebrow">LIST HISTORY</span><h3>Activity over time</h3><p>Daily snapshots saved by the staff dashboard.</p></div>
+                                        <div class="admin-statistics-chart-tabs" role="group" aria-label="Choose chart metric">
+                                            <button type="button" :class="{ active: statisticsTrendMetric === 'victories' }" @click="setStatisticsTrendMetric('victories')">Completions</button>
+                                            <button type="button" :class="{ active: statisticsTrendMetric === 'records' }" @click="setStatisticsTrendMetric('records')">Records</button>
+                                            <button type="button" :class="{ active: statisticsTrendMetric === 'levels' }" @click="setStatisticsTrendMetric('levels')">Levels</button>
+                                        </div>
+                                    </div>
+                                    <div v-if="statisticsTrendBars.length" class="admin-statistics-chart" :key="statisticsTrendMetric + '-' + statisticsAnimationKey">
+                                        <div class="admin-statistics-chart-bars">
+                                            <div v-for="point in statisticsTrendBars" :key="point.date" class="admin-statistics-chart-column" :title="point.fullDate + ': ' + formatStatisticsNumber(point.value)">
+                                                <strong>{{ formatStatisticsNumber(point.value) }}</strong>
+                                                <div class="admin-statistics-chart-track"><i :style="{ height: statisticsChartReady ? point.height + '%' : '0%' }"></i></div>
+                                                <small>{{ point.label }}</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div v-else class="admin-statistics-empty-chart">
+                                        <span>▥</span><strong>History is building</strong>
+                                        <p>Daily activity bars will appear as SNALIST snapshots accumulate. Snapshots are saved automatically when staff load the list.</p>
+                                    </div>
+                                    <p v-if="statisticsHistoryError" class="admin-statistics-note">{{ statisticsHistoryError }}</p>
+                                </section>
+
+                                <section class="admin-statistics-panel">
+                                    <div class="admin-statistics-panel-heading">
+                                        <div><span class="admin-eyebrow">LEVELS</span><h3>Most completed levels</h3><p>Ranked by approved 100% records.</p></div>
+                                    </div>
+                                    <div v-if="statisticsTopLevels.length" class="admin-statistics-ranked-list">
+                                        <div v-for="(item, index) in statisticsTopLevels" :key="item.path" class="admin-statistics-ranked-item">
+                                            <span class="admin-statistics-rank">{{ index + 1 }}</span>
+                                            <div class="admin-statistics-ranked-copy">
+                                                <strong>{{ item.name }}</strong>
+                                                <div class="admin-statistics-ranked-track"><i :style="{ width: statisticsChartReady ? item.barWidth + '%' : '0%' }"></i></div>
+                                            </div>
+                                            <b>{{ formatStatisticsNumber(item.victories) }}</b>
+                                        </div>
+                                    </div>
+                                    <p v-else class="admin-statistics-panel-empty">No completion records are currently listed.</p>
+                                </section>
+
+                                <section class="admin-statistics-panel">
+                                    <div class="admin-statistics-panel-heading">
+                                        <div><span class="admin-eyebrow">COMMUNITY</span><h3>Top leaderboard players</h3><p>Sorted using the public SNALIST point formula.</p></div>
+                                    </div>
+                                    <div v-if="statisticsTopPlayers.length" class="admin-statistics-ranked-list">
+                                        <div v-for="(player, index) in statisticsTopPlayers" :key="player.username" class="admin-statistics-ranked-item admin-statistics-player-item">
+                                            <span class="admin-statistics-rank">{{ index + 1 }}</span>
+                                            <div class="admin-statistics-ranked-copy">
+                                                <strong>{{ player.user || player.username }}</strong>
+                                                <small>{{ player.completed?.length || 0 }} completions · {{ formatStatisticsNumber(player.total) }} points</small>
+                                            </div>
+                                            <b>{{ formatStatisticsNumber(player.total) }}</b>
+                                        </div>
+                                    </div>
+                                    <p v-else class="admin-statistics-panel-empty">Leaderboard data will appear after it loads.</p>
+                                </section>
+                            </div>
+                            <p class="admin-statistics-footnote">Counts are calculated from the current public list and its records. Player totals use the same scoring formula as the public leaderboard. Historical charts begin with the first saved snapshot.</p>
+                        </template>
+                    </section>
+                    <section v-if="activeAdminTab === 'player-signups' class="admin-section admin-player-signups">
                         <div class="admin-page-heading">
                             <div><span class="admin-eyebrow">PLAYER ACCOUNTS</span><h2>Discord Player Signups</h2><p class="submission-intro">New Discord accounts appear here. Match each person to their existing leaderboard name to keep all of their old records together. This does not grant staff access.</p></div>
                             <span class="admin-section-chip">{{ playerSignups.filter(item => item.status === 'pending').length }} PENDING</span>
@@ -307,6 +415,11 @@ export default {
         levelsLoading: false, levelLoadError: '',
         personalNameDraft: '', personalAvatarDraft: '', personalCountryDraft: '', countries: COUNTRIES, personalAvatarPreviewError: false,
         leaderboardNameRows: [], leaderboardNameSearch: '', leaderboardNamesLoading: false,
+        statisticsLoading: false, statisticsError: '', statisticsHistoryError: '',
+        statisticsSnapshots: [], statisticsTopPlayers: [], statisticsRefreshedAt: '',
+        statisticsTrendMetric: 'victories', statisticsChartReady: false, statisticsAnimationKey: 0,
+        statisticsAnimated: { levels: 0, players: 0, records: 0, victories: 0, creators: 0, verifiers: 0 },
+        statisticsAnimationFrame: null,
         originalOrder: [], movedLevelPaths: [],
         dragIndex: null, dragOverIndex: null,
         recordDragIndex: null, recordDragOverIndex: null, recordOrderDirty: false,
@@ -356,6 +469,9 @@ export default {
     },
     beforeUnmount() {
         this.authSubscription?.data?.subscription?.unsubscribe();
+        if (this.statisticsAnimationFrame && typeof window !== 'undefined') {
+            window.cancelAnimationFrame(this.statisticsAnimationFrame);
+        }
     },
     watch: {
         selectedRecordLevel() { this.persistAdminDrafts(); },
@@ -378,9 +494,165 @@ export default {
                 (player.username + ' ' + player.displayName).toLowerCase().includes(query)
             );
         },
+        statisticsMetrics() {
+            const levels = (this.orderedLevels || []).filter(Boolean);
+            const records = levels.flatMap(level => Array.isArray(level.records) ? level.records : []);
+            const validName = value => {
+                const name = String(value || '').trim();
+                return name && !['-', 'n/a', 'unknown'].includes(name.toLowerCase()) ? name : '';
+            };
+            const players = new Set(records.map(record => validName(record.user).toLowerCase()).filter(Boolean));
+            const verifiers = new Set(levels.map(level => validName(level.verifier).toLowerCase()).filter(Boolean));
+            const creators = new Set();
+            for (const level of levels) {
+                let credits = Array.isArray(level.creators) ? level.creators : (level.creators ? [level.creators] : []);
+                credits = credits.flatMap(value => typeof value === 'string' ? value.split(',') : [value]);
+                const names = credits.map(value => validName(typeof value === 'string' ? value : (value?.name || value?.username))).filter(Boolean);
+                if (!names.length && validName(level.author)) names.push(validName(level.author));
+                names.forEach(name => creators.add(name.toLowerCase()));
+            }
+            const victories = records.filter(record => Number(record.percent) >= 100).length;
+            return {
+                levels: levels.length,
+                players: players.size,
+                records: records.length,
+                victories,
+                creators: creators.size,
+                verifiers: verifiers.size,
+                mainLevels: Math.min(levels.length, 75),
+                legacyLevels: Math.max(0, levels.length - 75),
+                aredlRated: levels.filter(level => Number(level.aredlRank) > 0).length,
+            };
+        },
+        statisticsCards() {
+            const metrics = this.statisticsMetrics;
+            return [
+                { key: 'levels', label: 'Listed levels', value: this.statisticsAnimated.levels, detail: 'Current public placements' },
+                { key: 'players', label: 'Unique players', value: this.statisticsAnimated.players, detail: 'Players with listed records' },
+                { key: 'records', label: 'Total records', value: this.statisticsAnimated.records, detail: 'Completions and progress' },
+                { key: 'victories', label: 'Completions', value: this.statisticsAnimated.victories, detail: 'Approved 100% records' },
+                { key: 'creators', label: 'Credited creators', value: this.statisticsAnimated.creators, detail: 'Unique creator credits' },
+                { key: 'verifiers', label: 'Verifiers', value: this.statisticsAnimated.verifiers, detail: 'Unique level verifiers' },
+            ].map(card => ({ ...card, target: metrics[card.key] || 0 }));
+        },
+        statisticsTopLevels() {
+            const rows = (this.orderedLevels || []).filter(Boolean).map((level, index) => ({
+                path: level.path,
+                name: level.name,
+                victories: (level.records || []).filter(record => Number(record.percent) >= 100).length,
+                records: (level.records || []).length,
+                rank: index + 1,
+            })).filter(item => item.victories > 0)
+                .sort((a, b) => b.victories - a.victories || b.records - a.records || a.rank - b.rank)
+                .slice(0, 6);
+            const max = Math.max(1, ...rows.map(item => item.victories));
+            return rows.map(item => ({ ...item, barWidth: item.victories / max * 100 }));
+        },
+        statisticsTrendBars() {
+            const rows = (this.statisticsSnapshots || []).slice().reverse().map(snapshot => {
+                const levels = Array.isArray(snapshot.levels) ? snapshot.levels : [];
+                const value = this.statisticsTrendMetric === 'levels'
+                    ? (Number(snapshot.level_count) || levels.length)
+                    : levels.reduce((sum, level) => sum + (this.statisticsTrendMetric === 'records'
+                        ? (Number(level.records) || 0)
+                        : (Number(level.victors) || 0)), 0);
+                const date = String(snapshot.snapshot_date || '');
+                const stamp = date ? new Date(date + 'T12:00:00') : null;
+                return {
+                    date,
+                    label: stamp && !Number.isNaN(stamp.getTime()) ? stamp.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : date,
+                    fullDate: stamp && !Number.isNaN(stamp.getTime()) ? stamp.toLocaleDateString() : date,
+                    value,
+                };
+            }).filter(item => item.date);
+            const max = Math.max(1, ...rows.map(item => item.value));
+            return rows.map(item => ({ ...item, height: Math.max(5, item.value / max * 100) }));
+        },
     },
     methods: {
         countryFlagUrl, countryName,
+        formatStatisticsNumber(value) {
+            const number = Number(value) || 0;
+            return Math.round(number).toLocaleString();
+        },
+        setStatisticsTrendMetric(metric) {
+            this.statisticsChartReady = false;
+            this.statisticsTrendMetric = metric;
+            this.$nextTick(() => { this.statisticsChartReady = true; });
+        },
+        startStatisticsAnimation() {
+            const metrics = this.statisticsMetrics;
+            const keys = ['levels', 'players', 'records', 'victories', 'creators', 'verifiers'];
+            if (this.statisticsAnimationFrame && typeof window !== 'undefined') {
+                window.cancelAnimationFrame(this.statisticsAnimationFrame);
+            }
+            this.statisticsAnimated = Object.fromEntries(keys.map(key => [key, 0]));
+            const targets = Object.fromEntries(keys.map(key => [key, Number(metrics[key]) || 0]));
+            const reducedMotion = typeof window !== 'undefined'
+                && window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+            if (reducedMotion || typeof window === 'undefined' || !window.requestAnimationFrame) {
+                this.statisticsAnimated = targets;
+                return;
+            }
+            const started = Date.now();
+            const duration = 950;
+            const tick = () => {
+                const progress = Math.min(1, (Date.now() - started) / duration);
+                const eased = 1 - Math.pow(1 - progress, 3);
+                this.statisticsAnimated = Object.fromEntries(keys.map(key => [
+                    key,
+                    Math.round(targets[key] * eased),
+                ]));
+                if (progress < 1) this.statisticsAnimationFrame = window.requestAnimationFrame(tick);
+                else this.statisticsAnimationFrame = null;
+            };
+            this.statisticsAnimationFrame = window.requestAnimationFrame(tick);
+        },
+        async loadStatistics(refreshList = false) {
+            if (this.statisticsLoading) return;
+            this.statisticsLoading = true;
+            this.statisticsError = '';
+            this.statisticsHistoryError = '';
+            this.statisticsChartReady = false;
+            try {
+                if (refreshList || !this.orderedLevels.length) await this.loadLevels();
+                if (!this.orderedLevels.length) throw new Error(this.levelLoadError || 'The public level list could not be loaded.');
+                const [snapshotResult, leaderboardResult] = await Promise.allSettled([
+                    supabase.from('snagd_list_snapshots')
+                        .select('snapshot_date,snapshot_at,level_count,levels')
+                        .order('snapshot_date', { ascending: false })
+                        .limit(14),
+                    fetchLeaderboard(),
+                ]);
+                if (snapshotResult.status === 'fulfilled' && !snapshotResult.value.error) {
+                    this.statisticsSnapshots = snapshotResult.value.data || [];
+                } else {
+                    const reason = snapshotResult.status === 'rejected'
+                        ? snapshotResult.reason
+                        : snapshotResult.value.error;
+                    this.statisticsSnapshots = [];
+                    this.statisticsHistoryError = reason?.message || 'Historical snapshots are not available yet.';
+                }
+                if (leaderboardResult.status === 'fulfilled' && Array.isArray(leaderboardResult.value?.[0])) {
+                    this.statisticsTopPlayers = leaderboardResult.value[0].slice(0, 5);
+                } else {
+                    this.statisticsTopPlayers = [];
+                }
+                this.statisticsRefreshedAt = new Date().toISOString();
+                this.statisticsAnimationKey++;
+                await this.$nextTick();
+                this.startStatisticsAnimation();
+                if (typeof window !== 'undefined' && window.requestAnimationFrame) {
+                    window.requestAnimationFrame(() => { this.statisticsChartReady = true; });
+                } else {
+                    this.statisticsChartReady = true;
+                }
+            } catch (error) {
+                this.statisticsError = error.message || 'Could not calculate SNALIST statistics.';
+            } finally {
+                this.statisticsLoading = false;
+            }
+        },
         async loadLeaderboardNames() {
             this.leaderboardNamesLoading = true;
             try {
