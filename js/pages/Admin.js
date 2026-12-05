@@ -59,6 +59,7 @@ export default {
                             </div>
                         </div>
                         <p v-if="statisticsError" class="submission-error">{{ statisticsError }}</p>
+                        <p v-if="statisticsSourceWarnings.length" class="admin-statistics-data-warning" role="status">Data note: {{ statisticsSourceWarnings.join(' ') }}</p>
                         <p v-if="statisticsLoading && !statisticsRefreshedAt" class="submission-intro admin-statistics-loading">Calculating live SNALIST statistics...</p>
                         <template v-else>
                             <div class="admin-stat-grid admin-statistics-grid">
@@ -84,7 +85,7 @@ export default {
                                 </article>
                                 <article class="admin-statistics-insight">
                                     <span>AREDL COVERAGE</span><strong>{{ formatStatisticsNumber(statisticsMetrics.aredlRated) }}</strong>
-                                    <small>Levels matched to AREDL</small>
+                                    <small>{{ statisticsMetrics.aredlRated === null ? 'Live AREDL data unavailable' : 'Levels matched to current AREDL rankings' }}</small>
                                     <div class="admin-statistics-track"><i :style="{ width: statisticsMetrics.levels ? (statisticsMetrics.aredlRated / statisticsMetrics.levels * 100) + '%' : '0%' }"></i></div>
                                 </article>
                             </div>
@@ -417,6 +418,7 @@ export default {
         leaderboardNameRows: [], leaderboardNameSearch: '', leaderboardNamesLoading: false,
         statisticsLoading: false, statisticsError: '', statisticsHistoryError: '',
         statisticsSnapshots: [], statisticsTopPlayers: [], statisticsRefreshedAt: '',
+        statisticsSourceWarnings: [], listDataWarnings: [], aredlRanksAvailable: false,
         statisticsTrendMetric: 'victories', statisticsChartReady: false, statisticsAnimationKey: 0,
         statisticsAnimated: { levels: 0, players: 0, records: 0, victories: 0, creators: 0, verifiers: 0 },
         statisticsAnimationFrame: null,
@@ -495,23 +497,32 @@ export default {
             );
         },
         statisticsMetrics() {
+            // Use the same live, post-approval/post-removal list consumed by the
+            // public Record Browser and Player Stats Viewer.
             const levels = (this.orderedLevels || []).filter(Boolean);
             const records = levels.flatMap(level => Array.isArray(level.records) ? level.records : []);
-            const validName = value => {
+            const normalizeIdentity = value => String(value || '').trim().toLowerCase();
+            const validCredit = value => {
                 const name = String(value || '').trim();
-                return name && !['-', 'n/a', 'unknown'].includes(name.toLowerCase()) ? name : '';
+                return name && !['-', 'n/a', 'unknown', 'none', 'null'].includes(name.toLowerCase()) ? name : '';
             };
-            const players = new Set(records.map(record => validName(record.user).toLowerCase()).filter(Boolean));
-            const verifiers = new Set(levels.map(level => validName(level.verifier).toLowerCase()).filter(Boolean));
+            // Matches Player Stats Viewer: unique, non-empty record usernames.
+            const players = new Set(records.map(record => normalizeIdentity(record.user)).filter(Boolean));
+            const verifiers = new Set(levels.map(level => validCredit(level.verifier).toLowerCase()).filter(Boolean));
             const creators = new Set();
             for (const level of levels) {
                 let credits = Array.isArray(level.creators) ? level.creators : (level.creators ? [level.creators] : []);
                 credits = credits.flatMap(value => typeof value === 'string' ? value.split(',') : [value]);
-                const names = credits.map(value => validName(typeof value === 'string' ? value : (value?.name || value?.username))).filter(Boolean);
-                if (!names.length && validName(level.author)) names.push(validName(level.author));
+                const names = credits
+                    .map(value => validCredit(typeof value === 'string' ? value : (value?.name || value?.username)))
+                    .filter(Boolean);
+                // The level detail view falls back to author only when no explicit
+                // credited creator names are present.
+                if (!names.length && validCredit(level.author)) names.push(validCredit(level.author));
                 names.forEach(name => creators.add(name.toLowerCase()));
             }
-            const victories = records.filter(record => Number(record.percent) >= 100).length;
+            // Match the leaderboard's Completed bucket: exactly 100 percent.
+            const victories = records.filter(record => Number(record.percent) === 100).length;
             return {
                 levels: levels.length,
                 players: players.size,
@@ -521,14 +532,16 @@ export default {
                 verifiers: verifiers.size,
                 mainLevels: Math.min(levels.length, 75),
                 legacyLevels: Math.max(0, levels.length - 75),
-                aredlRated: levels.filter(level => Number(level.aredlRank) > 0).length,
+                aredlRated: this.aredlRanksAvailable
+                    ? levels.filter(level => Number(level.aredlRank) > 0).length
+                    : null,
             };
         },
         statisticsCards() {
             const metrics = this.statisticsMetrics;
             return [
                 { key: 'levels', label: 'Listed levels', value: this.statisticsAnimated.levels, detail: 'Current public placements' },
-                { key: 'players', label: 'Unique players', value: this.statisticsAnimated.players, detail: 'Players with listed records' },
+                { key: 'players', label: 'Record holders', value: this.statisticsAnimated.players, detail: 'Unique usernames with listed records' },
                 { key: 'records', label: 'Total records', value: this.statisticsAnimated.records, detail: 'Completions and progress' },
                 { key: 'victories', label: 'Completions', value: this.statisticsAnimated.victories, detail: 'Approved 100% records' },
                 { key: 'creators', label: 'Credited creators', value: this.statisticsAnimated.creators, detail: 'Unique creator credits' },
@@ -539,7 +552,7 @@ export default {
             const rows = (this.orderedLevels || []).filter(Boolean).map((level, index) => ({
                 path: level.path,
                 name: level.name,
-                victories: (level.records || []).filter(record => Number(record.percent) >= 100).length,
+                victories: (level.records || []).filter(record => Number(record.percent) === 100).length,
                 records: (level.records || []).length,
                 rank: index + 1,
             })).filter(item => item.victories > 0)
@@ -572,8 +585,9 @@ export default {
     methods: {
         countryFlagUrl, countryName,
         formatStatisticsNumber(value) {
-            const number = Number(value) || 0;
-            return Math.round(number).toLocaleString();
+            if (value === null || value === undefined || value === '') return '—';
+            const number = Number(value);
+            return Number.isFinite(number) ? Math.round(number).toLocaleString() : '—';
         },
         setStatisticsTrendMetric(metric) {
             this.statisticsChartReady = false;
@@ -613,10 +627,20 @@ export default {
             this.statisticsLoading = true;
             this.statisticsError = '';
             this.statisticsHistoryError = '';
+            this.statisticsSourceWarnings = [];
             this.statisticsChartReady = false;
             try {
                 if (refreshList || !this.orderedLevels.length) await this.loadLevels();
+                else {
+                    await this.refreshAredlRanks();
+                    await this.captureSnapshot();
+                }
                 if (!this.orderedLevels.length) throw new Error(this.levelLoadError || 'The public level list could not be loaded.');
+                const sourceWarnings = [...this.listDataWarnings];
+                if (!this.aredlRanksAvailable) {
+                    sourceWarnings.push('Live AREDL rankings could not be refreshed, so AREDL coverage is shown as unavailable.');
+                }
+                if (this.levelLoadError) sourceWarnings.push(this.levelLoadError);
                 const [snapshotResult, leaderboardResult] = await Promise.allSettled([
                     supabase.from('snagd_list_snapshots')
                         .select('snapshot_date,snapshot_at,level_count,levels')
@@ -634,10 +658,16 @@ export default {
                     this.statisticsHistoryError = reason?.message || 'Historical snapshots are not available yet.';
                 }
                 if (leaderboardResult.status === 'fulfilled' && Array.isArray(leaderboardResult.value?.[0])) {
-                    this.statisticsTopPlayers = leaderboardResult.value[0].slice(0, 5);
+                    const [leaderboardRows, skippedLevels] = leaderboardResult.value;
+                    this.statisticsTopPlayers = leaderboardRows.slice(0, 5);
+                    if (Array.isArray(skippedLevels) && skippedLevels.length) {
+                        sourceWarnings.push(`Leaderboard totals skipped ${skippedLevels.length} level(s) that could not be loaded; top-player rankings may be incomplete.`);
+                    }
                 } else {
                     this.statisticsTopPlayers = [];
+                    sourceWarnings.push('The public leaderboard could not be refreshed, so top-player rankings are unavailable.');
                 }
+                this.statisticsSourceWarnings = [...new Set(sourceWarnings)];
                 this.statisticsRefreshedAt = new Date().toISOString();
                 this.statisticsAnimationKey++;
                 await this.$nextTick();
@@ -975,6 +1005,10 @@ export default {
         },
         async captureSnapshot() {
             if (!this.user || !this.orderedLevels.length) return;
+            if (this.listDataWarnings.length) {
+                console.warn('Skipping the daily SNALIST snapshot because one or more level files failed to load.');
+                return;
+            }
             const now = new Date();
             const snapshotDate = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, '0'), String(now.getDate()).padStart(2, '0')].join('-');
             const levels = this.orderedLevels.map((level, index) => ({
@@ -983,7 +1017,7 @@ export default {
                 rank: index + 1,
                 aredlRank: Number(level.aredlRank) || null,
                 idlRank: Number(level.idlRank) || null,
-                victors: (level.records || []).filter(record => Number(record.percent) >= 100).length,
+                victors: (level.records || []).filter(record => Number(record.percent) === 100).length,
                 records: (level.records || []).length,
             }));
             const { error } = await supabase.from('snagd_list_snapshots').upsert({
@@ -998,6 +1032,7 @@ export default {
             }
         },
         async refreshAredlRanks() {
+            this.aredlRanksAvailable = false;
             try {
                 const response = await fetch('https://api.aredl.net/v2/api/aredl/levels', {
                     headers: { Accept: 'application/json' },
@@ -1021,11 +1056,16 @@ export default {
                     const name = normalizeName(item.name ?? item.title ?? item.level_name);
                     if (name) rankByName.set(name, rank);
                 }
+                if (!rankById.size && !rankByName.size) {
+                    throw new Error('AREDL did not return any recognizable level placements.');
+                }
                 this.orderedLevels = this.orderedLevels.map(level => ({
                     ...level,
                     aredlRank: rankById.get(String(level.id)) ?? rankByName.get(normalizeName(level.name)) ?? null,
                 }));
+                this.aredlRanksAvailable = true;
             } catch (error) {
+                this.aredlRanksAvailable = false;
                 console.warn('Could not refresh admin AREDL placements:', error);
             }
         },
@@ -1076,7 +1116,16 @@ export default {
         },
         async loadOrder() {
             const list = await fetchList();
-            this.orderedLevels = (list || []).filter(([level]) => !!level).map(([level]) => ({ ...level, moveTo: null }));
+            if (!Array.isArray(list)) {
+                this.listDataWarnings = ['The public level list could not be loaded; statistics cannot be treated as complete.'];
+                this.orderedLevels = [];
+            } else {
+                const failedFiles = list.filter(entry => !entry?.[0] && entry?.[1]).length;
+                this.listDataWarnings = failedFiles
+                    ? [`${failedFiles} level file(s) failed to load; level and record totals may be incomplete.`]
+                    : [];
+                this.orderedLevels = list.filter(([level]) => !!level).map(([level]) => ({ ...level, moveTo: null }));
+            }
             this.originalOrder = this.orderedLevels.map(level => level.path);
             this.movedLevelPaths = [];
             if (!this.selectedVerifierLevel && this.orderedLevels.length) {

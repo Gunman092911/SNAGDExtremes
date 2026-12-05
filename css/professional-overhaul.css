@@ -988,3 +988,16 @@ input[type="search"]:focus-visible {
 @media(max-width:900px) { .admin-statistics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-statistics-insight-row{grid-template-columns:1fr 1fr} }
 @media(max-width:650px) { .admin-statistics-grid,.admin-statistics-insight-row,.admin-statistics-panels{grid-template-columns:1fr}.admin-statistics-history{grid-column:auto}.admin-statistics-heading-actions{width:100%;justify-content:space-between}.admin-statistics-chart-column{grid-template-rows:1rem minmax(4rem,1fr) 1rem;height:10rem}.admin-statistics-chart-bars{min-height:10rem}.admin-statistics-chart-column>small{font-size:.52rem} }
 @media(prefers-reduced-motion:reduce) { .admin-statistics-stat-card,.admin-statistics-panel,.admin-statistics-ranked-item{animation:none}.admin-statistics-track i,.admin-statistics-ranked-track i,.admin-statistics-chart-track i,.admin-statistics-chart-tabs button{transition:none} }
+
+
+/* Make statistics data-quality notes visible without presenting partial totals as exact. */
+.admin-statistics-data-warning {
+    margin: 0 0 1rem;
+    padding: .8rem .95rem;
+    border: 1px solid color-mix(in srgb, #c58b27 30%, transparent);
+    border-radius: .7rem;
+    background: color-mix(in srgb, #c58b27 8%, var(--color-background));
+    color: var(--color-on-background);
+    font-size: .76rem;
+    line-height: 1.55;
+}
