@@ -178,3 +178,92 @@
         flex-wrap: wrap;
     }
 }
+
+
+/* Compact leaderboard density: keep the classic two-panel layout, but remove
+   oversized row padding and nested scroll areas so substantially more fits
+   in the viewport at once. */
+.page-leaderboard {
+    align-items: start;
+    column-gap: 1.25rem;
+}
+.page-leaderboard > div {
+    overflow: visible;
+    min-width: 0;
+}
+.page-leaderboard .board-container,
+.page-leaderboard .player-container {
+    padding-block: .5rem;
+}
+.page-leaderboard .board-container {
+    padding-inline: .35rem;
+}
+.page-leaderboard .board .rank {
+    padding: .2rem .35rem .2rem 0;
+    white-space: nowrap;
+}
+.page-leaderboard .board .total {
+    padding: .2rem .45rem;
+    white-space: nowrap;
+}
+.page-leaderboard .board .rank p,
+.page-leaderboard .board .total p {
+    margin: 0;
+    font-size: .78rem;
+    line-height: 1.2;
+}
+.page-leaderboard .board .user .leaderboard-player-identity-cell {
+    min-height: 0;
+    gap: .45rem;
+    padding: .28rem .5rem;
+    border-radius: .35rem;
+}
+.page-leaderboard .board .user .leaderboard-player-identity-cell .snagd-player-identity {
+    gap: .4rem;
+}
+.page-leaderboard .board .user .leaderboard-player-identity-cell .leaderboard-player-stats-button {
+    padding: .18rem .4rem;
+    font-size: .64rem;
+}
+.page-leaderboard .board .leaderboard-trophy {
+    font-size: 1rem;
+}
+.page-leaderboard .player {
+    gap: .7rem;
+    padding-right: .5rem;
+}
+.page-leaderboard .player h1,
+.page-leaderboard .player h2,
+.page-leaderboard .player h3,
+.page-leaderboard .player p {
+    margin-block: .2rem;
+}
+.page-leaderboard .player .table tr td:not(:last-child) {
+    padding-right: .65rem;
+}
+.page-leaderboard .player .table p,
+.page-leaderboard .player .table a {
+    padding-block: .2rem;
+    margin: 0;
+}
+.page-leaderboard .player .table .rank p,
+.page-leaderboard .player .table .score p {
+    font-size: .8rem;
+}
+.page-leaderboard .player .table a {
+    font-size: .9rem;
+}
+.page-leaderboard .leaderboard-selected-player {
+    gap: .55rem;
+    margin: 0;
+}
+@media (max-width: 900px) {
+    .page-leaderboard-container .page-leaderboard {
+        grid-template-columns: minmax(0, 1fr);
+        row-gap: .5rem;
+    }
+    .page-leaderboard .board-container,
+    .page-leaderboard .player-container {
+        padding-block: .35rem;
+    }
+}
