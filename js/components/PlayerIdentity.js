@@ -28,23 +28,26 @@ export default {
         },
     },
     template: `
-        <router-link v-if="routeUsername" class="snagd-player-identity" :class="identityClass"
-            :to="{ name: 'player', params: { username: routeUsername } }"
-            :aria-label="'View ' + label + ' player profile'" :title="'View ' + label + ' player profile'">
-            <span class="snagd-player-identity-avatar" v-if="imageSource && !imageFailed" role="button" tabindex="0" :aria-label="'View full-size profile picture for ' + label" title="View full-size profile picture" @click.stop.prevent="openAvatarPreview" @keydown.enter.stop.prevent="openAvatarPreview" @keydown.space.stop.prevent="openAvatarPreview">
+        <span class="snagd-player-identity" :class="identityClass">
+            <span class="snagd-player-identity-avatar"
+                :class="{ 'snagd-player-identity-avatar--previewable': imageSource && !imageFailed }"
+                :role="imageSource && !imageFailed ? 'button' : null"
+                :tabindex="imageSource && !imageFailed ? 0 : null"
+                :aria-label="imageSource && !imageFailed ? 'View full-size profile picture for ' + label : null"
+                :title="imageSource && !imageFailed ? 'View full-size profile picture' : null"
+                @click.stop.prevent="openAvatarPreview"
+                @keydown.enter.stop.prevent="openAvatarPreview"
+                @keydown.space.stop.prevent="openAvatarPreview">
                 <img v-if="imageSource && !imageFailed" :src="imageSource" alt="" loading="lazy" @error="imageFailed = true">
                 <span v-else class="snagd-player-identity-fallback">{{ initial }}</span>
                 <img v-if="decorationSource" class="snagd-player-identity-decoration" :src="decorationSource" alt="" loading="lazy">
             </span>
-            <span v-if="showName" class="snagd-player-identity-name">{{ label }}</span>
-        </router-link>
-        <span v-else class="snagd-player-identity snagd-player-identity--static" :class="identityClass">
-            <span class="snagd-player-identity-avatar" v-if="imageSource && !imageFailed" role="button" tabindex="0" :aria-label="'View full-size profile picture for ' + label" title="View full-size profile picture" @click.stop.prevent="openAvatarPreview" @keydown.enter.stop.prevent="openAvatarPreview" @keydown.space.stop.prevent="openAvatarPreview">
-                <img v-if="imageSource && !imageFailed" :src="imageSource" alt="" loading="lazy" @error="imageFailed = true">
-                <span v-else class="snagd-player-identity-fallback">{{ initial }}</span>
-                <img v-if="decorationSource" class="snagd-player-identity-decoration" :src="decorationSource" alt="" loading="lazy">
-            </span>
-            <span v-if="showName" class="snagd-player-identity-name">{{ label }}</span>
+            <router-link v-if="showName && routeUsername" class="snagd-player-identity-name-link"
+                :to="{ name: 'player', params: { username: routeUsername } }"
+                :aria-label="'View ' + label + ' player profile" :title="'View ' + label + ' player profile'">
+                <span class="snagd-player-identity-name">{{ label }}</span>
+            </router-link>
+            <span v-else-if="showName" class="snagd-player-identity-name">{{ label }}</span>
         </span>
     `,
 };

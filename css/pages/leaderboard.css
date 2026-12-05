@@ -94,7 +94,7 @@
 }
 
 
-.page-leaderboard .board .user button {
+.page-leaderboard .board .user .leaderboard-player-stats-button {
     display: flex;
     align-items: center;
     gap: 0.65rem;
