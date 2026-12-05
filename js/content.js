@@ -43,6 +43,35 @@ function applyLockedPlacementSlots(levels) {
 
 const dir = './data';
 
+let playerProfilesCachePromise = null;
+let playerProfilesCacheAt = 0;
+const PLAYER_PROFILE_CACHE_MS = 15000;
+
+export async function fetchPlayerProfiles(forceRefresh = false) {
+    if (!forceRefresh && playerProfilesCachePromise && Date.now() - playerProfilesCacheAt < PLAYER_PROFILE_CACHE_MS) return playerProfilesCachePromise;
+    playerProfilesCacheAt = Date.now();
+    playerProfilesCachePromise = (async () => {
+        try {
+            const { data, error } = await supabase.from('snagd_user_profiles')
+                .select('display_name, leaderboard_username, avatar_url, avatar_decoration_url, bio, country_code, banner_url');
+            if (error) throw error;
+            const profiles = data || [];
+            const byName = new Map();
+            for (const profile of profiles) {
+                for (const value of [profile.leaderboard_username, profile.display_name]) {
+                    const key = String(value || '').trim().toLowerCase();
+                    if (key) byName.set(key, profile);
+                }
+            }
+            return { profiles, byName };
+        } catch (error) {
+            console.warn('Could not load public player avatars and profile details:', error.message);
+            return { profiles: [], byName: new Map() };
+        }
+    })();
+    return playerProfilesCachePromise;
+}
+
 // Newly added staff levels live in Supabase rather than data/*.json.
 // Resolve them against AREDL at runtime so a newly added rated level gets
 // its current credited creators without waiting for the next source-data commit.
@@ -366,29 +395,34 @@ export async function fetchList() {
                 console.warn('Could not load custom record order:', error.message);
             }
         }
-        // Add country metadata only from the profile whose display name matches
-        // the player named on the record. Submission ownership is separate: a
-        // user may submit a record for another player, so submission user IDs
-        // must never be used to choose the displayed player's country.
-        try {
-            const { data: profiles, error } = await supabase
-                .from('snagd_user_profiles')
-                .select('display_name, leaderboard_username, country_code')
-                .not('country_code', 'is', null);
-            if (error) throw error;
-            const profileByName = new Map((profiles || []).map(profile => [
-                String(profile.leaderboard_username || profile.display_name || '').trim().toLowerCase(),
-                profile,
-            ]).filter(([name]) => name));
-            for (const [level] of levels) {
-                if (!level) continue;
-                for (const record of level.records || []) {
-                    const profile = profileByName.get(String(record.user || '').trim().toLowerCase());
-                    record.countryCode = profile?.country_code || null;
-                }
+        // Attach profile data to record holders and level credits, including
+        // players who have not selected a country.
+        const { byName: profileByName } = await fetchPlayerProfiles();
+        const normalizeProfileName = value => String(value || '').trim().toLowerCase();
+        for (const [level] of levels) {
+            if (!level) continue;
+            const playerProfiles = {};
+            const rememberProfile = value => {
+                const key = normalizeProfileName(value);
+                if (!key) return null;
+                const profile = profileByName.get(key) || null;
+                if (profile) playerProfiles[key] = profile;
+                return profile;
+            };
+            for (const record of level.records || []) {
+                const profile = rememberProfile(record.user);
+                record.profile = profile;
+                record.displayName = profile?.display_name || String(record.user || '');
+                record.avatarUrl = profile?.avatar_url || '';
+                record.avatarDecorationUrl = profile?.avatar_decoration_url || '';
+                record.countryCode = profile?.country_code || record.countryCode || null;
             }
-        } catch (error) {
-            console.warn('Could not load player country flags:', error.message);
+            const creators = Array.isArray(level.creators) ? level.creators : (level.creators ? [level.creators] : []);
+            for (const creator of creators) rememberProfile(typeof creator === 'string' ? creator : (creator?.global_name || creator?.name || creator?.username));
+            level.authorProfile = rememberProfile(level.author);
+            level.verifierProfile = rememberProfile(level.verifier);
+            level.publisherProfile = rememberProfile(level.publisher || level.author);
+            level.playerProfiles = playerProfiles;
         }
         return levels;
     } catch {
@@ -400,7 +434,12 @@ export async function fetchList() {
 export async function fetchEditors() {
     try {
         const editorsResults = await fetch(`${dir}/_editors.json`);
-        return await editorsResults.json();
+        const editors = await editorsResults.json();
+        const { byName } = await fetchPlayerProfiles();
+        return (editors || []).map(editor => ({
+            ...editor,
+            profile: byName.get(String(editor.name || '').trim().toLowerCase()) || null,
+        }));
     } catch {
         return null;
     }
@@ -425,45 +464,27 @@ export async function fetchLeaderboard() {
         console.warn('Could not load leaderboard display-name overrides:', error.message);
     }
 
-    let profileCountries = new Map();
-    try {
-        const { data, error } = await supabase
-            .from('snagd_user_profiles')
-            .select('display_name, leaderboard_username, country_code')
-            .not('country_code', 'is', null);
-        if (error) throw error;
-        profileCountries = new Map((data || []).map(item => [
-            String(item.leaderboard_username || item.display_name || '').trim().toLowerCase(),
-            item.country_code,
-        ]).filter(([name, countryCode]) => name && countryCode));
-    } catch (error) {
-        console.warn('Could not load player countries for leaderboard:', error.message);
+    const { byName: publicProfiles } = await fetchPlayerProfiles();
+    const profilesFromList = new Map();
+    for (const [level] of list || []) {
+        if (!level) continue;
+        for (const [key, profile] of Object.entries(level.playerProfiles || {})) profilesFromList.set(key, profile);
     }
-
-    let profileDisplayNames = new Map();
-    try {
-        const { data, error } = await supabase
-            .from('snagd_user_profiles')
-            .select('display_name, leaderboard_username')
-            .not('leaderboard_username', 'is', null);
-        if (error) throw error;
-        profileDisplayNames = new Map((data || []).map(item => [
-            String(item.leaderboard_username || '').trim().toLowerCase(),
-            String(item.display_name || '').trim(),
-        ]).filter(([username, displayName]) => username && displayName));
-    } catch (error) {
-        console.warn('Could not load public player display names:', error.message);
-    }
+    const getPublicProfile = key => publicProfiles.get(key) || profilesFromList.get(key) || null;
 
     const getPlayerScores = username => {
         const originalUsername = String(username || '').trim();
         const key = originalUsername.toLowerCase();
         if (!key) return null;
         if (!scoreMap.has(key)) {
+            const profile = getPublicProfile(key);
             scoreMap.set(key, {
                 username: originalUsername,
-                user: nameOverrides.get(key) || profileDisplayNames.get(key) || originalUsername,
-                countryCode: profileCountries.get(key) || null,
+                user: nameOverrides.get(key) || profile?.display_name || originalUsername,
+                countryCode: profile?.country_code || null,
+                avatarUrl: profile?.avatar_url || '',
+                avatarDecorationUrl: profile?.avatar_decoration_url || '',
+                profile,
                 verified: [],
                 completed: [],
                 progressed: [],
@@ -513,6 +534,8 @@ export async function fetchLeaderboard() {
             user: player.user,
             username: player.username,
             countryCode: player.countryCode || null,
+            avatarUrl: player.avatarUrl || '',
+            avatarDecorationUrl: player.avatarDecorationUrl || '',
             total: round(total),
             verified,
             completed,

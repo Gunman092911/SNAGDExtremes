@@ -107,7 +107,7 @@ export default {
                         <span aria-hidden="true">🔒</span>
                         <span><strong>Aquatic Auroras remains safely at the bottom.</strong> Thank you for your understanding.</span>
                     </div>
-                    <LevelAuthors :author="level.author" :creators="level.creators" :verifier="level.verifier" :publisher="level.publisher"></LevelAuthors>
+                    <LevelAuthors :author="level.author" :creators="level.creators" :verifier="level.verifier" :publisher="level.publisher" :profile-map="level.playerProfiles || {}"></LevelAuthors>
                     <iframe class="video" id="videoframe" :src="video" frameborder="0"></iframe>
                     <ul class="stats">
                         <li>
@@ -156,8 +156,9 @@ export default {
                                 <tr class="record">
                                     <td class="percent"><strong>{{ record.percent }}%</strong><small>{{ score(selected + 1, record.percent, level.percentToQualify) }} pts</small></td>
                                     <td class="record-id">{{ record.playerId || record.player_id || record.accountId || record.account_id || '—' }}</td>
-                                    <td class="user"><span class="player-avatar">{{ String(record.user || '?').slice(0, 1).toUpperCase() }}</span>
-                                        <router-link class="type-label-lg" :to="{ name: 'player', params: { username: record.user || '' } }">{{ record.user }}</router-link><img v-if="record.countryCode" class="country-flag-image" :src="countryFlagUrl(record.countryCode)" :alt="countryName(record.countryCode)" :title="countryName(record.countryCode)">
+                                    <td class="user">
+                                        <PlayerIdentity :username="record.user" :display-name="record.displayName" :avatar-url="record.avatarUrl" :avatar-decoration-url="record.avatarDecorationUrl" size="medium" />
+                                        <img v-if="record.countryCode" class="country-flag-image" :src="countryFlagUrl(record.countryCode)" :alt="countryName(record.countryCode)" :title="countryName(record.countryCode)">
                                     </td>
                                     <td><a v-if="record.link" :href="record.link" target="_blank" rel="noopener noreferrer">Watch ↗</a><span v-else>—</span></td>
                                     <td>{{ formatDate(record.createdAt) }}</td>
@@ -198,8 +199,10 @@ export default {
                         <ol class="editors">
                             <li v-for="editor in editors">
                                 <img :src="\`./assets/\${roleIconMap[editor.role]}\${store.dark ? '-dark' : ''}.svg\`" :alt="editor.role">
-                                <a v-if="editor.link" class="type-label-lg link" target="_blank" :href="editor.link">{{ editor.name }}</a>
-                                <p v-else>{{ editor.name }}</p>
+                                <div class="editor-identity">
+                                    <PlayerIdentity :username="editor.name" :profile="editor.profile" size="medium" />
+                                    <a v-if="editor.link" class="editor-channel-link" target="_blank" rel="noopener" :href="editor.link">YouTube ↗</a>
+                                </div>
                             </li>
                         </ol>
                     </template>

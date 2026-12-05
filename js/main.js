@@ -1,6 +1,7 @@
 import { store } from './store.js?v=snagd-theme-switch-20261202';
 import routes from './routes.js?v=editable-player-display-name-20261203b';
 import { supabase, authRecoveryReady } from './supabase.js?v=discord-oauth-20261203';
+import PlayerIdentity from './components/PlayerIdentity.js?v=global-player-identities-20261204';
 
 // Finish exchanging an OAuth or password-recovery code before the app checks auth state.
 await authRecoveryReady;
@@ -16,6 +17,7 @@ const router = VueRouter.createRouter({
 });
 
 app.use(router);
+app.component('PlayerIdentity', PlayerIdentity);
 app.mount('#app');
 
 // Check staff access on startup and whenever the Supabase session changes.
