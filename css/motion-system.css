@@ -1,0 +1,398 @@
+/*
+ * SNALIST motion system
+ * Loaded after the page styles so interactions feel consistent across every tab.
+ * Visual-only: no application state, routing, records, or submission logic is changed.
+ */
+:root {
+    --snagd-motion-ease: cubic-bezier(.2, .75, .25, 1);
+    --snagd-motion-spring: cubic-bezier(.2, .85, .25, 1);
+    --snagd-motion-fast: 140ms;
+    --snagd-motion-control: 190ms;
+    --snagd-motion-panel: 240ms;
+    --snagd-motion-enter: 260ms;
+}
+
+/* Standard interaction timing for controls, links, and navigation. */
+button:not(:disabled),
+a[href],
+summary,
+[role="button"],
+input:not(:disabled),
+select:not(:disabled),
+textarea:not(:disabled) {
+    transition-property: color, background-color, border-color, box-shadow, opacity, filter, transform, outline-color;
+    transition-duration: var(--snagd-motion-control);
+    transition-timing-function: var(--snagd-motion-ease);
+}
+
+button:not(:disabled):active,
+[role="button"]:active {
+    filter: brightness(.97);
+}
+
+a[href] {
+    text-decoration-thickness: from-font;
+    text-underline-offset: .18em;
+    transition-property: color, background-color, border-color, opacity, filter, transform, text-decoration-color;
+}
+
+a[href]:hover {
+    text-decoration-color: currentColor;
+}
+
+button:disabled,
+input:disabled,
+select:disabled,
+textarea:disabled {
+    cursor: not-allowed;
+}
+
+/* The active header tab has a moving underline; hover previews it softly. */
+header .nav .nav__tab {
+    isolation: isolate;
+    transition: color var(--snagd-motion-control) var(--snagd-motion-ease),
+                background-color var(--snagd-motion-control) var(--snagd-motion-ease);
+}
+header .nav .nav__tab::after {
+    content: "";
+    transform: scaleX(0);
+    transform-origin: center;
+    opacity: 0;
+    transition: transform 220ms var(--snagd-motion-spring), opacity 180ms ease;
+}
+header .nav .nav__tab.router-link-active::after {
+    transform: scaleX(1);
+    opacity: 1;
+}
+header .nav .nav__tab:not(.router-link-active):hover::after {
+    transform: scaleX(.42);
+    opacity: .38;
+}
+
+/* Page changes use a shared fade, with a distinct entrance direction per workspace. */
+.tab-fade-enter-active,
+.tab-fade-leave-active {
+    transition:
+        opacity 220ms var(--snagd-motion-ease),
+        transform 240ms var(--snagd-motion-spring),
+        filter 220ms var(--snagd-motion-ease);
+    will-change: opacity, transform, filter;
+}
+.tab-fade-enter-from,
+.tab-fade-leave-to {
+    opacity: 0;
+    filter: blur(2px);
+}
+main.tab-fade-enter-active.page-list,
+main.tab-fade-leave-active.page-list {
+    transition-duration: 230ms, 260ms, 220ms;
+}
+main.tab-fade-enter-from.page-list { transform: translateX(-10px) scale(.996); }
+main.tab-fade-leave-to.page-list { transform: translateX(6px) scale(.998); }
+
+main.tab-fade-enter-active.page-leaderboard-container,
+main.tab-fade-leave-active.page-leaderboard-container {
+    transition-duration: 220ms, 240ms, 200ms;
+}
+main.tab-fade-enter-from.page-leaderboard-container { transform: translateY(11px) scale(.996); }
+main.tab-fade-leave-to.page-leaderboard-container { transform: translateY(-6px) scale(.998); }
+
+main.tab-fade-enter-active.page-roulette,
+main.tab-fade-leave-active.page-roulette {
+    transition-duration: 240ms, 280ms, 220ms;
+}
+main.tab-fade-enter-from.page-roulette { transform: scale(.985); }
+main.tab-fade-leave-to.page-roulette { transform: scale(1.008); }
+
+main.tab-fade-enter-active.submission-page,
+main.tab-fade-leave-active.submission-page {
+    transition-duration: 220ms, 260ms, 220ms;
+}
+main.tab-fade-enter-from.submission-page { transform: translateY(13px); }
+main.tab-fade-leave-to.submission-page { transform: translateY(-7px); }
+main.submission-page:has(.admin-panel).tab-fade-enter-from { transform: translateX(12px); }
+main.submission-page:has(.admin-panel).tab-fade-leave-to { transform: translateX(-7px); }
+
+main.tab-fade-enter-active.qol-page,
+main.tab-fade-leave-active.qol-page {
+    transition-duration: 220ms, 250ms, 220ms;
+}
+main.tab-fade-enter-from.qol-page { transform: translateY(9px) scale(.997); }
+main.tab-fade-leave-to.qol-page { transform: translateY(-5px) scale(.999); }
+
+/* Small reveal for panels that appear conditionally after a user action. */
+@keyframes snagd-panel-reveal {
+    from { opacity: 0; transform: translateY(8px) scale(.995); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes snagd-pop-reveal {
+    from { opacity: 0; transform: translateY(5px) scale(.985); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes snagd-image-reveal {
+    from { opacity: 0; filter: saturate(.82); }
+    to { opacity: 1; filter: saturate(1); }
+}
+@keyframes snagd-dialog-reveal {
+    from { opacity: 0; transform: translateY(12px) scale(.985); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes snagd-backdrop-reveal {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.list-advanced-filters,
+.list-recently-viewed,
+.list-recent-changes,
+.submission-player-match,
+.submission-existing-player-preview,
+.submission-selected-level,
+.submission-request-body,
+.submission-level-load-error,
+.level-settings-editor,
+.admin-level-side-panel,
+.qol-notification-banner,
+.qol-error,
+.qol-success,
+.qol-empty,
+.qol-response-form,
+.qol-account-auth,
+.avatar-crop-tools,
+.snagd-decoration-preview {
+    animation: snagd-panel-reveal var(--snagd-motion-enter) var(--snagd-motion-ease) both;
+}
+
+/* List tab: selection, favorite, detail cards, record rows, and filter surfaces. */
+.page-list .list .level,
+.page-list .level-statistics > div,
+.page-list .placement-history,
+.page-list .interactive-records tbody tr.record,
+.page-list .list-tools,
+.page-list .meta > section,
+.page-list .list-recently-viewed > *,
+.page-list .list-recent-changes > * {
+    transition:
+        background-color var(--snagd-motion-control) var(--snagd-motion-ease),
+        border-color var(--snagd-motion-control) var(--snagd-motion-ease),
+        color var(--snagd-motion-control) var(--snagd-motion-ease),
+        box-shadow var(--snagd-motion-panel) var(--snagd-motion-ease),
+        transform var(--snagd-motion-control) var(--snagd-motion-spring);
+}
+.page-list .list .level:hover {
+    box-shadow: 0 4px 14px color-mix(in srgb, var(--color-primary) 9%, transparent);
+}
+.page-list .interactive-records tbody tr.record:hover {
+    filter: brightness(.985);
+}
+.page-list .level-statistics > div:hover,
+.page-list .placement-history:hover {
+    border-color: color-mix(in srgb, var(--color-primary) 30%, var(--snagd-border));
+}
+.page-list .level-container .level {
+    animation: snagd-panel-reveal 250ms var(--snagd-motion-ease) both;
+}
+
+/* Leaderboard: make row selection and the selected player's details feel connected. */
+.page-leaderboard .board .user .leaderboard-player-identity-cell {
+    transition:
+        background-color 180ms var(--snagd-motion-ease),
+        color 180ms var(--snagd-motion-ease),
+        box-shadow 200ms var(--snagd-motion-ease),
+        transform 180ms var(--snagd-motion-spring);
+}
+.page-leaderboard .board .user .leaderboard-player-identity-cell:hover {
+    box-shadow: 0 3px 12px color-mix(in srgb, var(--color-primary) 10%, transparent);
+}
+.page-leaderboard .player .table tr,
+.page-leaderboard .player .table td,
+.page-leaderboard .player .table a {
+    transition: color 170ms ease, background-color 170ms ease, opacity 170ms ease;
+}
+
+/* Roulette: cards respond with a restrained lift and accent outline. */
+.page-roulette .levels .level,
+.page-roulette .sidebar > *,
+.page-roulette .levels .level .meta,
+.page-roulette .levels .level .actions {
+    transition:
+        border-color var(--snagd-motion-control) var(--snagd-motion-ease),
+        background-color var(--snagd-motion-control) var(--snagd-motion-ease),
+        box-shadow var(--snagd-motion-panel) var(--snagd-motion-ease),
+        transform var(--snagd-motion-control) var(--snagd-motion-spring),
+        opacity var(--snagd-motion-control) ease;
+}
+.page-roulette .levels .level:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 22px color-mix(in srgb, var(--color-primary) 12%, transparent);
+}
+
+/* Submit tab: selectable levels and submission cards get a quick, anchored response. */
+.submission-panel,
+.submission-request-panel,
+.submission-existing-player,
+.submission-level-browser,
+.submission-card,
+.submission-level-option,
+.submission-player-match-option,
+.submission-selected-level,
+.record-sort-card {
+    transition:
+        background-color var(--snagd-motion-control) var(--snagd-motion-ease),
+        border-color var(--snagd-motion-control) var(--snagd-motion-ease),
+        box-shadow var(--snagd-motion-panel) var(--snagd-motion-ease),
+        transform var(--snagd-motion-control) var(--snagd-motion-spring),
+        opacity var(--snagd-motion-control) ease;
+}
+.submission-level-option:hover:not(:disabled),
+.submission-player-match-option:hover,
+.record-sort-card:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 5px 14px color-mix(in srgb, var(--color-primary) 9%, transparent);
+}
+
+/* Admin workspace: sidebar selection, sections, stat cards, and expandable panels. */
+.admin-sidebar button,
+.admin-stat-card,
+.admin-level-card,
+.admin-level-settings-button,
+.admin-level-close,
+.admin-quick-panel,
+.admin-statistics-panel,
+.admin-statistics-ranked-item,
+.admin-statistics-chart-tabs button,
+.admin-player-signup-card,
+.admin-toolbar,
+.settings-segment button {
+    transition:
+        color var(--snagd-motion-control) var(--snagd-motion-ease),
+        background-color var(--snagd-motion-control) var(--snagd-motion-ease),
+        border-color var(--snagd-motion-control) var(--snagd-motion-ease),
+        box-shadow var(--snagd-motion-panel) var(--snagd-motion-ease),
+        transform var(--snagd-motion-control) var(--snagd-motion-spring),
+        opacity var(--snagd-motion-control) ease;
+}
+.admin-content > .admin-section {
+    animation: snagd-panel-reveal var(--snagd-motion-enter) var(--snagd-motion-ease) both;
+}
+.admin-sidebar button:hover,
+.admin-statistics-panel:hover {
+    border-color: color-mix(in srgb, var(--color-primary) 28%, transparent);
+}
+.admin-level-card:hover {
+    box-shadow: 0 6px 18px color-mix(in srgb, var(--color-primary) 8%, transparent);
+}
+
+/* Account and profile pages: stat tiles, public profile records, and art previews. */
+.qol-stat-card,
+.qol-account-card,
+.qol-profile-hero,
+.qol-table-wrap,
+.qol-response-form,
+.snagd-profile-banner,
+.snagd-profile-art-editor,
+.avatar-crop-stage {
+    transition:
+        background-color var(--snagd-motion-control) var(--snagd-motion-ease),
+        border-color var(--snagd-motion-control) var(--snagd-motion-ease),
+        box-shadow var(--snagd-motion-panel) var(--snagd-motion-ease),
+        transform var(--snagd-motion-control) var(--snagd-motion-spring);
+}
+.qol-stat-card:hover,
+.qol-account-card:hover {
+    border-color: color-mix(in srgb, var(--color-primary) 28%, var(--snagd-border));
+    box-shadow: 0 7px 20px color-mix(in srgb, var(--color-primary) 8%, transparent);
+}
+main.qol-page .qol-table tbody tr {
+    transition: background-color 170ms var(--snagd-motion-ease), color 170ms var(--snagd-motion-ease);
+}
+
+/* Profile pictures, flags, thumbnails, and decorations ease in without changing layout. */
+.snagd-player-identity-avatar,
+.snagd-player-identity-avatar__image,
+.snagd-player-identity-decoration,
+.snagd-profile-avatar,
+.snagd-profile-banner img,
+.qol-profile-avatar,
+.country-flag-image,
+.list-profile-avatar,
+.welcome-profile-avatar {
+    transition: opacity 190ms ease, filter 220ms ease, transform 220ms var(--snagd-motion-spring);
+}
+.snagd-player-identity-avatar:hover {
+    transform: scale(1.045);
+}
+.snagd-player-identity-avatar:hover .snagd-player-identity-avatar__image {
+    transform: scale(1.035);
+}
+.snagd-profile-banner img:hover {
+    filter: saturate(1.08);
+}
+
+/* Dialogs and menus arrive softly; existing close/open behavior is unchanged. */
+dialog[open],
+[role="dialog"][aria-modal="true"] {
+    animation: snagd-dialog-reveal 220ms var(--snagd-motion-spring) both;
+}
+dialog::backdrop {
+    animation: snagd-backdrop-reveal 180ms ease both;
+}
+.snagd-avatar-dialog[open] .snagd-avatar-dialog-card {
+    animation: snagd-dialog-reveal 240ms var(--snagd-motion-spring) both;
+}
+header .site-settings[open] .site-settings__menu,
+.nav__more[open] .nav__more-menu {
+    transform-origin: top right;
+    animation: snagd-pop-reveal 190ms var(--snagd-motion-spring) both;
+}
+details > summary .settings-chevron,
+details > summary svg,
+.nav-chevron {
+    transition: transform 190ms var(--snagd-motion-spring), color 160ms ease, opacity 160ms ease;
+}
+
+/* Progress meters keep their existing longer fill animation, but use the same easing. */
+.admin-statistics-track i,
+.admin-statistics-ranked-track i,
+.admin-statistics-chart-track i {
+    transition-timing-function: var(--snagd-motion-spring);
+}
+
+/* Prevent animated controls from feeling bouncy on touch screens. */
+@media (hover: none) {
+    .page-roulette .levels .level:hover,
+    .admin-stat-card:hover,
+    .qol-stat-card:hover,
+    .qol-account-card:hover {
+        transform: none;
+        box-shadow: none;
+    }
+}
+
+/* Reduced motion is respected for both OS preference and the site's own setting. */
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto !important; }
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation: none !important;
+        transition: none !important;
+        scroll-snap-type: none !important;
+    }
+    .tab-fade-enter-active,
+    .tab-fade-leave-active {
+        opacity: 1 !important;
+        filter: none !important;
+        transform: none !important;
+    }
+}
+body.reduce-motion *,
+body.reduce-motion *::before,
+body.reduce-motion *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    transition-delay: 0ms !important;
+}
