@@ -22,6 +22,7 @@ export default {
         loading: true,
         error: '',
         loadRequestId: 0,
+        avatarPreviewOpen: false,
     }),
     computed: {
         points() { return [...this.entries, ...this.verified].reduce((sum, record) => sum + record.points, 0); },
@@ -163,11 +164,11 @@ export default {
                 <div class="qol-public-profile">
                     <div v-if="profile?.banner_url" class="snagd-profile-banner"><img :src="profile.banner_url" alt="Profile banner"></div>
                     <div class="qol-profile-hero">
-                    <PlayerIdentity :username="username" :display-name="displayName" :profile="profile" size="large" :show-name="false" />
+                    <button v-if="profile?.avatar_url" type="button" class="snagd-profile-avatar-preview" @click="avatarPreviewOpen = true" aria-label="View full profile picture"><img :src="profile.avatar_url" :alt="displayName"><img v-if="profile.avatar_decoration_url" class="snagd-profile-avatar-decoration" :src="profile.avatar_decoration_url" alt=""></button><PlayerIdentity v-else :username="username" :display-name="displayName" :profile="profile" size="large" :show-name="false" />
                     <div><span class="qol-eyebrow">SNALIST PLAYER PROFILE</span><h1>{{ displayName || profile?.display_name || username }}<span v-if="subscriberCount !== null"> | {{ subscriberCount.toLocaleString() }} SUBS</span><img v-if="countryCode" class="country-flag-image" :src="countryFlagUrl(countryCode)" :alt="countryName(countryCode)" :title="countryName(countryCode)"></h1><p>Public statistics calculated from currently listed records.</p><p v-if="profile?.bio" class="qol-player-bio">{{ profile.bio }}</p></div>
                     </div>
                 </div>
-                <p v-if="error" class="qol-muted">{{ error }}</p>
+                <div v-if="avatarPreviewOpen" class="snagd-avatar-lightbox" role="dialog" aria-modal="true" @click.self="avatarPreviewOpen = false"><button class="snagd-avatar-lightbox-close" type="button" aria-label="Close image preview" @click="avatarPreviewOpen = false">×</button><div class="snagd-avatar-lightbox-content"><img class="snagd-avatar-lightbox-image" :src="profile.avatar_url" :alt="displayName"><div class="snagd-avatar-lightbox-actions"><a :href="profile.avatar_url" target="_blank" rel="noopener" class="snagd-avatar-lightbox-action">Open original</a><a :href="profile.avatar_url" :download="username + '-avatar'" class="snagd-avatar-lightbox-action">Save image</a></div></div></div><p v-if="error" class="qol-muted">{{ error }}</p>
                 <div class="qol-stat-grid">
                     <article><span>Total points</span><strong>{{ formatPoints(points) }}</strong></article>
                     <article><span>Victories</span><strong>{{ completions.length }}</strong></article>
