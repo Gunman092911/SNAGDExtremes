@@ -120,3 +120,61 @@
  .page-leaderboard-container .page-leaderboard { grid-template-columns: minmax(0, 1fr); }
  .page-leaderboard-container .board-container, .page-leaderboard-container .player-container { grid-column: 1; grid-row: auto; }
 }
+
+
+/* Restore the classic leaderboard row treatment: the whole player cell reads
+   as the selected row, while the avatar/name and Stats remain independent controls. */
+.page-leaderboard .board .user .leaderboard-player-identity-cell {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: .65rem;
+    width: 100%;
+    min-height: 3.35rem;
+    padding: 1rem;
+    border: 0;
+    border-radius: .5rem;
+    background-color: var(--color-background);
+    color: var(--color-on-background);
+    transition: background-color 140ms ease, color 140ms ease;
+}
+.page-leaderboard .board .user .leaderboard-player-identity-cell:hover {
+    background-color: var(--color-background-hover);
+    color: var(--color-on-background-hover);
+}
+.page-leaderboard .board .user.active .leaderboard-player-identity-cell {
+    background-color: var(--color-primary);
+    color: var(--color-on-primary);
+}
+.page-leaderboard .board .user .leaderboard-player-identity-cell .snagd-player-identity {
+    min-width: 0;
+    flex: 1 1 auto;
+}
+.page-leaderboard .board .user .leaderboard-player-identity-cell .snagd-player-identity-name {
+    color: inherit;
+}
+.page-leaderboard .board .user .leaderboard-player-identity-cell .leaderboard-player-stats-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    margin-left: auto;
+    padding: .3rem .55rem;
+    border: 1px solid color-mix(in srgb, currentColor 24%, transparent);
+    border-radius: .4rem;
+    background: transparent;
+    color: inherit;
+    font-size: .68rem;
+    line-height: 1.2;
+    cursor: pointer;
+}
+.page-leaderboard .board .user .leaderboard-player-identity-cell .leaderboard-player-stats-button:hover {
+    background: color-mix(in srgb, currentColor 10%, transparent);
+    color: inherit;
+}
+@media (max-width: 900px) {
+    .page-leaderboard .board .user .leaderboard-player-identity-cell {
+        flex-wrap: wrap;
+    }
+}
