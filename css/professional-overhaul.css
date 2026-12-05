@@ -1338,3 +1338,66 @@ main.page-leaderboard-container .page-leaderboard .board .user.active button.sna
     .snagd-avatar-dialog-card { padding:1.1rem; }
     .snagd-avatar-dialog-avatar { width:min(72vw,18rem); height:min(72vw,18rem); }
 }
+
+
+/* Avatar cleanup: hard-clip the portrait to a true circle and remove decorative outlines. */
+.snagd-player-identity-avatar {
+    outline: none!important;
+    border: 0!important;
+    box-shadow: none!important;
+}
+.snagd-player-identity-avatar:focus,
+.snagd-player-identity-avatar:focus-visible,
+.snagd-player-identity-avatar--previewable:focus-visible {
+    outline: none!important;
+    box-shadow: none!important;
+}
+.snagd-player-identity-avatar::after {
+    content: none!important;
+    display: none!important;
+}
+.snagd-player-identity-avatar__crop {
+    position: absolute!important;
+    inset: 0!important;
+    width: 100%!important;
+    height: 100%!important;
+    overflow: hidden!important;
+    border: 0!important;
+    border-radius: 50%!important;
+    clip-path: circle(50% at 50% 50%)!important;
+    -webkit-clip-path: circle(50% at 50% 50%)!important;
+    isolation: isolate;
+}
+.snagd-player-identity-avatar__image {
+    inset: 0!important;
+    width: 100%!important;
+    height: 100%!important;
+    min-width: 100%!important;
+    min-height: 100%!important;
+    max-width: none!important;
+    max-height: none!important;
+    border: 0!important;
+    border-radius: 0!important;
+    clip-path: circle(50% at 50% 50%)!important;
+    -webkit-clip-path: circle(50% at 50% 50%)!important;
+    object-fit: cover!important;
+    object-position: center!important;
+}
+.snagd-profile-avatar-preview {
+    border: 0!important;
+    outline: none!important;
+    box-shadow: none!important;
+}
+.snagd-profile-avatar-preview > img:first-child {
+    border: 0!important;
+    border-radius: 50%!important;
+    clip-path: circle(50% at 50% 50%)!important;
+    -webkit-clip-path: circle(50% at 50% 50%)!important;
+    object-fit: cover!important;
+}
+.snagd-avatar-dialog-image {
+    border: 0!important;
+}
+.snagd-avatar-dialog-card {
+    border: 0!important;
+}
