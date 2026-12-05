@@ -186,9 +186,12 @@ export default {
                         <p class="type-label-md">Website layout made by <a href="https://tsl.pages.dev/" target="_blank">TheShittyList</a></p>
                     </div>
                     <div v-if="welcomeName" class="sidebar-welcome">
-                        <img v-if="currentUserAvatar" :src="currentUserAvatar" class="welcome-profile-avatar" alt="Your profile picture" @error="currentUserAvatar = ''">
-                        <span v-else class="sidebar-welcome-mark">✦</span>
-                        <span>Welcome, <strong>{{ welcomeName }}</strong></span>
+                        <PlayerIdentity v-if="currentUserLeaderboardName" :username="currentUserLeaderboardName" :display-name="welcomeName" :avatar-url="currentUserAvatar" :avatar-decoration-url="currentUserAvatarDecoration" size="medium" />
+                        <template v-else>
+                            <img v-if="currentUserAvatar" :src="currentUserAvatar" class="welcome-profile-avatar" alt="Your profile picture" @error="currentUserAvatar = ''">
+                            <span v-else class="sidebar-welcome-mark">✦</span>
+                            <span>Welcome, <strong>{{ welcomeName }}</strong></span>
+                        </template>
                     </div>
                     <template v-if="editors">
                         <div class="editors-heading">
@@ -246,6 +249,8 @@ export default {
         errors: [],
         welcomeName: '',
         currentUserAvatar: '',
+        currentUserAvatarDecoration: '',
+        currentUserLeaderboardName: '',
         siteAvatarUrl: '',
         removedRecordsChannel: null,
         aredlRefreshInterval: null,
@@ -351,13 +356,15 @@ export default {
         const signedInUser = sessionData?.session?.user;
         if (signedInUser) {
             const { data: personalProfile } = await supabase.from('snagd_user_profiles')
-                .select('display_name, avatar_url').eq('user_id', signedInUser.id).maybeSingle();
+                .select('display_name, avatar_url, avatar_decoration_url, leaderboard_username').eq('user_id', signedInUser.id).maybeSingle();
             this.welcomeName = personalProfile?.display_name
                 || signedInUser.user_metadata?.full_name
                 || signedInUser.user_metadata?.name
                 || signedInUser.email?.split('@')[0]
                 || 'there';
             this.currentUserAvatar = personalProfile?.avatar_url || '';
+            this.currentUserAvatarDecoration = personalProfile?.avatar_decoration_url || '';
+            this.currentUserLeaderboardName = personalProfile?.leaderboard_username || '';
         }
         if (!profileError) this.siteAvatarUrl = profileData?.avatar_url || '';
 

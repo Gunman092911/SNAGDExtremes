@@ -373,7 +373,7 @@ export default {
                     <p v-else-if="!submissions.length">There are no pending submissions.</p>
                     <article v-for="item in submissions" :key="item.id" class="submission-card">
                         <div>
-                            <h3>{{ item.username }} — {{ item.level_name }}</h3>
+                            <h3 class="admin-submission-player-heading"><PlayerIdentity :username="item.username" :profile="item.playerProfile" size="medium" /> <span>— {{ item.level_name }}</span></h3>
                             <p>{{ item.percent }}%</p>
                             <p><a :href="item.proof_url" target="_blank" rel="noopener">Open video proof</a></p>
                             <p v-if="item.raw_footage_url"><a :href="item.raw_footage_url" target="_blank" rel="noopener">Open raw footage</a></p>
