@@ -1,4 +1,4 @@
-import { supabase } from '../supabase.js?v=snagd-list-script-repair-20261130';
+import { supabase } from '../supabase.js?v=supabase-singleton-20261205';
 import { fetchPlayerProfiles } from '../content.js?v=global-player-identities-20261204';
 
 export default {

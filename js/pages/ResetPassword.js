@@ -1,4 +1,4 @@
-import { supabase, authRecoveryReady } from '../supabase.js?v=snagd-list-script-repair-20261130';
+import { supabase, authRecoveryReady } from '../supabase.js?v=supabase-singleton-20261205';
 
 export default {
     template: `
