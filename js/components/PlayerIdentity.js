@@ -25,12 +25,7 @@ export default {
     methods: {
         openAvatarPreview() {
             if (this.imageSource && !this.imageFailed) {
-                showAvatarPreview(
-                    this.imageSource,
-                    this.label,
-                    this.routeUsername || this.username || 'player',
-                    this.decorationSource,
-                );
+                window.open(this.imageSource, '_blank', 'noopener,noreferrer');
             }
         },
         handleAvatarError() {
