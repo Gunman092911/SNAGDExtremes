@@ -35,9 +35,8 @@ export default {
                                 <p class="type-label-lg">{{ localize(ientry.total) }}</p>
                             </td>
                             <td class="user" :class="{ 'active': selected == i }">
-                                <div class="leaderboard-player-identity-cell">
-                                    <PlayerIdentity :username="ientry.username" :display-name="ientry.user" :avatar-url="ientry.avatarUrl" :avatar-decoration-url="ientry.avatarDecorationUrl" size="medium" />
-                                    <button class="leaderboard-player-stats-button" type="button" @click="selected = i" :aria-label="'Show leaderboard details for ' + ientry.user">Stats</button>
+                                <div class="leaderboard-player-identity-cell" @click="selected = i">
+                                    <PlayerIdentity :username="ientry.username" :display-name="ientry.user" :avatar-url="ientry.avatarUrl" :avatar-decoration-url="ientry.avatarDecorationUrl" size="medium" :show-name="true" />
                                     <img v-if="ientry.countryCode" class="country-flag-image" :src="countryFlagUrl(ientry.countryCode)" :alt="countryName(ientry.countryCode)" :title="countryName(ientry.countryCode)">
                                 </div>
                             </td>
