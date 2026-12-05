@@ -237,8 +237,7 @@ export default {
             <template v-else>
                 <div class="qol-account-card">
                     <div class="qol-profile-hero">
-                        <PlayerIdentity v-if="leaderboardUsername" :username="leaderboardUsername" :display-name="displayName" :avatar-url="avatarUrl" :avatar-decoration-url="avatarDecorationUrl" size="large" />
-                        <div v-else class="snagd-profile-avatar-wrap"><img v-if="avatarUrl" :src="avatarUrl" alt="" class="qol-profile-avatar"><span v-else class="qol-profile-avatar qol-avatar-fallback">{{(displayName||'S').slice(0,1).toUpperCase()}}</span><img v-if="avatarDecorationUrl" :src="avatarDecorationUrl" alt="" class="snagd-avatar-decoration"></div>
+                        <PlayerIdentity :username="leaderboardUsername || ''" :display-name="displayName" :avatar-url="avatarUrl" :avatar-decoration-url="avatarDecorationUrl" size="large" :show-name="false" />
                         <div><span class="qol-eyebrow">SIGNED IN WITH DISCORD</span><h2>{{displayName||'Discord user'}} <img v-if="countryCode" class="country-flag-image" :src="countryFlagUrl(countryCode)" :alt="countryName(countryCode)" :title="countryName(countryCode)"></h2><p>{{signup?.discord_global_name||signup?.discord_username||'Discord account connected'}}</p></div>
                     </div>
                     <section class="snagd-profile-art-editor">

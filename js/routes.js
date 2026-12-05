@@ -10,7 +10,7 @@ import Compare from './pages/Compare.js?v=editable-player-display-name-20261203b
 import Records from './pages/Records.js?v=global-player-identities-20261204';
 import TimeMachine from './pages/TimeMachine.js?v=snagd-list-script-repair-20261130';
 import Changelog from './pages/Changelog.js?v=global-player-identities-20261204';
-import Account from './pages/Account.js?v=global-player-identities-20261204';
+import Account from './pages/Account.js?v=avatar-leaderboard-fix-20261205';
 
 
 export default [

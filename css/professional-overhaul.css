@@ -1083,3 +1083,7 @@ body.snagd-avatar-preview-open { overscroll-behavior:none; }
 .snagd-avatar-lightbox { z-index:2147483000; }
 .snagd-avatar-lightbox-name { color:#fff; font-size:.95rem; font-weight:750; }
 body.snagd-avatar-preview-open { overscroll-behavior:none; }
+
+/* Keep the larger profile and account portraits at their original visual size. */
+.qol-public-profile .snagd-player-identity--large { --snagd-player-avatar-size:5.1rem; }
+.qol-account-card .snagd-player-identity--large { --snagd-player-avatar-size:4.5rem; }
