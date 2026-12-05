@@ -1067,14 +1067,14 @@ input[type="search"]:focus-visible {
 .snagd-avatar-lightbox-close{position:absolute;top:1.1rem;right:1.3rem;width:2.8rem;height:2.8rem;border:0;border-radius:50%;background:rgba(255,255,255,.15);color:#fff;font-size:2rem;cursor:pointer}
 
 
-/* Keep every player portrait circular; crop square source images to fill the frame. */
+/* Circular avatar crops apply to the portrait image only, leaving decorations and rings visible. */
 .snagd-player-identity-avatar,
 .snagd-profile-avatar-wrap .qol-profile-avatar,
 .qol-profile-avatar.snagd-player-avatar,
 .snagd-profile-avatar-preview {
     border-radius:50%!important;
-    overflow:hidden!important;
-    clip-path:circle(50% at 50% 50%);
+    overflow:visible!important;
+    clip-path:none!important;
 }
 .snagd-player-identity-avatar>img:not(.snagd-player-identity-decoration),
 .snagd-profile-avatar-wrap .qol-profile-avatar,
@@ -1083,9 +1083,12 @@ input[type="search"]:focus-visible {
     width:100%!important;
     height:100%!important;
     border-radius:50%!important;
+    clip-path:circle(50% at 50% 50%)!important;
     object-fit:cover!important;
     object-position:center!important;
 }
+.snagd-player-identity-avatar--previewable { cursor:zoom-in; }
+.snagd-player-identity-avatar--previewable:hover { filter:brightness(1.08); }
 .snagd-player-identity-avatar .snagd-player-identity-decoration,
 .snagd-profile-avatar-decoration {
     clip-path:none!important;
