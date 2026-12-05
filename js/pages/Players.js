@@ -27,7 +27,13 @@ export default {
             ]);
             if (!list) throw new Error('The level list could not be loaded.');
             const profiles = profileResult.error ? [] : (profileResult.data || []);
-            const profileByName = new Map(profiles.map(profile => [key(profile.leaderboard_username || profile.display_name), profile]));
+            const profileByName = new Map();
+            for (const profile of profiles) {
+                for (const alias of [profile.leaderboard_username, profile.display_name]) {
+                    const aliasKey = key(alias);
+                    if (aliasKey) profileByName.set(aliasKey, profile);
+                }
+            }
             const map = new Map();
             list.forEach(([level, error], index) => {
                 if (!level) return;
