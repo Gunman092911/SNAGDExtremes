@@ -152,7 +152,7 @@ export default {
                             <p class="admin-statistics-footnote">Counts are calculated from the current public list and its records. Player totals use the same scoring formula as the public leaderboard. Historical charts begin with the first saved snapshot.</p>
                         </template>
                     </section>
-                    <section v-if="activeAdminTab === 'player-signups' class="admin-section admin-player-signups">
+                    <section v-if="activeAdminTab === 'player-signups'" class="admin-section admin-player-signups">
                         <div class="admin-page-heading">
                             <div><span class="admin-eyebrow">PLAYER ACCOUNTS</span><h2>Discord Player Signups</h2><p class="submission-intro">New Discord accounts appear here. Match each person to their existing leaderboard name to keep all of their old records together. This does not grant staff access.</p></div>
                             <span class="admin-section-chip">{{ playerSignups.filter(item => item.status === 'pending').length }} PENDING</span>
