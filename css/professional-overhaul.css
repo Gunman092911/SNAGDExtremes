@@ -1403,17 +1403,18 @@ main.page-leaderboard-container .page-leaderboard .board .user.active button.sna
 }
 
 
+
 /* Global PFP shape enforcement: every portrait stays circular, regardless of source aspect ratio. */
 img[class*="avatar"]:not([class*="decoration"]):not([class*="banner"]),
 img[class*="profile-pic"],
 img[class*="profile-picture"],
 img[class*="user-pic"],
 img[class*="user-picture"] {
-    border-radius: 50%!important;
-    clip-path: circle(50% at 50% 50%)!important;
-    -webkit-clip-path: circle(50% at 50% 50%)!important;
-    object-fit: cover!important;
-    object-position: center!important;
+    border-radius:50%!important;
+    clip-path:circle(50% at 50% 50%)!important;
+    -webkit-clip-path:circle(50% at 50% 50%)!important;
+    object-fit:cover!important;
+    object-position:center!important;
 }
 .snagd-player-identity-avatar,
 .snagd-player-identity-avatar__crop,
@@ -1424,40 +1425,27 @@ img[class*="user-picture"] {
 .page-list .player-avatar,
 .page-list .list-profile-avatar,
 .page-list .welcome-profile-avatar {
-    border-radius: 50%!important;
-    overflow: hidden!important;
-    clip-path: circle(50% at 50% 50%)!important;
-    -webkit-clip-path: circle(50% at 50% 50%)!important;
+    border-radius:50%!important;
+    overflow:hidden!important;
+    clip-path:circle(50% at 50% 50%)!important;
+    -webkit-clip-path:circle(50% at 50% 50%)!important;
 }
-.snagd-player-identity-avatar__crop {
-    isolation: isolate!important;
-}
+.snagd-player-identity-avatar__crop { isolation:isolate!important; }
 .snagd-player-identity-avatar__image,
 .snagd-profile-avatar-wrap .qol-profile-avatar,
-.snagd-profile-avatar-preview > img:first-child,
-.qol-avatar,
-.qol-profile-avatar,
-.page-list .player-avatar,
-.page-list .list-profile-avatar,
-.page-list .welcome-profile-avatar {
-    width: 100%!important;
-    height: 100%!important;
-    min-width: 0!important;
-    min-height: 0!important;
-    max-width: none!important;
-    max-height: none!important;
-    border: 0!important;
-    border-radius: 50%!important;
-    object-fit: cover!important;
-    object-position: center!important;
-    clip-path: circle(50% at 50% 50%)!important;
-    -webkit-clip-path: circle(50% at 50% 50%)!important;
+.snagd-profile-avatar-preview > img:first-child {
+    border:0!important;
+    border-radius:50%!important;
+    clip-path:circle(50% at 50% 50%)!important;
+    -webkit-clip-path:circle(50% at 50% 50%)!important;
+    object-fit:cover!important;
+    object-position:center!important;
 }
 .snagd-player-identity-avatar::before,
 .snagd-player-identity-avatar::after,
 .snagd-profile-avatar-preview::before,
 .snagd-profile-avatar-preview::after {
-    border: 0!important;
-    outline: 0!important;
-    box-shadow: none!important;
+    border:0!important;
+    outline:0!important;
+    box-shadow:none!important;
 }
