@@ -5,12 +5,12 @@ import Submit from './pages/Submit.js?v=global-player-identities-20261204';
 import Admin from './pages/Admin.js?v=global-player-identities-20261204b';
 import ResetPassword from './pages/ResetPassword.js?v=snagd-list-script-repair-20261130';
 import Players from './pages/Players.js?v=global-player-identities-20261204b';
-import Player from './pages/Player.js?v=avatar-preview-shared-20261205b';
+import Player from './pages/Player.js?v=discord-dialog-avatar-20261205';
 import Compare from './pages/Compare.js?v=editable-player-display-name-20261203b';
 import Records from './pages/Records.js?v=global-player-identities-20261204';
 import TimeMachine from './pages/TimeMachine.js?v=snagd-list-script-repair-20261130';
 import Changelog from './pages/Changelog.js?v=global-player-identities-20261204';
-import Account from './pages/Account.js?v=avatar-preview-shared-20261205b';
+import Account from './pages/Account.js?v=discord-dialog-avatar-20261205';
 
 
 export default [
