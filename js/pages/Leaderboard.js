@@ -27,7 +27,7 @@ export default {
                 </div>
                 <div class="board-container">
                     <table class="board">
-                        <tr v-for="(ientry, i) in leaderboard">
+                        <tr v-for="(ientry, i) in leaderboard" :key="ientry.username || i">
                             <td class="rank">
                                 <p class="type-label-lg">#{{ i + 1 }}</p>
                             </td>
@@ -45,7 +45,7 @@ export default {
                     </table>
                 </div>
                 <div class="player-container">
-                    <div class="player">
+                    <div v-if="entry" class="player">
                         <h1 class="leaderboard-selected-player"><span>#{{ selected + 1 }}</span><PlayerIdentity :username="entry.username" :display-name="entry.user" :avatar-url="entry.avatarUrl" :avatar-decoration-url="entry.avatarDecorationUrl" size="large" /><img v-if="entry.countryCode" class="country-flag-image" :src="countryFlagUrl(entry.countryCode)" :alt="countryName(entry.countryCode)" :title="countryName(entry.countryCode)"></h1>
                         <h3>{{ entry.total }}</h3>
                         <h2 v-if="entry.verified.length > 0">Verified ({{ entry.verified.length}})</h2>
@@ -91,21 +91,29 @@ export default {
                             </tr>
                         </table>
                     </div>
+                    <p v-else class="qol-muted">No leaderboard players are available right now.</p>
                 </div>
             </div>
         </main>
     `,
     computed: {
         entry() {
-            return this.leaderboard[this.selected];
+            return this.leaderboard[this.selected] || null;
         },
     },
     async mounted() {
-        const [leaderboard, err] = await fetchLeaderboard();
-        this.leaderboard = leaderboard;
-        this.err = err;
-        // Hide loading spinner
-        this.loading = false;
+        try {
+            const [leaderboard, err] = await fetchLeaderboard();
+            this.leaderboard = Array.isArray(leaderboard) ? leaderboard : [];
+            this.err = Array.isArray(err) ? err : [];
+            this.selected = Math.min(this.selected, Math.max(0, this.leaderboard.length - 1));
+        } catch (error) {
+            console.error('Could not load leaderboard:', error);
+            this.leaderboard = [];
+            this.err = ['Leaderboard data could not be loaded.'];
+        } finally {
+            this.loading = false;
+        }
     },
     methods: {
         localize,
