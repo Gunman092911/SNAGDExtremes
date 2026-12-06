@@ -12,16 +12,21 @@ export default {
     computed:{playerProfileUrl(){return this.displayName?'/player/'+encodeURIComponent(this.displayName):'';}},
     watch:{cropZoom(){this.clampCropOffset();}},
     async mounted(){
+        window.addEventListener('resize',this.handleCropResize,{passive:true});
         const {data}=await supabase.auth.getSession();
         if(data.session) await this.loadAccount(data.session.user);
         this.loading=false;
     },
     beforeUnmount(){
+        window.removeEventListener('resize',this.handleCropResize);
         if(this.submissionChannel) supabase.removeChannel(this.submissionChannel);
         this.submissionChannel=null;
         if(this.cropPreview) URL.revokeObjectURL(this.cropPreview);
     },
     methods:{
+        handleCropResize(){
+            if(this.cropImage)this.$nextTick(()=>this.clampCropOffset());
+        },
         chooseCropImage(kind,file){
             if(!file)return;
             const allowed=['image/jpeg','image/png','image/webp'];
@@ -188,7 +193,7 @@ export default {
             this.error='';this.message='';
             const name=this.displayName.trim(),avatar=this.avatarUrl.trim(),banner=this.bannerUrl.trim(),bio=this.bio.trim(),countryCode=String(this.countryCode||'').toUpperCase();
             if(!name||name.length>32){this.error='Display name must be between 1 and 32 characters.';return;}
-            if([avatar,banner,decoration].some(url=>url&&!/^https?:\/\//i.test(url))){this.error='Profile image URLs must begin with https:// or http://.';return;}
+            if([avatar,banner].some(url=>url&&!/^https?:\/\//i.test(url))){this.error='Profile image URLs must begin with https:// or http://.';return;}
             if(bio.length>240){this.error='Biography must be 240 characters or fewer.';return;}
             if(countryCode && !COUNTRIES.some(country=>country.code===countryCode)){this.error='Choose a valid country.';return;}
             this.busy=true;
