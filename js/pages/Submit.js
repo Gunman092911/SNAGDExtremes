@@ -87,6 +87,193 @@ export default {
                     <p class="submission-intro">Send your verified 100% run to the staff team. Your record will appear once it has been reviewed and approved.</p></div>
                     <span class="submission-completion-pill">✓ 100% only</span>
                 </div>
+                <section class="submission-rules" aria-labelledby="submission-rules-title">
+                    <div class="submission-rules-heading">
+                        <div>
+                            <span class="submission-kicker">BEFORE YOU SUBMIT</span>
+                            <h2 id="submission-rules-title">Submission requirements</h2>
+                            <p>Read the sections that apply to your completion. Open each topic to see the full rule and important exceptions.</p>
+                        </div>
+                        <a href="https://aredl.net/guidelines" target="_blank" rel="noopener noreferrer">Full AREDL guidelines ↗</a>
+                    </div>
+                    <div class="submission-rules-list">
+                        <details class="submission-rule-section">
+                            <summary><span class="submission-rule-number">01</span><span class="submission-rule-topic">Clicks &amp; audio</span><span class="submission-rule-chevron" aria-hidden="true"></span></summary>
+                            <div class="submission-rule-content">
+                                <p>Your completion video and any required raw footage must make every physical click clearly audible throughout the full completion. Clicks that are too quiet, masked by the song, or cut off by noise suppression can make a record unverifiable.</p>
+                                <ul>
+                                    <li>Use microphone audio for clicks. Click sounds, clickbots, CPS counters, and input-display mods are not replacements for real click audio.</li>
+                                    <li>Noise gates and noise cancellation can remove quiet clicks. Test your recording and adjust your microphone or recording settings before submitting.</li>
+                                    <li>You may remove microphone audio from the public video only when you also provide the unedited audio in the required raw footage. Mention this in Additional Notes.</li>
+                                </ul>
+                                <p class="submission-rule-note">AREDL lists date-based exceptions for older completions and an exception for records already accepted on Pointercrate. Those exceptions do not automatically change SNALIST decisions; explain your situation in Additional Notes.</p>
+                            </div>
+                        </details>
+
+                        <details class="submission-rule-section">
+                            <summary><span class="submission-rule-number">02</span><span class="submission-rule-topic">Public completion video</span><span class="submission-rule-chevron" aria-hidden="true"></span></summary>
+                            <div class="submission-rule-content">
+                                <p>Every record needs a public video showing the actual completion. The video must let staff review the gameplay and completion screen.</p>
+                                <p>AREDL currently lists these completion-video platforms: <strong>YouTube, Vimeo, Twitch, BiliBili, Medal, and Outplayed.</strong> Use a direct link that opens the video, not a channel or profile page.</p>
+                                <ul>
+                                    <li>The video must remain accessible after acceptance. You may unlist a YouTube video, but staff must still be able to watch it. Deleting the public video can result in record removal.</li>
+                                    <li>Keep the entire relevant gameplay and endscreen visible. A webcam or overlay must not cover gameplay, the player icon, cheat indicators, or other important evidence.</li>
+                                    <li>Raw footage is a separate submission item and follows different upload requirements. Do not use a streaming-platform link as a substitute for downloadable raw footage when a raw file is required.</li>
+                                </ul>
+                            </div>
+                        </details>
+
+                        <details class="submission-rule-section">
+                            <summary><span class="submission-rule-number">03</span><span class="submission-rule-topic">Video format &amp; visibility</span><span class="submission-rule-chevron" aria-hidden="true"></span></summary>
+                            <div class="submission-rule-content">
+                                <ul>
+                                    <li>Digitally recorded completion videos must be landscape (horizontal). A vertical upload needs complementary horizontal footage supplied under raw footage, following the raw-footage rules.</li>
+                                    <li>Do not upload a horizontal recording to a platform that crops or forces it into a vertical presentation unless you also provide the required horizontal raw footage.</li>
+                                    <li>Keep the game window, gameplay colors, player icon, and relevant indicators clear enough to review.</li>
+                                    <li>Liveplays (an external camera recording your screen) are allowed, but the screen and important details must be clearly visible. AREDL exempts liveplays from its digital-video orientation rule.</li>
+                                </ul>
+                            </div>
+                        </details>
+
+                        <details class="submission-rule-section">
+                            <summary><span class="submission-rule-number">04</span><span class="submission-rule-topic">Endscreen &amp; level stats</span><span class="submission-rule-chevron" aria-hidden="true"></span></summary>
+                            <div class="submission-rule-content">
+                                <p>Your completion must show the level endscreen and the stats it awards, such as attempts, stars, orbs, jumps, and time.</p>
+                                <ul>
+                                    <li>If you have completed the level before, state that it is a rebeat in Additional Notes.</li>
+                                    <li>AREDL recommends uncompleting a level before a rebeat, where possible, because an endscreen with no awarded stats can raise questions about whether a copy was used.</li>
+                                    <li>Do not crop or cover the endscreen information staff need to review.</li>
+                                </ul>
+                            </div>
+                        </details>
+
+                        <details class="submission-rule-section">
+                            <summary><span class="submission-rule-number">05</span><span class="submission-rule-topic">Cheat indicators</span><span class="submission-rule-chevron" aria-hidden="true"></span></summary>
+                            <div class="submission-rule-content">
+                                <p>If a hack or mod used for the completion has a cheat indicator, the relevant indicator must be visible and show a clean completion. For AREDL, an endscreen indicator means the indicator shown in the endscreen dropdown; an indicator that only appears during gameplay is not a substitute.</p>
+                                <ul>
+                                    <li>Show all applicable endscreen indicators clearly. If a tool has no endscreen indicator but does have an in-level indicator, keep that in-level indicator visible throughout the completion.</li>
+                                    <li>List every mod menu or hack menu used in Additional Notes.</li>
+                                    <li>AREDL's published exceptions include completions dated before July 2, 2023, indicators added to a mod after the completion date, and completions that did not use any mod with an indicator.</li>
+                                </ul>
+                                <p class="submission-rule-note">Do not hide the endscreen or place overlays over the indicator. If an exception applies, explain it and provide supporting context.</p>
+                            </div>
+                        </details>
+
+                        <details class="submission-rule-section">
+                            <summary><span class="submission-rule-number">06</span><span class="submission-rule-topic">Game version &amp; framerate</span><span class="submission-rule-chevron" aria-hidden="true"></span></summary>
+                            <div class="submission-rule-content">
+                                <p>Rules depend on the Geometry Dash version used for the completion. If you played on a version older than 2.2, AREDL requires the FPS counter to be visible and the framerate to stay at or below 360 FPS. This applies whether the framerate comes from the display's native refresh rate or an FPS/TPS bypass.</p>
+                                <p>Completions on a GDPS follow the rules for the Geometry Dash version that the private server is based on. State the version or GDPS in Additional Notes if it is not obvious from the footage.</p>
+                            </div>
+                        </details>
+
+                        <details class="submission-rule-section">
+                            <summary><span class="submission-rule-number">07</span><span class="submission-rule-topic">Mods, hacks &amp; tools</span><span class="submission-rule-chevron" aria-hidden="true"></span></summary>
+                            <div class="submission-rule-content">
+                                <p>Do not use disallowed mods, hacks, bots, or tools that change the difficulty or provide an unfair advantage. Toggling hacks during an attempt to alter the difficulty is not allowed.</p>
+                                <ul>
+                                    <li>Check the current <a href="https://docs.google.com/spreadsheets/d/1UpSH8wRfmM5NBBnCkXzV5kj2uWyoRjgMcBVBb3xIidc/edit" target="_blank" rel="noopener noreferrer">AREDL allowed mods and options sheet</a> before submitting. Some tools are allowed only with specific settings or restrictions.</li>
+                                    <li>Clickbots are not permitted as a replacement for physical clicks, even when real clicks are also recorded.</li>
+                                    <li>Physics Bypass is specifically disallowed by AREDL, including for records that have been accepted on Pointercrate.</li>
+                                    <li>List the names of any mod menus or relevant tools you used in Additional Notes.</li>
+                                </ul>
+                                <p class="submission-rule-note">The AREDL mod sheet is maintained separately from its written guidelines and can change. Check the linked sheet for the current status of a specific mod rather than relying on an old list of examples.</p>
+                            </div>
+                        </details>
+
+                        <details class="submission-rule-section">
+                            <summary><span class="submission-rule-number">08</span><span class="submission-rule-topic">Raw footage &amp; isolated clicks</span><span class="submission-rule-chevron" aria-hidden="true"></span></summary>
+                            <div class="submission-rule-content">
+                                <p>Under AREDL's current Classic rules, records for levels in the AREDL Top 400 require raw footage in addition to the public completion video. This threshold refers to the AREDL placement, not the SNALIST placement.</p>
+                                <ul>
+                                    <li>Raw footage means the original, unedited recording from your recording software. It must include the full completion attempt and endscreen and must be at least 30 FPS.</li>
+                                    <li>Your microphone/click audio must be on a separate, isolated audio track containing only the microphone audio.</li>
+                                    <li>Upload the original file somewhere staff can download it, such as Google Drive or an equivalent file-sharing service. The link must be accessible to anyone with the link and must not expire. YouTube is not suitable for downloadable multi-track raw footage.</li>
+                                    <li>A public YouTube or Twitch livestream VOD with live chat replay may count as raw footage under AREDL's rules, although a downloadable file is preferred.</li>
+                                    <li>Raw footage may be deleted after the record has been reviewed; the public completion video may not.</li>
+                                </ul>
+                                <p class="submission-rule-note">AREDL's listed exceptions include Pointercrate-accepted records, mobile-device records for isolated clicks, and older completions (before October 22, 2024) for the isolated-click-track requirement. The older-date exception does not remove the raw-footage requirement itself.</p>
+                            </div>
+                        </details>
+
+                        <details class="submission-rule-section">
+                            <summary><span class="submission-rule-number">09</span><span class="submission-rule-topic">Custom copies &amp; LDMs</span><span class="submission-rule-chevron" aria-hidden="true"></span></summary>
+                            <div class="submission-rule-content">
+                                <p>Custom copies, including LDMs and bugfix copies, must be approved by list staff before you submit. Your completion must use the approved, published copy on the servers, not a locally stored copy.</p>
+                                <p>A copy can be rejected if it changes gameplay, removes enough detail to make the level easier, changes gameplay that is not actually a bug, or adds/changes decoration in gameplay sections. Recolorations are not accepted by AREDL as bugfix or LDM copies.</p>
+                                <p>For AREDL approval, the player requests review through the list's support process and provides the level ID and a video showing the copy. Do not assume a copy is approved just because it is called an LDM or bugfix.</p>
+                            </div>
+                        </details>
+
+                        <details class="submission-rule-section">
+                            <summary><span class="submission-rule-number">10</span><span class="submission-rule-topic">Skips &amp; gameplay integrity</span><span class="submission-rule-chevron" aria-hidden="true"></span></summary>
+                            <div class="submission-rule-content">
+                                <p>You may not use a skip that makes a section of the level significantly easier. A skip that barely changes the difficulty, or makes the section harder, may be allowed.</p>
+                                <p>AREDL follows the skip guidance published by Pointercrate and assesses unclear situations case by case. Ask list staff before relying on a questionable skip; do not assume an unlisted skip is allowed.</p>
+                                <p><a href="https://pointercrate.com/guidelines/eligibility/#skips" target="_blank" rel="noopener noreferrer">Read Pointercrate's skip guidelines ↗</a></p>
+                            </div>
+                        </details>
+
+                        <details class="submission-rule-section">
+                            <summary><span class="submission-rule-number">11</span><span class="submission-rule-topic">Two-player &amp; Globed completions</span><span class="submission-rule-chevron" aria-hidden="true"></span></summary>
+                            <div class="submission-rule-content">
+                                <ul>
+                                    <li>Unless a level is specifically intended for two players, the completion is normally performed by one player. A second player may take part only in sections that use the game's two-player mode.</li>
+                                    <li>If a two-player level has separate Solo and 2P entries, submit under the entry matching how it was completed.</li>
+                                    <li>For a solo completion of a two-player level, AREDL requires a clearly visible handcam showing both hands throughout the completion. It can be in the main video or supplied separately with a link in Additional Notes.</li>
+                                    <li>For levels without separate Solo/2P entries, another player may help with the intended two-player sections, but the player who played for the full duration is the one eligible to submit. Players may not swap who handles single-player sections during one attempt.</li>
+                                    <li>Globed 2P submissions need both players' POVs in the video, or a link to the other player's video. The completion must use an approved Globed copy. Some levels cannot be completed through Globed if it changes or breaks their intended two-player mechanics.</li>
+                                </ul>
+                            </div>
+                        </details>
+
+                        <details class="submission-rule-section">
+                            <summary><span class="submission-rule-number">12</span><span class="submission-rule-topic">Invisible levels &amp; liveplays</span><span class="submission-rule-chevron" aria-hidden="true"></span></summary>
+                            <div class="submission-rule-content">
+                                <p>For levels with primarily invisible gameplay, AREDL requires raw footage in the form of a liveplay: an external camera recording of your monitor while you play.</p>
+                                <p>The camera must clearly show the screen and gameplay. Important colors and any applicable cheat indicator must be visible, and nothing should block the monitor. A normal screen capture alone does not replace this liveplay requirement for primary invisible levels.</p>
+                            </div>
+                        </details>
+
+                        <details class="submission-rule-section">
+                            <summary><span class="submission-rule-number">13</span><span class="submission-rule-topic">Platformer-specific rules</span><span class="submission-rule-tag">Platformer only</span><span class="submission-rule-chevron" aria-hidden="true"></span></summary>
+                            <div class="submission-rule-content">
+                                <p>This section applies only when the submitted entry is a Platformer level. It does not replace the Classic Demon rules above.</p>
+                                <ul>
+                                    <li>The in-game Show Time feature (or an explicitly accepted alternative) must be enabled throughout the completion and raw footage.</li>
+                                    <li>Raw footage must contain the full run, checkpoint completions, and endscreen. A full recording is ideal; AREDL requires at least five minutes of footage for each checkpoint or the full recording from the start of attempts at that checkpoint.</li>
+                                    <li>Clicks/taps must be audible, with microphone audio isolated on its own audio track. Cheat indicators must be visible.</li>
+                                    <li>Pause abuse is prohibited. Custom copies need approval, disallowed mods are still prohibited, and skips that substantially alter or trivialize gameplay are not accepted.</li>
+                                    <li>Some specific levels require extra evidence such as input display, handcam, or uncut footage of the full run. Check the <a href="https://docs.google.com/document/d/1RGs1yS5sdH7upDNL726SIk-XY9qGvVHr6gUP4ZHupN4/edit?usp=sharing" target="_blank" rel="noopener noreferrer">AREDL Special Submission Requirements document</a> for the level-specific list.</li>
+                                    <li>To appear on a Platformer speedrun leaderboard, AREDL additionally requires one session and one continuous, uncut, unedited raw recording. A submission can still be accepted without this, but its time is listed separately from the speedrun leaderboard.</li>
+                                </ul>
+                            </div>
+                        </details>
+
+                        <details class="submission-rule-section">
+                            <summary><span class="submission-rule-number">14</span><span class="submission-rule-topic">Exceptions &amp; Pointercrate records</span><span class="submission-rule-chevron" aria-hidden="true"></span></summary>
+                            <div class="submission-rule-content">
+                                <p>Some AREDL rules are not applied retroactively. A completion's date is generally determined by the public video's upload date. If you have reliable evidence that the completion happened earlier, explain it in Additional Notes and provide that evidence.</p>
+                                <p>AREDL also lists a specific exception for records already accepted on Pointercrate: the Clicks, Cheat Indicators, Level Stats, and Raw Footage sections may be waived. Physics Bypass remains disallowed, and acceptance on a different list does not qualify for that Pointercrate exception.</p>
+                                <p class="submission-rule-note">These are AREDL exceptions. Do not assume that a date-based exception or another list's acceptance automatically waives a SNALIST requirement. Mention it when submitting so SNALIST staff can review it.</p>
+                            </div>
+                        </details>
+
+                        <details class="submission-rule-section">
+                            <summary><span class="submission-rule-number">15</span><span class="submission-rule-topic">Fair play &amp; staff review</span><span class="submission-rule-chevron" aria-hidden="true"></span></summary>
+                            <div class="submission-rule-content">
+                                <p>Do not exploit loopholes to bypass a rule. A workaround that creates the same advantage as breaking a rule may be treated as a violation.</p>
+                                <p>These sections are a guide to the published AREDL requirements, not a guarantee of acceptance. AREDL states that its staff may reject records when there is suspicion of cheating. SNALIST staff also review submissions and may ask for clarification or additional proof.</p>
+                                <p>Use Additional Notes to disclose the game version, mod menus, rebeats, copy details, two-player setup, or any exception that could help staff review your record.</p>
+                            </div>
+                        </details>
+                    </div>
+                    <div class="submission-rules-footer">
+                        <span>Reference: AREDL Classic &amp; Platformer Guidelines · latest listed guideline update: September 23, 2026</span>
+                        <a href="https://aredl.net/guidelines" target="_blank" rel="noopener noreferrer">Read the full guideline set ↗</a>
+                    </div>
+                </section>
                 <form @submit.prevent="submitRecord" class="submission-form">
                     <section class="submission-existing-player">
                         <div class="submission-existing-player-heading">
@@ -170,15 +357,16 @@ export default {
                         <strong>100% completions only</strong>
                         <span>Only fully completed levels can be submitted. Progress runs are not accepted.</span>
                     </div>
-                    <label>Video Proof URL
+                    <label>Public Completion Video
                         <input v-model.trim="form.proofUrl" type="url" required placeholder="https://youtu.be/...">
+                        <small>Link the public video showing your full completion and endscreen.</small>
                     </label>
-                    <label>Raw Footage URL (optional)
+                    <label>Raw Footage URL (when required)
                         <input v-model.trim="form.rawFootageUrl" type="url" placeholder="https://drive.google.com/...">
-                        <small>Optional. If available, share the original, unedited recording with access set to Anyone with the link.</small>
+                        <small>Required for AREDL Top 400 records and when a special rule or moderator requests it. Share the original, unedited file with downloadable access for anyone with the link.</small>
                     </label>
                     <label>Extra Information (optional)
-                        <textarea v-model.trim="form.notes" maxlength="1000" rows="4" placeholder="Anything the staff should know"></textarea>
+                        <textarea v-model.trim="form.notes" maxlength="1000" rows="4" placeholder="List any mod menus, rebeat details, game version, approved copy, 2P setup, or rule exceptions..."></textarea>
                     </label>
                     <p v-if="error" class="submission-error">{{ error }}</p>
                     <p v-if="success" class="submission-success">{{ success }}</p>
