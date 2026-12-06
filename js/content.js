@@ -575,7 +575,7 @@ export async function fetchLeaderboard() {
             countryCode: player.countryCode || null,
             avatarUrl: player.avatarUrl || '',
             avatarDecorationUrl: player.avatarDecorationUrl || '',
-            total: round(total),
+            total, // Keep full precision for ranking; the UI formats the displayed value.
             verified,
             completed,
             progressed,
