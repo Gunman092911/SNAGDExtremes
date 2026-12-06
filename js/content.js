@@ -260,7 +260,7 @@ export async function fetchList() {
         try {
             const { data: metadataOverrides, error } = await supabase
                 .from('snagd_level_metadata_overrides')
-                .select('level_key, name, level_id, creators, publisher, verifier, verification, estimated_aredl_rank, updated_at');
+                .select('level_key, name, level_id, creators, publisher, verifier, verification, updated_at');
             if (error) throw error;
             const overrides = new Map((metadataOverrides || []).map(item => [item.level_key, item]));
             for (const [level] of levels) {
@@ -278,7 +278,6 @@ export async function fetchList() {
                 if (item.publisher !== null && item.publisher !== undefined) level.publisher = item.publisher;
                 if (item.verifier) level.verifier = item.verifier;
                 if (item.verification) level.verification = item.verification;
-                level.estimatedAredlRank = item.estimated_aredl_rank == null ? null : Number(item.estimated_aredl_rank);
                 if (item.updated_at) level.updatedAt = item.updated_at;
             }
         } catch (error) {
