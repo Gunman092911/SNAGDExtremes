@@ -1,4 +1,4 @@
-import { fetchList } from '../content.js?v=editable-player-display-name-20261203';
+import { fetchList } from '../content.js?v=pointercrate-points-20261205';
 
 export default {
     data: () => ({ list: [], firstKey: '', secondKey: '', loading: true, error: '', copied: false }),
