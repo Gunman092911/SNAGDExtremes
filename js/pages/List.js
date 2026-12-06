@@ -69,7 +69,6 @@ export default {
                             <button @click="setSelected(item.index)">
                                 <span class="type-label-lg">{{ item.level?.name || 'Unable to load level' }}</span>
                                 <small v-if="item.level?.aredlRank" class="aredl-rank-badge">AREDL #{{ item.level.aredlRank }}</small>
-                                <small v-else-if="item.level?.estimatedAredlRank" class="aredl-rank-badge">Est. AREDL #{{ item.level.estimatedAredlRank }}</small>
                                 <small v-if="item.level?.idlRank" class="idl-rank-badge">IDL {{ item.level.idlTier }} #{{ item.level.idlRank }}</small>
                             </button>
                             <button v-if="item.level" class="favorite-toggle" type="button" :class="{ saved: favorites.includes(item.level.path) }" @click.stop="toggleFavorite(item.level.path)" :aria-label="favorites.includes(item.level.path) ? 'Remove favorite' : 'Add favorite'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.8 6.4.9-4.6 4.5 1.1 6.4-5.7-3-5.7 3 1.1-6.4-4.6-4.5 6.4-.9L12 3Z"/></svg></button>
@@ -83,9 +82,8 @@ export default {
                 <div class="level" v-if="level" :key="level.path">
                     <div class="level-heading"><h1>{{ level.name }}</h1><div class="level-heading-actions"><button type="button" class="qol-inline-button" @click="copyLevelLink">Copy link</button><button type="button" class="qol-inline-button" @click="goCompare">Compare</button></div></div>
                     <p v-if="copyFeedback" class="qol-copy-feedback">{{ copyFeedback }}</p>
-                    <div v-if="level.aredlRank || level.estimatedAredlRank || level.idlRank" class="aredl-placement-badges">
+                    <div v-if="level.aredlRank || level.idlRank" class="aredl-placement-badges">
                         <span v-if="level.aredlRank" class="aredl-rank-badge">AREDL #{{ level.aredlRank }}</span>
-                        <span v-else-if="level.estimatedAredlRank" class="aredl-rank-badge">Est. AREDL #{{ level.estimatedAredlRank }}</span>
                         <span v-if="level.idlRank" class="idl-rank-badge">IDL {{ level.idlTier }} #{{ level.idlRank }}</span>
                     </div>
                     <LevelAuthors :author="level.author" :creators="level.creators" :verifier="level.verifier" :publisher="level.publisher" :profile-map="level.playerProfiles || {}"></LevelAuthors>
@@ -636,7 +634,7 @@ export default {
                     const byName = rankByName.get(normalizeName(level.name));
                     const rank = byId ?? byName ?? null;
                     if (rank !== null) matched++;
-                    return [{ ...level, aredlRank: rank, estimatedAredlRank: rank === null ? level.estimatedAredlRank : null }, err];
+                    return [{ ...level, aredlRank: rank }, err];
                 });
                 console.info('AREDL placements loaded:', matched, 'of', this.list.length, 'SNAGD levels matched.');
             } catch (error) {
