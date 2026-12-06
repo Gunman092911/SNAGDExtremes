@@ -1,4 +1,4 @@
-import { fetchList } from '../content.js?v=snagd-list-script-repair-20261130';
+import { fetchList } from '../content.js?v=pointercrate-points-20261205';
 import { getThumbnailFromId, getYoutubeIdFromUrl, shuffle } from '../util.js';
 
 import Spinner from '../components/Spinner.js';
