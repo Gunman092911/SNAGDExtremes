@@ -780,9 +780,13 @@ export default {
             }
         },
         isSignificantPlacementEvent(event) {
-            // Keep additions/removals, but suppress routine one-place shuffles.
-            if (event.event_type !== 'moved' || event.previous_rank == null || event.new_rank == null) return true;
-            return Math.abs(Number(event.previous_rank) - Number(event.new_rank)) >= 2;
+            // Any event with both ranks is a placement move, regardless of its event_type label.
+            // Keep additions/removals (which have a missing previous or new rank).
+            if (event.previous_rank == null || event.new_rank == null) return true;
+            const previousRank = Number(event.previous_rank);
+            const newRank = Number(event.new_rank);
+            if (!Number.isFinite(previousRank) || !Number.isFinite(newRank)) return true;
+            return Math.abs(previousRank - newRank) >= 2;
         },
         historyTitle(event) {
             if (event.event_type === 'added') return 'First placement on the list';
