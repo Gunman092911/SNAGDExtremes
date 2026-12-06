@@ -270,8 +270,6 @@ export default {
                                         <label>Publisher<input v-model.trim="publisherDraft" maxlength="100" placeholder="Publisher"></label>
                                         <label>Verifier<input v-model.trim="verifierDraft" maxlength="50" placeholder="Verifier username"></label>
                                         <label class="level-settings-wide">Verification video<input v-model.trim="videoDraft" type="url" maxlength="500" placeholder="https://www.youtube.com/watch?v=..."></label>
-                                        <label>Estimated AREDL placement<input v-model.trim="estimatedAredlRankDraft" type="number" min="1" step="1" inputmode="numeric" placeholder="Leave blank if unknown"></label>
-                                        <p class="submission-intro level-settings-wide">For unrated levels or levels without an official AREDL rank. Displayed as an estimate, not an official placement.</p>
                                     </div>
                                     <div class="level-settings-actions">
                                         <button class="btn" @click="saveLevelSettings" :disabled="busy">Save Changes</button>
@@ -433,7 +431,6 @@ export default {
         levelIdDraft: '',
         creatorDraft: '',
         publisherDraft: '',
-        estimatedAredlRankDraft: '',
         selectedVerifierLevel: '',
         verifierDraft: '',
         selectedVideoLevel: '',
@@ -1386,7 +1383,6 @@ export default {
                 .filter(Boolean)
                 .join(', ');
             this.publisherDraft = level.publisher || '';
-            this.estimatedAredlRankDraft = level.estimatedAredlRank == null ? '' : String(level.estimatedAredlRank);
         },
         recordKey(record) {
             return JSON.stringify([String(record.user || ''), String(record.link || ''), Number(record.percent), Number(record.hz)]);
@@ -1448,11 +1444,6 @@ export default {
             const publisher = this.publisherDraft.trim();
             const verifier = this.verifierDraft.trim();
             const verification = this.videoDraft.trim();
-            const estimatedAredlRank = this.estimatedAredlRankDraft.trim() === '' ? null : Number(this.estimatedAredlRankDraft);
-            if (estimatedAredlRank !== null && (!Number.isSafeInteger(estimatedAredlRank) || estimatedAredlRank < 1)) {
-                this.error = 'Estimated AREDL placement must be a positive whole number, or left blank.';
-                return;
-            }
             if (!name) { this.error = 'Level name cannot be empty.'; return; }
             if (!Number.isSafeInteger(id) || id <= 0) { this.error = 'Enter a valid positive Geometry Dash level ID.'; return; }
             if (!verifier) { this.error = 'Verifier cannot be empty.'; return; }
@@ -1474,7 +1465,6 @@ export default {
                     publisher,
                     verifier,
                     verification,
-                    estimated_aredl_rank: estimatedAredlRank,
                     updated_at: new Date().toISOString(),
                 }, { onConflict: 'level_key' });
                 if (error) throw error;
@@ -1494,7 +1484,6 @@ export default {
                 level.publisher = publisher;
                 level.verifier = verifier;
                 level.verification = verification;
-                level.estimatedAredlRank = estimatedAredlRank;
                 const previousRank = this.orderedLevels.findIndex(item => item.path === level.path) + 1;
                 const customLevel = this.levels.find(item => item.level_key === level.path);
                 if (customLevel) {
