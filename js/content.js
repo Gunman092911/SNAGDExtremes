@@ -4,8 +4,8 @@ import { round, score } from './score.js?v=pointercrate-points-20261205';
 
 // Placement locks are controlled in source, not from the staff dashboard.
 // To unlock a level, its owner must explicitly request the change in ChatGPT.
-export const LOCKED_PLACEMENT_KEYS = new Set(['aquaticauroras']);
-export const UNLOCKED_PLACEMENT_KEYS = new Set(['heavenlysakupen']);
+export const LOCKED_PLACEMENT_KEYS = new Set();
+export const UNLOCKED_PLACEMENT_KEYS = new Set(['heavenlysakupen', 'aquaticauroras']);
 export const LOCKED_PLACEMENT_POSITIONS = new Map();
 
 export function isPlacementLockedPath(path) {
