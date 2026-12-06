@@ -1,4 +1,4 @@
-import { fetchLeaderboard } from '../content.js?v=global-player-identities-20261204';
+import { fetchLeaderboard } from '../content.js?v=pointercrate-points-20261205';
 import { localize } from '../util.js';
 import { countryFlagUrl, countryName } from '../countries.js?v=country-ownership-display-fix-20261203';
 
