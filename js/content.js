@@ -488,48 +488,87 @@ export async function fetchLeaderboard() {
                 verified: [],
                 completed: [],
                 progressed: [],
+                scoreTotal: 0,
+                scoreContributionKeys: new Set(),
             });
         }
         return scoreMap.get(key);
     };
 
-    list.forEach(([level, err], rank) => {
+    // Pointercrate's score_giving query combines verifier completions and
+    // approved records with UNION semantics. A verifier's 100% run therefore
+    // must not be counted a second time when the same completion is also in
+    // the records array. Keep the raw-precision total separate from display rows.
+    const addScoreContribution = (player, rank, percent, requirement) => {
+        const progress = Number(percent);
+        if (!Number.isFinite(progress)) return 0;
+        const points = score(rank, progress, requirement);
+        const contributionKey = `${rank}:${progress}`;
+        if (!player.scoreContributionKeys.has(contributionKey)) {
+            player.scoreContributionKeys.add(contributionKey);
+            player.scoreTotal += points;
+        }
+        return round(points);
+    };
+
+    list.forEach(([level, err], rankIndex) => {
         if (err) { errs.push(err); return; }
+        const rank = rankIndex + 1;
+        const requirement = level.percentToQualify;
+
         const verifierScores = getPlayerScores(level.verifier);
         if (verifierScores) {
             verifierScores.verified.push({
-                rank: rank + 1,
+                rank,
                 level: level.name,
-                score: score(rank + 1, 100, level.percentToQualify),
+                score: addScoreContribution(verifierScores, rank, 100, requirement),
                 link: level.verification,
             });
         }
-        level.records.forEach(record => {
+
+        // Pointercrate permits one approved record per player per demon.
+        // SNALIST can contain historical duplicates, so retain the best
+        // percentage for each player on this level before awarding points.
+        const bestRecordByPlayer = new Map();
+        for (const record of level.records || []) {
+            const username = String(record.user || '').trim();
+            const playerKey = username.toLowerCase();
+            const percent = Number(record.percent);
+            if (!playerKey || !Number.isFinite(percent)) continue;
+            const previous = bestRecordByPlayer.get(playerKey);
+            if (!previous || percent > previous.percent) {
+                bestRecordByPlayer.set(playerKey, { ...record, user: username, percent });
+            }
+        }
+
+        for (const record of bestRecordByPlayer.values()) {
             const playerScores = getPlayerScores(record.user);
-            if (!playerScores) return;
+            if (!playerScores) continue;
             if (record.countryCode) playerScores.countryCode = record.countryCode;
+
+            const points = addScoreContribution(playerScores, rank, record.percent, requirement);
             if (record.percent === 100) {
                 playerScores.completed.push({
-                    rank: rank + 1,
+                    rank,
                     level: level.name,
-                    score: score(rank + 1, 100, level.percentToQualify),
+                    score: points,
                     link: record.link,
                 });
-                return;
+            } else {
+                playerScores.progressed.push({
+                    rank,
+                    level: level.name,
+                    percent: record.percent,
+                    score: points,
+                    link: record.link,
+                });
             }
-            playerScores.progressed.push({
-                rank: rank + 1,
-                level: level.name,
-                percent: record.percent,
-                score: score(rank + 1, record.percent, level.percentToQualify),
-                link: record.link,
-            });
-        });
+        }
     });
 
     const res = [...scoreMap.values()].map(player => {
         const { verified, completed, progressed } = player;
-        const total = [verified, completed, progressed].flat().reduce((prev, cur) => prev + cur.score, 0);
+        const total = player.scoreTotal;
         return {
             user: player.user,
             username: player.username,
