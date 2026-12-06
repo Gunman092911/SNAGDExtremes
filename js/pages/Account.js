@@ -1,6 +1,6 @@
 // Public display names are user-editable; leaderboard_username preserves the approved record identity.
 import { supabase } from '../supabase.js?v=supabase-singleton-20261205';
-import { fetchPlayerProfiles } from '../content.js?v=global-player-identities-20261204';
+import { fetchPlayerProfiles } from '../content.js?v=pointercrate-points-20261205';
 import { COUNTRIES, countryFlagUrl, countryName } from '../countries.js?v=player-ui-flight-20261203';
 
 export default {
