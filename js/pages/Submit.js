@@ -1,5 +1,5 @@
 import { supabase } from '../supabase.js?v=supabase-singleton-20261205';
-import { fetchList, fetchLeaderboard } from '../content.js?v=global-player-identities-20261204';
+import { fetchList, fetchLeaderboard } from '../content.js?v=pointercrate-points-20261205';
 
 // Reject the protected level name and close variants before they reach the database.
 function aquaticAurorasDistance(left, right) {
