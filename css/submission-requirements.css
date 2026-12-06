@@ -1,0 +1,198 @@
+/* Numbered, collapsible submission requirements inspired by AREDL's sectioned guide. */
+.submission-panel {
+    width: min(100%, 64rem);
+}
+.submission-rules {
+    display: grid;
+    gap: .9rem;
+    padding: 1rem;
+    border: 1px solid var(--snagd-border, color-mix(in srgb, var(--color-on-background) 12%, transparent));
+    border-radius: .95rem;
+    background: var(--snagd-panel, color-mix(in srgb, var(--color-background) 98%, var(--color-primary)));
+}
+.submission-rules-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: .1rem .1rem .8rem;
+    border-bottom: 1px solid var(--snagd-border, color-mix(in srgb, var(--color-on-background) 10%, transparent));
+}
+.submission-rules-heading h2 {
+    margin: .2rem 0 .25rem;
+    color: var(--color-on-background);
+    font-size: clamp(1.05rem, 2vw, 1.3rem);
+    letter-spacing: -.025em;
+}
+.submission-rules-heading p {
+    max-width: 42rem;
+    margin: 0;
+    color: var(--snagd-muted, color-mix(in srgb, var(--color-on-background) 62%, transparent));
+    font-size: .76rem;
+    line-height: 1.55;
+}
+.submission-rules-heading > a,
+.submission-rules-footer > a {
+    flex: 0 0 auto;
+    color: var(--color-primary);
+    font-size: .72rem;
+    font-weight: 750;
+    text-decoration: none;
+    white-space: nowrap;
+}
+.submission-rules-heading > a:hover,
+.submission-rules-footer > a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+.submission-rules-list {
+    display: grid;
+    gap: .42rem;
+}
+.submission-rule-section {
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid var(--snagd-border, color-mix(in srgb, var(--color-on-background) 10%, transparent));
+    border-radius: .72rem;
+    background: var(--snagd-panel-soft, color-mix(in srgb, var(--color-on-background) 2.5%, var(--color-background)));
+    transition: border-color 170ms ease, background-color 170ms ease, box-shadow 170ms ease;
+}
+.submission-rule-section:hover {
+    border-color: color-mix(in srgb, var(--color-primary) 30%, var(--snagd-border, transparent));
+}
+.submission-rule-section[open] {
+    border-color: color-mix(in srgb, var(--color-primary) 38%, var(--snagd-border, transparent));
+    background: var(--snagd-panel, var(--color-background));
+    box-shadow: 0 5px 18px color-mix(in srgb, var(--color-primary) 6%, transparent);
+}
+.submission-rule-section > summary {
+    display: grid;
+    grid-template-columns: 2.2rem minmax(0, 1fr) auto 1rem;
+    align-items: center;
+    gap: .7rem;
+    min-height: 3.05rem;
+    padding: .45rem .8rem;
+    color: var(--color-on-background);
+    list-style: none;
+    cursor: pointer;
+    user-select: none;
+}
+.submission-rule-section > summary::-webkit-details-marker { display: none; }
+.submission-rule-section > summary::marker { content: ""; }
+.submission-rule-number {
+    display: inline-grid;
+    width: 2rem;
+    height: 2rem;
+    place-items: center;
+    border: 1px solid var(--snagd-border, color-mix(in srgb, var(--color-on-background) 12%, transparent));
+    border-radius: .55rem;
+    background: color-mix(in srgb, var(--color-primary) 8%, var(--color-background));
+    color: var(--color-primary);
+    font-size: .68rem;
+    font-weight: 850;
+    font-variant-numeric: tabular-nums;
+}
+.submission-rule-topic {
+    min-width: 0;
+    font-size: .82rem;
+    font-weight: 760;
+    letter-spacing: -.01em;
+}
+.submission-rule-tag {
+    padding: .25rem .48rem;
+    border: 1px solid color-mix(in srgb, var(--color-primary) 22%, transparent);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--color-primary) 9%, transparent);
+    color: var(--color-primary);
+    font-size: .59rem;
+    font-weight: 800;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+}
+.submission-rule-chevron {
+    width: .58rem;
+    height: .58rem;
+    justify-self: end;
+    border-right: 2px solid color-mix(in srgb, var(--color-on-background) 52%, transparent);
+    border-bottom: 2px solid color-mix(in srgb, var(--color-on-background) 52%, transparent);
+    transform: rotate(45deg) translateY(-2px);
+    transition: transform 180ms cubic-bezier(.2,.8,.2,1), border-color 180ms ease;
+}
+.submission-rule-section[open] > summary .submission-rule-chevron {
+    border-color: var(--color-primary);
+    transform: rotate(225deg) translate(-2px,-1px);
+}
+.submission-rule-content {
+    padding: .05rem 1rem 1rem 3.7rem;
+    color: color-mix(in srgb, var(--color-on-background) 82%, transparent);
+    font-size: .76rem;
+    line-height: 1.65;
+    animation: submission-rule-open 180ms ease both;
+}
+@keyframes submission-rule-open {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+.submission-rule-content p {
+    margin: .35rem 0 .6rem;
+}
+.submission-rule-content ul {
+    display: grid;
+    gap: .35rem;
+    margin: .45rem 0 .65rem;
+    padding-left: 1.1rem;
+}
+.submission-rule-content li { padding-left: .12rem; }
+.submission-rule-content a {
+    color: var(--color-primary);
+    font-weight: 700;
+    text-decoration: none;
+    text-underline-offset: 2px;
+}
+.submission-rule-content a:hover { text-decoration: underline; }
+.submission-rule-note {
+    margin-top: .65rem !important;
+    padding: .65rem .75rem;
+    border-left: 2px solid color-mix(in srgb, var(--color-primary) 55%, transparent);
+    border-radius: 0 .45rem .45rem 0;
+    background: color-mix(in srgb, var(--color-primary) 6%, transparent);
+    color: var(--snagd-muted, color-mix(in srgb, var(--color-on-background) 62%, transparent));
+    font-size: .7rem;
+}
+.submission-rules-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .5rem .8rem;
+    padding: .25rem .1rem 0;
+    color: var(--snagd-muted, color-mix(in srgb, var(--color-on-background) 55%, transparent));
+    font-size: .64rem;
+    line-height: 1.5;
+}
+.submission-form > label > small {
+    color: var(--snagd-muted, color-mix(in srgb, var(--color-on-background) 62%, transparent));
+    font-size: .7rem;
+    font-weight: 450;
+    line-height: 1.5;
+}
+@media (max-width: 680px) {
+    .submission-panel { width: min(100%, 64rem); }
+    .submission-rules { padding: .7rem; }
+    .submission-rules-heading { flex-direction: column; gap: .45rem; }
+    .submission-rule-section > summary {
+        grid-template-columns: 2rem minmax(0,1fr) auto .8rem;
+        gap: .5rem;
+        min-height: 2.85rem;
+        padding-inline: .55rem;
+    }
+    .submission-rule-number { width: 1.85rem; height: 1.85rem; }
+    .submission-rule-topic { font-size: .75rem; }
+    .submission-rule-content { padding: .05rem .7rem .85rem 3.05rem; font-size: .73rem; }
+    .submission-rule-tag { font-size: .52rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .submission-rule-section,
+    .submission-rule-chevron { transition: none; }
+    .submission-rule-content { animation: none; }
+}
