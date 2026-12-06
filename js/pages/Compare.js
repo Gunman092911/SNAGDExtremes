@@ -12,7 +12,7 @@ export default {
             if(!a||!b) return [];
             return [
                 {label:'SNALIST placement',a:'#'+this.firstRank,b:'#'+this.secondRank},
-                {label:'AREDL placement',a:a.path==='aquaticauroras'?'free demon':(a.aredlRank?'#'+a.aredlRank:'—'),b:b.path==='aquaticauroras'?'free demon':(b.aredlRank?'#'+b.aredlRank:'—')},
+                {label:'AREDL placement',a:a.aredlRank?'#'+a.aredlRank:'—',b:b.aredlRank?'#'+b.aredlRank:'—'},
                 {label:'IDL placement',a:a.idlRank?'#'+a.idlRank:'—',b:b.idlRank?'#'+b.idlRank:'—'},
                 {label:'Total records',a:(a.records||[]).length,b:(b.records||[]).length},
                 {label:'Victors',a:(a.records||[]).filter(r=>Number(r.percent)>=100).length,b:(b.records||[]).filter(r=>Number(r.percent)>=100).length},
