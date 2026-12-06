@@ -1,4 +1,4 @@
-import { fetchList } from '../content.js?v=global-player-identities-20261204';
+import { fetchList } from '../content.js?v=pointercrate-points-20261205';
 import { supabase } from '../supabase.js?v=supabase-singleton-20261205';
 import { score } from '../score.js';
 import { countryFlagUrl, countryName } from '../countries.js?v=country-ownership-display-fix-20261203';
