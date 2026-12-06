@@ -1,6 +1,6 @@
 import { supabase } from './supabase.js?v=supabase-singleton-20261205';
 
-import { round, score } from './score.js';
+import { round, score } from './score.js?v=pointercrate-points-20261205';
 
 // Placement locks are controlled in source, not from the staff dashboard.
 // To unlock a level, its owner must explicitly request the change in ChatGPT.
