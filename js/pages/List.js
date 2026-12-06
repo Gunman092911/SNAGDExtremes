@@ -575,9 +575,9 @@ export default {
         window.addEventListener('keydown', this.onLevelKeydown);
         try {
             const { data: changes } = await supabase.from('snagd_placement_history')
-                .select('id, level_key, level_name, event_type, changed_at')
-                .order('changed_at', { ascending: false }).limit(5);
-            this.recentChanges = changes || [];
+                .select('id, level_key, level_name, event_type, previous_rank, new_rank, changed_at')
+                .order('changed_at', { ascending: false }).limit(50);
+            this.recentChanges = (changes || []).filter(event => this.isSignificantPlacementEvent(event)).slice(0, 5);
         } catch (error) { console.warn('Could not load recent list changes:', error); }
 
         // Refresh AREDL placements on load and every 15 minutes.
@@ -772,12 +772,17 @@ export default {
                     .eq('level_key', levelPath)
                     .order('changed_at', { ascending: false });
                 if (error) throw error;
-                if (this.placementHistoryPath === levelPath) this.placementHistory = data || [];
+                if (this.placementHistoryPath === levelPath) this.placementHistory = (data || []).filter(event => this.isSignificantPlacementEvent(event));
             } catch (error) {
                 console.warn('Could not load placement history:', error.message);
             } finally {
                 if (this.placementHistoryPath === levelPath) this.placementHistoryLoading = false;
             }
+        },
+        isSignificantPlacementEvent(event) {
+            // Keep additions/removals, but suppress routine one-place shuffles.
+            if (event.event_type !== 'moved' || event.previous_rank == null || event.new_rank == null) return true;
+            return Math.abs(Number(event.previous_rank) - Number(event.new_rank)) >= 2;
         },
         historyTitle(event) {
             if (event.event_type === 'added') return 'First placement on the list';
