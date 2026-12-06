@@ -268,9 +268,17 @@ export default {
                                 <p>Use Additional Notes to disclose the game version, mod menus, rebeats, copy details, two-player setup, or any exception that could help staff review your record.</p>
                             </div>
                         </details>
+                        <details class="submission-rule-section">
+                            <summary><span class="submission-rule-number">16</span><span class="submission-rule-topic">Accounts &amp; player attribution</span><span class="submission-rule-chevron" aria-hidden="true"></span></summary>
+                            <div class="submission-rule-content">
+                                <p>AREDL prohibits alternate accounts, impersonation, ban evasion, and submitting records through another player's account. AREDL submissions must be made under the player's main Discord account.</p>
+                                <p>SNALIST has a different workflow: this form allows a submission to be attached to an existing leaderboard player. When using that option, select the person who actually completed the level and make sure the proof belongs to that player. Do not misrepresent who performed the completion.</p>
+                                <p class="submission-rule-note">This is an intentional SNALIST-specific difference from AREDL's account policy. If the record owner is unclear, explain the situation in Additional Notes so staff can verify the attribution.</p>
+                            </div>
+                        </details>
                     </div>
                     <div class="submission-rules-footer">
-                        <span>Reference: AREDL Classic &amp; Platformer Guidelines · latest listed guideline update: September 23, 2026</span>
+                        <span>Reference: AREDL Classic &amp; Platformer Guidelines · guideline update: September 23, 2026 · mod sheet: November 18, 2026</span>
                         <a href="https://aredl.net/guidelines" target="_blank" rel="noopener noreferrer">Read the full guideline set ↗</a>
                     </div>
                 </section>
