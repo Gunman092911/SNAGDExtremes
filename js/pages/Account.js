@@ -5,12 +5,12 @@ import { COUNTRIES, countryFlagUrl, countryName } from '../countries.js?v=player
 
 export default {
     data:()=>({
-        user:null,displayName:'',leaderboardUsername:'',avatarUrl:'',bannerUrl:'',avatarDecorationUrl:'',bio:'',countryCode:'',countries:COUNTRIES,submissions:[],submissionChannel:null,signup:null,requestedPlayerName:'',
-        avatarPreview:'',avatarImage:null,cropSize:192,avatarZoom:1,avatarOffset:{x:0,y:0},avatarDrag:null,
+        user:null,displayName:'',leaderboardUsername:'',avatarUrl:'',bannerUrl:'',bio:'',countryCode:'',countries:COUNTRIES,submissions:[],submissionChannel:null,signup:null,requestedPlayerName:'',
+        cropKind:'avatar',cropPreview:'',cropImage:null,cropZoom:1,cropOffset:{x:0,y:0},cropDrag:null,
         loading:true,busy:false,error:'',message:'',notification:'',
     }),
     computed:{playerProfileUrl(){return this.displayName?'/player/'+encodeURIComponent(this.displayName):'';}},
-    watch:{avatarZoom(){this.clampAvatarOffset();}},
+    watch:{cropZoom(){this.clampCropOffset();}},
     async mounted(){
         const {data}=await supabase.auth.getSession();
         if(data.session) await this.loadAccount(data.session.user);
@@ -19,86 +19,133 @@ export default {
     beforeUnmount(){
         if(this.submissionChannel) supabase.removeChannel(this.submissionChannel);
         this.submissionChannel=null;
-        if(this.avatarPreview) URL.revokeObjectURL(this.avatarPreview);
+        if(this.cropPreview) URL.revokeObjectURL(this.cropPreview);
     },
     methods:{
-        chooseAvatar(file){
+        chooseCropImage(kind,file){
             if(!file)return;
-            if(!['image/jpeg','image/png','image/webp'].includes(file.type)){this.error='Choose a JPG, PNG, or WebP image.';return;}
-            if(file.size>10*1024*1024){this.error='Choose an image smaller than 10 MB.';return;}
-            this.error='';
+            const allowed=['image/jpeg','image/png','image/webp'];
+            const maxSize=kind==='banner'?2*1024*1024:10*1024*1024;
+            if(!allowed.includes(file.type)){this.error='Choose a JPG, PNG, or WebP image.';return;}
+            if(file.size>maxSize){this.error=kind==='banner'?'Choose a banner smaller than 2 MB.':'Choose a profile picture smaller than 10 MB.';return;}
+            this.error='';this.message='';
             const url=URL.createObjectURL(file),image=new Image();
-            image.onload=()=>{if(this.avatarPreview)URL.revokeObjectURL(this.avatarPreview);this.avatarPreview=url;this.avatarImage=image;this.avatarZoom=1;this.avatarOffset={x:0,y:0};};
+            image.onload=()=>{
+                if(this.cropPreview)URL.revokeObjectURL(this.cropPreview);
+                this.cropKind=kind;
+                this.cropPreview=url;
+                this.cropImage=image;
+                this.cropZoom=1;
+                this.cropOffset={x:0,y:0};
+                this.$nextTick(()=>this.clampCropOffset());
+            };
             image.onerror=()=>{URL.revokeObjectURL(url);this.error='That image could not be opened.';};
             image.src=url;
         },
-        onAvatarDrop(event){event.preventDefault();this.chooseAvatar(event.dataTransfer?.files?.[0]);},
-        cropPreviewStyle(){
-            if(!this.avatarImage)return {};
-            const size=this.cropSize;
-            const scale=Math.max(size/this.avatarImage.naturalWidth,size/this.avatarImage.naturalHeight)*this.avatarZoom;
-            return {width:(this.avatarImage.naturalWidth*scale)+'px',height:(this.avatarImage.naturalHeight*scale)+'px',transform:'translate(calc(-50% + '+this.avatarOffset.x+'px), calc(-50% + '+this.avatarOffset.y+'px))'};
-        },
-        clampAvatarOffset(){
-            if(!this.avatarImage)return;
-            const size=this.cropSize;
-            const scale=Math.max(size/this.avatarImage.naturalWidth,size/this.avatarImage.naturalHeight)*this.avatarZoom;
-            const maxX=Math.max(0,(this.avatarImage.naturalWidth*scale-size)/2);
-            const maxY=Math.max(0,(this.avatarImage.naturalHeight*scale-size)/2);
-            this.avatarOffset={x:Math.max(-maxX,Math.min(maxX,this.avatarOffset.x)),y:Math.max(-maxY,Math.min(maxY,this.avatarOffset.y))};
-        },
-        startAvatarDrag(event){
-            if(!this.avatarImage)return;
+        onCropDrop(kind,event){
             event.preventDefault();
-            this.avatarDrag={x:event.clientX,y:event.clientY,offsetX:this.avatarOffset.x,offsetY:this.avatarOffset.y};
-            event.currentTarget.setPointerCapture(event.pointerId);
+            this.chooseCropImage(kind,event.dataTransfer?.files?.[0]);
         },
-        moveAvatarDrag(event){
-            if(!this.avatarDrag||!this.avatarImage)return;
-            this.avatarOffset={x:this.avatarDrag.offsetX+event.clientX-this.avatarDrag.x,y:this.avatarDrag.offsetY+event.clientY-this.avatarDrag.y};
-            this.clampAvatarOffset();
+        cropFrame(){
+            const stage=this.$refs.cropStage;
+            if(stage && stage.clientWidth && stage.clientHeight){
+                return {width:stage.clientWidth,height:stage.clientHeight};
+            }
+            return this.cropKind==='banner'?{width:576,height:192}:{width:192,height:192};
         },
-        endAvatarDrag(){this.avatarDrag=null;},
-        async uploadAvatar(){
-            if(!this.user||!this.avatarImage)return;
+        cropPreviewStyle(){
+            if(!this.cropImage)return {};
+            const frame=this.cropFrame();
+            const scale=Math.max(frame.width/this.cropImage.naturalWidth,frame.height/this.cropImage.naturalHeight)*this.cropZoom;
+            return {
+                width:(this.cropImage.naturalWidth*scale)+'px',
+                height:(this.cropImage.naturalHeight*scale)+'px',
+                transform:'translate(calc(-50% + '+this.cropOffset.x+'px), calc(-50% + '+this.cropOffset.y+'px))',
+            };
+        },
+        clampCropOffset(){
+            if(!this.cropImage)return;
+            const frame=this.cropFrame();
+            const scale=Math.max(frame.width/this.cropImage.naturalWidth,frame.height/this.cropImage.naturalHeight)*this.cropZoom;
+            const maxX=Math.max(0,(this.cropImage.naturalWidth*scale-frame.width)/2);
+            const maxY=Math.max(0,(this.cropImage.naturalHeight*scale-frame.height)/2);
+            this.cropOffset={
+                x:Math.max(-maxX,Math.min(maxX,this.cropOffset.x)),
+                y:Math.max(-maxY,Math.min(maxY,this.cropOffset.y)),
+            };
+        },
+        startCropDrag(event){
+            if(!this.cropImage)return;
+            event.preventDefault();
+            this.cropDrag={x:event.clientX,y:event.clientY,offsetX:this.cropOffset.x,offsetY:this.cropOffset.y};
+            if(event.currentTarget.setPointerCapture)event.currentTarget.setPointerCapture(event.pointerId);
+        },
+        moveCropDrag(event){
+            if(!this.cropDrag||!this.cropImage)return;
+            this.cropOffset={
+                x:this.cropDrag.offsetX+event.clientX-this.cropDrag.x,
+                y:this.cropDrag.offsetY+event.clientY-this.cropDrag.y,
+            };
+            this.clampCropOffset();
+        },
+        endCropDrag(){this.cropDrag=null;},
+        resetCrop(){
+            this.cropZoom=1;
+            this.cropOffset={x:0,y:0};
+            this.$nextTick(()=>this.clampCropOffset());
+        },
+        cancelCrop(){
+            if(this.cropPreview)URL.revokeObjectURL(this.cropPreview);
+            this.cropPreview='';
+            this.cropImage=null;
+            this.cropDrag=null;
+            this.cropZoom=1;
+            this.cropOffset={x:0,y:0};
+        },
+        async saveCropImage(){
+            if(!this.user||!this.cropImage)return;
+            const kind=this.cropKind;
             this.busy=true;this.error='';this.message='';
             try{
-                const size=512,cropSize=this.cropSize,scale=Math.max(cropSize/this.avatarImage.naturalWidth,cropSize/this.avatarImage.naturalHeight)*this.avatarZoom,canvas=document.createElement('canvas');
-                canvas.width=size;canvas.height=size;
-                const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,size,size);ctx.scale(size/cropSize,size/cropSize);
-                ctx.drawImage(this.avatarImage,(cropSize-this.avatarImage.naturalWidth*scale)/2+this.avatarOffset.x,(cropSize-this.avatarImage.naturalHeight*scale)/2+this.avatarOffset.y,this.avatarImage.naturalWidth*scale,this.avatarImage.naturalHeight*scale);
-                const blob=await new Promise((resolve,reject)=>canvas.toBlob(value=>value?resolve(value):reject(new Error('Could not crop that image.')),'image/jpeg',.9));
-                const path=this.user.id+'/avatar.jpg';
-                const {error}=await supabase.storage.from('snagd-avatars').upload(path,blob,{upsert:true,contentType:'image/jpeg',cacheControl:'3600'});
-                if(error)throw error;
-                this.avatarUrl=supabase.storage.from('snagd-avatars').getPublicUrl(path).data.publicUrl+'?v='+Date.now();
-                await this.saveProfile();
-                if(!this.error)this.message='Your cropped profile picture has been saved.';
-            }catch(error){this.error=error.message||'Could not upload your profile picture.';}
-            finally{this.busy=false;}
-        },
-        async uploadProfileArt(kind,file){
-            if(!this.user||!file)return;
-            if(!['image/png','image/jpeg','image/webp'].includes(file.type)){this.error='Choose a PNG, JPG, or WebP image.';return;}
-            if(file.size>2*1024*1024){this.error='Choose an image smaller than 2 MB.';return;}
-            this.busy=true;this.error='';this.message='';
-            try{
-                const extension=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';
-                const path=this.user.id+'/'+kind+'.'+extension;
+                const frame=this.cropFrame();
+                const outputWidth=kind==='banner'?1200:512;
+                const outputHeight=kind==='banner'?400:512;
+                const scale=Math.max(frame.width/this.cropImage.naturalWidth,frame.height/this.cropImage.naturalHeight)*this.cropZoom;
+                const canvas=document.createElement('canvas');
+                canvas.width=outputWidth;canvas.height=outputHeight;
+                const ctx=canvas.getContext('2d');
+                if(!ctx)throw new Error('Your browser could not create the image crop.');
+                ctx.fillStyle='#fff';ctx.fillRect(0,0,outputWidth,outputHeight);
+                ctx.scale(outputWidth/frame.width,outputHeight/frame.height);
+                ctx.drawImage(
+                    this.cropImage,
+                    (frame.width-this.cropImage.naturalWidth*scale)/2+this.cropOffset.x,
+                    (frame.height-this.cropImage.naturalHeight*scale)/2+this.cropOffset.y,
+                    this.cropImage.naturalWidth*scale,
+                    this.cropImage.naturalHeight*scale,
+                );
+                const blob=await new Promise((resolve,reject)=>canvas.toBlob(value=>value?resolve(value):reject(new Error('Could not crop that image.')),'image/jpeg',.92));
+                const path=this.user.id+'/'+kind+'.jpg';
                 const bucket=supabase.storage.from('snagd-avatars');
-                const {error}=await bucket.upload(path,file,{upsert:true,contentType:file.type,cacheControl:'3600'});
+                const {error}=await bucket.upload(path,blob,{upsert:true,contentType:'image/jpeg',cacheControl:'3600'});
                 if(error)throw error;
                 const url=bucket.getPublicUrl(path).data.publicUrl+'?v='+Date.now();
-                if(kind==='banner')this.bannerUrl=url;else this.avatarDecorationUrl=url;
+                if(kind==='avatar')this.avatarUrl=url;else this.bannerUrl=url;
                 await this.saveProfile();
-                if(!this.error)this.message=kind==='banner'?'Your profile banner has been saved.':'Your avatar decoration has been saved.';
-            }catch(error){this.error=error.message||'Could not upload profile artwork.';}
-            finally{this.busy=false;}
+                if(!this.error){
+                    this.message=kind==='avatar'?'Your profile picture has been cropped and saved.':'Your profile banner has been cropped and saved.';
+                    this.cancelCrop();
+                }
+            }catch(error){
+                this.error=error.message||'Could not save that image.';
+            }finally{
+                this.busy=false;
+            }
         },
         async loadAccount(user){
             this.user=user;
             const [profile,submissions,signup]=await Promise.all([
-                supabase.from('snagd_user_profiles').select('display_name,leaderboard_username,avatar_url,bio,country_code,banner_url,avatar_decoration_url').eq('user_id',user.id).maybeSingle(),
+                supabase.from('snagd_user_profiles').select('display_name,leaderboard_username,avatar_url,bio,country_code,banner_url').eq('user_id',user.id).maybeSingle(),
                 supabase.from('snagd_submissions').select('id,username,level_name,percent,status,reviewer_notes,response_notes,response_proof_url,responded_at,created_at,reviewed_at,requested_changes_at,proof_url').eq('user_id',user.id).order('created_at',{ascending:false}),
                 supabase.from('snagd_player_signups').select('discord_user_id,discord_username,discord_global_name,requested_player_name,linked_player_name,status,created_at,reviewed_at').eq('user_id',user.id).maybeSingle(),
             ]);
@@ -110,7 +157,6 @@ export default {
             this.displayName=profile.data?.display_name||this.signup?.linked_player_name||user.user_metadata?.custom_claims?.global_name||user.user_metadata?.global_name||user.user_metadata?.full_name||user.user_metadata?.name||'Discord user';
             this.avatarUrl=profile.data?.avatar_url||user.user_metadata?.avatar_url||user.user_metadata?.picture||'';
             this.bannerUrl=profile.data?.banner_url||'';
-            this.avatarDecorationUrl=profile.data?.avatar_decoration_url||'';
             this.bio=profile.data?.bio||'';
             this.countryCode=profile.data?.country_code||'';
             if(this.submissionChannel) supabase.removeChannel(this.submissionChannel);
@@ -140,7 +186,7 @@ export default {
         async saveProfile(){
             if(!this.user)return;
             this.error='';this.message='';
-            const name=this.displayName.trim(),avatar=this.avatarUrl.trim(),banner=this.bannerUrl.trim(),decoration=this.avatarDecorationUrl.trim(),bio=this.bio.trim(),countryCode=String(this.countryCode||'').toUpperCase();
+            const name=this.displayName.trim(),avatar=this.avatarUrl.trim(),banner=this.bannerUrl.trim(),bio=this.bio.trim(),countryCode=String(this.countryCode||'').toUpperCase();
             if(!name||name.length>32){this.error='Display name must be between 1 and 32 characters.';return;}
             if([avatar,banner,decoration].some(url=>url&&!/^https?:\/\//i.test(url))){this.error='Profile image URLs must begin with https:// or http://.';return;}
             if(bio.length>240){this.error='Biography must be 240 characters or fewer.';return;}
@@ -148,7 +194,7 @@ export default {
             this.busy=true;
             try{
                 const {error}=await supabase.from('snagd_user_profiles').upsert({
-                    user_id:this.user.id,display_name:name,leaderboard_username:this.leaderboardUsername||null,avatar_url:avatar||null,banner_url:banner||null,avatar_decoration_url:decoration||null,bio,country_code:countryCode||null,updated_at:new Date().toISOString(),
+                    user_id:this.user.id,display_name:name,leaderboard_username:this.leaderboardUsername||null,avatar_url:avatar||null,banner_url:banner||null,avatar_decoration_url:null,bio,country_code:countryCode||null,updated_at:new Date().toISOString(),
                 },{onConflict:'user_id'});
                 if(error)throw error;
                 if(this.signup && this.signup.status==='pending'){
@@ -235,50 +281,91 @@ export default {
                 </div>
             </template>
             <template v-else>
-                <div class="qol-account-card">
-                    <div class="qol-profile-hero">
-                        <PlayerIdentity :username="leaderboardUsername || ''" :display-name="displayName" :avatar-url="avatarUrl" :avatar-decoration-url="avatarDecorationUrl" size="large" :show-name="false" />
-                        <div><span class="qol-eyebrow">SIGNED IN WITH DISCORD</span><h2>{{displayName||'Discord user'}} <img v-if="countryCode" class="country-flag-image" :src="countryFlagUrl(countryCode)" :alt="countryName(countryCode)" :title="countryName(countryCode)"></h2><p>{{signup?.discord_global_name||signup?.discord_username||'Discord account connected'}}</p></div>
-                    </div>
-                    <section class="snagd-profile-art-editor">
-                        <label>Profile banner <input type="file" accept="image/png,image/jpeg,image/webp" @change="uploadProfileArt('banner',$event.target.files[0]);$event.target.value=''"><small>Wide image shown across the top of your public profile. PNG, JPG, or WebP · up to 2 MB.</small></label>
-                        <div v-if="bannerUrl" class="snagd-banner-preview"><img :src="bannerUrl" alt="Current profile banner"></div>
-                        <label>Avatar decoration <input type="file" accept="image/png,image/jpeg,image/webp" @change="uploadProfileArt('decoration',$event.target.files[0]);$event.target.value=''"><small>Upload a transparent overlay/frame to sit around your avatar. PNG recommended · up to 2 MB.</small></label>
-                        <div v-if="avatarDecorationUrl" class="snagd-decoration-preview"><img :src="avatarDecorationUrl" alt="Current avatar decoration preview"><button class="qol-button qol-button-subtle" type="button" @click="avatarDecorationUrl='';saveProfile()" :disabled="busy">Remove decoration</button></div>
+                <div class="qol-account-card account-dashboard-card">
+                    <section class="account-profile-overview">
+                        <PlayerIdentity :username="leaderboardUsername || ''" :display-name="displayName" :avatar-url="avatarUrl" size="large" :show-name="false" />
+                        <div class="account-profile-overview__copy">
+                            <span class="qol-eyebrow">SIGNED IN WITH DISCORD</span>
+                            <h2>{{displayName||'Discord user'}} <img v-if="countryCode" class="country-flag-image" :src="countryFlagUrl(countryCode)" :alt="countryName(countryCode)" :title="countryName(countryCode)"></h2>
+                            <p>{{signup?.discord_global_name||signup?.discord_username||'Discord account connected'}}</p>
+                        </div>
+                        <router-link v-if="playerProfileUrl" class="account-public-profile-link" :to="playerProfileUrl">View public profile <span aria-hidden="true">↗</span></router-link>
                     </section>
-                    <section class="avatar-editor">
-                        <label class="avatar-dropzone" @dragover.prevent @drop="onAvatarDrop">
-                            <input type="file" accept="image/jpeg,image/png,image/webp" @change="chooseAvatar($event.target.files[0]); $event.target.value=''">
-                            <strong>Drop a profile picture here</strong><span>or choose a JPG, PNG, or WebP image (up to 10 MB)</span>
-                        </label>
-                        <div v-if="avatarPreview" class="avatar-crop-tools">
-                            <div class="avatar-crop-stage" @pointerdown="startAvatarDrag" @pointermove="moveAvatarDrag" @pointerup="endAvatarDrag" @pointercancel="endAvatarDrag" @lostpointercapture="endAvatarDrag">
-                                <img :src="avatarPreview" :style="cropPreviewStyle()" alt="Crop preview">
+
+                    <div class="account-image-grid">
+                        <section class="account-image-card account-banner-card">
+                            <div class="account-section-heading">
+                                <div><span class="qol-eyebrow">PROFILE APPEARANCE</span><h3>Profile banner</h3><p>Choose a wide image to sit across the top of your public profile</p></div>
+                                <span class="account-image-ratio">3:1</span>
                             </div>
-                            <label class="avatar-zoom">Zoom <input type="range" min="1" max="3" step="0.01" v-model.number="avatarZoom"></label>
-                            <button class="qol-button" type="button" @click="uploadAvatar" :disabled="busy">{{busy?'Uploading…':'Crop and save picture'}}</button>
+                            <div v-if="bannerUrl" class="account-banner-preview"><img :src="bannerUrl" alt="Current profile banner"></div>
+                            <div v-else class="account-banner-placeholder"><span aria-hidden="true">▧</span><strong>No banner yet</strong><small>A wide image makes your profile feel like yours</small></div>
+                            <label class="account-file-button">
+                                <input type="file" accept="image/png,image/jpeg,image/webp" @change="chooseCropImage('banner',$event.target.files[0]);$event.target.value=''">
+                                <span>{{bannerUrl?'Change banner':'Upload banner'}}</span>
+                            </label>
+                            <small class="account-image-hint">JPG, PNG or WebP · up to 2 MB · drag to position and zoom before saving</small>
+                        </section>
+
+                        <section class="account-image-card account-avatar-card">
+                            <div class="account-section-heading">
+                                <div><span class="qol-eyebrow">PLAYER IDENTITY</span><h3>Profile picture</h3><p>This is shown beside your name across SNALIST</p></div>
+                                <span class="account-image-ratio">1:1</span>
+                            </div>
+                            <div class="account-avatar-preview">
+                                <PlayerIdentity :username="leaderboardUsername || ''" :display-name="displayName" :avatar-url="avatarUrl" size="large" :show-name="false" />
+                            </div>
+                            <label class="account-file-button">
+                                <input type="file" accept="image/png,image/jpeg,image/webp" @change="chooseCropImage('avatar',$event.target.files[0]);$event.target.value=''">
+                                <span>{{avatarUrl?'Change picture':'Upload picture'}}</span>
+                            </label>
+                            <small class="account-image-hint">JPG, PNG or WebP · up to 10 MB · square crop</small>
+                        </section>
+                    </div>
+
+                    <section v-if="cropPreview" class="account-crop-editor">
+                        <div class="account-section-heading">
+                            <div><span class="qol-eyebrow">IMAGE ADJUSTMENT</span><h3>{{cropKind==='banner'?'Adjust profile banner':'Adjust profile picture'}}</h3><p>Drag the image to reposition it. Use the slider to zoom in or out.</p></div>
+                            <button class="account-text-button" type="button" @click="cancelCrop" :disabled="busy">Cancel</button>
+                        </div>
+                        <div class="account-crop-layout">
+                            <div class="avatar-crop-stage account-crop-stage" :class="'account-crop-stage--'+cropKind" :style="{aspectRatio:cropKind==='banner'?'3 / 1':'1 / 1'}" ref="cropStage" @pointerdown="startCropDrag" @pointermove="moveCropDrag" @pointerup="endCropDrag" @pointercancel="endCropDrag" @lostpointercapture="endCropDrag">
+                                <img :src="cropPreview" :style="cropPreviewStyle()" alt="Image crop preview">
+                                <span class="account-crop-guide" aria-hidden="true"></span>
+                            </div>
+                            <div class="account-crop-controls">
+                                <label class="avatar-zoom"><span><strong>Zoom</strong><output>{{Math.round(cropZoom*100)}}%</output></span><input type="range" min="1" max="4" step="0.01" v-model.number="cropZoom"></label>
+                                <div class="account-crop-tip"><span aria-hidden="true">✥</span><span>Drag anywhere on the preview to get the framing just right.</span></div>
+                                <button class="qol-button qol-button-subtle" type="button" @click="resetCrop" :disabled="busy">Reset crop</button>
+                                <button class="qol-button" type="button" @click="saveCropImage" :disabled="busy">{{busy?'Saving image…':'Save cropped image'}}</button>
+                            </div>
                         </div>
                     </section>
-                    <div class="qol-form">
-                        <label>Public display name<input v-model.trim="displayName" maxlength="32"><small>This is the name shown on your public profile. Your leaderboard records stay linked to the player identity approved by staff.</small></label>
-                        <label v-if="signup && signup.status==='pending'">Existing leaderboard name to link (optional)
-                            <input v-model.trim="requestedPlayerName" maxlength="32" placeholder="Exact current leaderboard username">
-                            <small>Staff will review this request. Your old records will not be changed until it is approved.</small>
-                        </label>
-                        <p v-if="signup?.status==='pending'" class="qol-notification-banner">{{requestedPlayerName?'Your leaderboard link request is pending staff approval.':'Your Discord account is registered. You can request a link to your existing leaderboard name above.'}}</p>
-                        <p v-else-if="signup?.status==='approved'" class="qol-notification-banner">Linked to leaderboard player: <strong>{{signup.linked_player_name}}</strong>. New approved records submitted from this account can be grouped with that player.</p>
-                        <p v-else-if="signup?.status==='rejected'" class="qol-notification-banner">Your previous leaderboard link request was not approved. Contact SNALIST staff for help.</p>
-                        <label>Country
-                            <select v-model="countryCode">
-                                <option value="">No country selected</option>
-                                <option v-for="country in countries" :key="country.code" :value="country.code">{{country.name}}</option>
-                            </select>
-                            <small>Your flag appears beside your name on leaderboards, player pages, and record lists.</small>
-                        </label>
-                        <label>Biography <textarea v-model.trim="bio" maxlength="240" rows="3" placeholder="A little about your Geometry Dash journey..."></textarea><small>{{ bio.length }}/240 characters</small></label>
-                        <button class="qol-button" type="button" @click="saveProfile" :disabled="busy">Save profile</button>
-                        <router-link v-if="playerProfileUrl" :to="playerProfileUrl">View public stats profile ↗</router-link>
-                    </div>
+
+                    <section class="account-details-section">
+                        <div class="account-section-heading">
+                            <div><span class="qol-eyebrow">PUBLIC PROFILE</span><h3>Player details</h3><p>Update the information other players see on your profile</p></div>
+                        </div>
+                        <div class="qol-form">
+                            <label>Public display name<input v-model.trim="displayName" maxlength="32"><small>This is the name shown on your public profile. Your leaderboard records stay linked to the player identity approved by staff.</small></label>
+                            <label v-if="signup && signup.status==='pending'">Existing leaderboard name to link (optional)
+                                <input v-model.trim="requestedPlayerName" maxlength="32" placeholder="Exact current leaderboard username">
+                                <small>Staff will review this request. Your old records will not be changed until it is approved.</small>
+                            </label>
+                            <p v-if="signup?.status==='pending'" class="qol-notification-banner">{{requestedPlayerName?'Your leaderboard link request is pending staff approval.':'Your Discord account is registered. You can request a link to your existing leaderboard name above.'}}</p>
+                            <p v-else-if="signup?.status==='approved'" class="qol-notification-banner">Linked to leaderboard player: <strong>{{signup.linked_player_name}}</strong>. New approved records submitted from this account can be grouped with that player.</p>
+                            <p v-else-if="signup?.status==='rejected'" class="qol-notification-banner">Your previous leaderboard link request was not approved. Contact SNALIST staff for help.</p>
+                            <label>Country
+                                <select v-model="countryCode">
+                                    <option value="">No country selected</option>
+                                    <option v-for="country in countries" :key="country.code" :value="country.code">{{country.name}}</option>
+                                </select>
+                                <small>Your flag appears beside your name on leaderboards, player pages, and record lists.</small>
+                            </label>
+                            <label>Biography <textarea v-model.trim="bio" maxlength="240" rows="3" placeholder="A little about your Geometry Dash journey..."></textarea><small>{{bio.length}}/240 characters</small></label>
+                            <div class="account-details-actions"><button class="qol-button" type="button" @click="saveProfile" :disabled="busy">{{busy?'Saving…':'Save profile details'}}</button></div>
+                        </div>
+                    </section>
                 </div>
                 <p v-if="notification" class="qol-notification-banner" role="status">{{ notification }}</p>
                 <div class="qol-section-heading"><h2>My record submissions</h2><button class="qol-button qol-button-subtle" @click="refreshSubmissions">Refresh</button></div>
