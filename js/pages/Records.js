@@ -1,4 +1,4 @@
-import { fetchList } from '../content.js?v=global-player-identities-20261204';
+import { fetchList } from '../content.js?v=pointercrate-points-20261205';
 import { countryFlagUrl, countryName } from '../countries.js?v=country-ownership-display-fix-20261203';
 
 const norm=value=>String(value||'').toLowerCase();
