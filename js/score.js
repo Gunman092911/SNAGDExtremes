@@ -1,54 +1,76 @@
 /**
- * Numbers of decimal digits to round to
+ * Pointercrate-compatible Demonlist score curve.
+ *
+ * A full completion is worth the placement's base score. Main-list progress
+ * records (positions 1-75) receive an exponential fraction of that score,
+ * starting at one tenth of the base score at the qualification threshold.
+ * Extended-list progress records and placements beyond #150 award no points.
+ *
+ * Source: Pointercrate's current Demon::score implementation.
  */
+
 const scale = 3;
 
 /**
- * Calculate the score awarded when having a certain percentage on a list level
- * @param {Number} rank Position on the list
- * @param {Number} percent Percentage of completion
- * @param {Number} minPercent Minimum percentage required
- * @returns {Number}
+ * Calculate the score awarded for a record at a given list position.
+ * @param {number} rank Current list position (1-based)
+ * @param {number} percent Record percentage
+ * @param {number|string} minPercent Minimum qualifying percentage
+ * @returns {number} Unrounded Pointercrate points
  */
-export function score(rank, percent, minPercent) {
-    if (rank > 150) {
-        return 0;
+export function score(rank, percent, minPercent = 100) {
+    const position = Number(rank);
+    const progress = Number(percent);
+    const rawRequirement = minPercent === '' || minPercent === null || minPercent === undefined
+        ? 100
+        : Number(minPercent);
+    const requirement = Number.isFinite(rawRequirement)
+        ? Math.min(100, Math.max(0, rawRequirement))
+        : 100;
+
+    if (!Number.isFinite(position) || !Number.isFinite(progress)) return 0;
+    if (!Number.isInteger(position) || position < 1 || position > 150) return 0;
+    if (progress < 0 || progress > 100) return 0;
+
+    // Pointercrate only awards progress points on the Main List (#1-75).
+    if (position > 75 && progress !== 100) return 0;
+    if (progress < requirement) return 0;
+
+    let beatenScore = 0;
+    if (position >= 56 && position <= 150) {
+        beatenScore = 1.039035131 *
+            ((185.7 * Math.exp(-0.02715 * position)) + 14.84);
+    } else if (position >= 36 && position <= 55) {
+        beatenScore = 1.0371139743 *
+            ((212.61 * Math.pow(1.036, 1 - position)) + 25.071);
+    } else if (position >= 21 && position <= 35) {
+        beatenScore = (
+            (250 - 83.389) * Math.pow(1.0099685, 2 - position) - 31.152
+        ) * 1.0371139743;
+    } else if (position >= 4 && position <= 20) {
+        beatenScore = (
+            (326.1 * Math.exp(-0.0871 * position)) + 51.09
+        ) * 1.037117142;
+    } else if (position >= 1 && position <= 3) {
+        beatenScore = (-18.2899079915 * position) + 368.2899079915;
     }
-    if (rank > 75 && percent < 100) {
-        return 0;
-    }
 
-    // Old formula
-    /*
-    let score = (100 / Math.sqrt((rank - 1) / 50 + 0.444444) - 50) *
-        ((percent - (minPercent - 1)) / (100 - (minPercent - 1)));
-    */
-    // New formula
-    let score = (-24.9975*Math.pow(rank-1, 0.4) + 200) *
-        ((percent - (minPercent - 1)) / (100 - (minPercent - 1)));
+    if (!Number.isFinite(beatenScore) || beatenScore <= 0) return 0;
+    if (progress === 100) return beatenScore;
 
-    score = Math.max(0, score);
+    // The completion branch above handles a 100% requirement without a
+    // divide-by-zero. A non-completion can never qualify when requirement=100.
+    if (requirement >= 100) return 0;
 
-    if (percent != 100) {
-        return round(score - score / 3);
-    }
-
-    return Math.max(round(score), 0);
+    return (
+        beatenScore *
+        Math.pow(5, (progress - requirement) / (100 - requirement))
+    ) / 10;
 }
 
+/** Round only for presentation; totals are accumulated using raw points. */
 export function round(num) {
-    if (!('' + num).includes('e')) {
-        return +(Math.round(num + 'e+' + scale) + 'e-' + scale);
-    } else {
-        var arr = ('' + num).split('e');
-        var sig = '';
-        if (+arr[1] + scale > 0) {
-            sig = '+';
-        }
-        return +(
-            Math.round(+arr[0] + 'e' + sig + (+arr[1] + scale)) +
-            'e-' +
-            scale
-        );
-    }
+    const value = Number(num);
+    if (!Number.isFinite(value)) return 0;
+    return Number(value.toFixed(scale));
 }
