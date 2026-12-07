@@ -15,7 +15,7 @@ export function getMedalEmbedUrl(value) {
     if (!value) return '';
     try {
         const url = new URL(String(value));
-        if (!/^([a-z0-9-]+\\.)*medal\\.tv$/i.test(url.hostname) || !['https:', 'http:'].includes(url.protocol)) return '';
+        if (!/^([a-z0-9-]+\.)*medal\.tv$/i.test(url.hostname) || !['https:', 'http:'].includes(url.protocol)) return '';
         const parts = url.pathname.split('/').filter(Boolean);
         const clipIndex = parts.findIndex(part => part === 'clip' || part === 'clips');
         const clipId = parts[clipIndex + 1];
