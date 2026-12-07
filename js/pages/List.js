@@ -1,6 +1,6 @@
 import { store } from "../store.js?v=snagd-theme-switch-20261202";
 import { supabase } from "../supabase.js?v=supabase-singleton-20261205";
-import { embed } from "../util.js";
+import { embed, getMedalEmbedUrl } from "../util.js?v=medal-clips-20261206";
 import { score } from "../score.js";
 import { fetchEditors, fetchList } from "../content.js?v=pointercrate-points-20261205";
 import { countryFlagUrl, countryName } from "../countries.js?v=country-ownership-display-fix-20261203";
@@ -139,7 +139,10 @@ export default {
                                         <PlayerIdentity :username="record.user" :display-name="record.displayName" :avatar-url="record.avatarUrl" :avatar-decoration-url="record.avatarDecorationUrl" size="medium" />
                                         <img v-if="record.countryCode" class="country-flag-image" :src="countryFlagUrl(record.countryCode)" :alt="countryName(record.countryCode)" :title="countryName(record.countryCode)">
                                     </td>
-                                    <td><a v-if="record.link" :href="record.link" target="_blank" rel="noopener noreferrer">Watch ↗</a><span v-else>—</span></td>
+                                    <td>
+                                        <button v-if="getMedalEmbedUrl(record.link)" type="button" class="record-expand medal-play-button" @click="toggleRecordVideo(record)" :aria-expanded="playingRecordKey === recordKey(record)">{{ playingRecordKey === recordKey(record) ? 'Hide clip' : 'Play here' }}</button>
+                                        <a v-else-if="record.link" :href="record.link" target="_blank" rel="noopener noreferrer">Watch ↗</a><span v-else>—</span>
+                                    </td>
                                     <td>{{ formatDate(record.createdAt) }}</td>
                                     <td><button type="button" class="record-expand" @click="toggleRecordDetails(record)" :aria-expanded="expandedRecordKey === recordKey(record)">{{ expandedRecordKey === recordKey(record) ? 'Hide' : 'View' }}</button></td>
                                 </tr>
@@ -147,6 +150,12 @@ export default {
                                     <span v-if="record.hz">FPS: {{ record.hz }}</span><span v-if="record.mobile">Mobile player</span>
                                     <span v-if="record.device">Device: {{ record.device }}</span>
                                     <span v-if="!record.hz && !record.mobile && !record.device">No additional record details.</span>
+                                </td></tr>
+                                <tr v-if="playingRecordKey === recordKey(record) && getMedalEmbedUrl(record.link)" class="record-video-expanded"><td colspan="6">
+                                    <div class="record-medal-player">
+                                        <div class="record-medal-player-heading"><strong>Medal clip</strong><a :href="record.link" target="_blank" rel="noopener noreferrer">Open on Medal ↗</a></div>
+                                        <iframe :src="getMedalEmbedUrl(record.link)" title="Medal record clip" loading="lazy" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+                                    </div>
                                 </td></tr>
                             </template>
                         </tbody>
@@ -406,6 +415,7 @@ export default {
         recordSortDirection: 'desc',
         copyFeedback: '',
         expandedRecordKey: null,
+        playingRecordKey: null,
         placementHistory: [],
         placementHistoryLoading: false,
         placementHistoryPath: '',
@@ -488,15 +498,10 @@ export default {
             return url ? { '--level-background-image': 'url("' + url.replace(/["\\\\]/g, '') + '")' } : {};
         },
         video() {
-            if (!this.level.showcase) {
-                return embed(this.level.verification);
-            }
-
-            return embed(
-                this.toggledShowcase
-                    ? this.level.showcase
-                    : this.level.verification
-            );
+            const videoUrl = this.level.showcase && this.toggledShowcase
+                ? this.level.showcase
+                : this.level.verification;
+            return getMedalEmbedUrl(videoUrl) || embed(videoUrl);
         },
     },
     async mounted() {
@@ -694,6 +699,8 @@ export default {
         setSelected(index, navigate = true) {
             if (!this.list[index]?.[0]) return;
             this.selected = index;
+            this.playingRecordKey = null;
+            this.expandedRecordKey = null;
             const path = this.list[index][0].path;
             if (path !== this.placementHistoryPath) this.loadPlacementHistory(path);
             this.recentlyViewed = [path, ...this.recentlyViewed.filter(item => item !== path)].slice(0, 8);
@@ -804,6 +811,11 @@ export default {
             } catch { return ''; }
         },
         embed,
+        getMedalEmbedUrl,
+        toggleRecordVideo(record) {
+            const key = this.recordKey(record);
+            this.playingRecordKey = this.playingRecordKey === key ? null : key;
+        },
         score,
     },
 };
