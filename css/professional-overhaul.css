@@ -1449,3 +1449,86 @@ img[class*="user-picture"] {
     outline:0!important;
     box-shadow:none!important;
 }
+
+
+/* Medal clips: responsive inline playback in record tables and level details. */
+.medal-play-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 1.9rem;
+    padding: .38rem .68rem;
+    border: 1px solid var(--snagd-border);
+    border-radius: .55rem;
+    background: var(--snagd-panel-soft);
+    color: var(--color-primary);
+    font: inherit;
+    font-size: .75rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 140ms ease, border-color 140ms ease, transform 140ms ease;
+}
+.medal-play-button:hover {
+    background: var(--snagd-accent-soft);
+    border-color: var(--color-primary);
+}
+.medal-play-button:active { transform: scale(.98); }
+
+main.qol-page .qol-medal-player-row td {
+    padding: .25rem 1rem 1rem;
+    background: transparent;
+    border-bottom: 1px solid var(--snagd-border);
+}
+.record-medal-player {
+    width: min(100%, 58rem);
+    margin: .35rem auto .5rem;
+    overflow: hidden;
+    border: 1px solid var(--snagd-border);
+    border-radius: .85rem;
+    background: #090b10;
+    box-shadow: 0 8px 28px rgb(0 0 0 / 12%);
+}
+.record-medal-player-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: .65rem .85rem;
+    color: #f4f6fa;
+    font-size: .78rem;
+}
+.record-medal-player-heading a {
+    color: #c7d2fe !important;
+    font-size: .72rem;
+    font-weight: 700;
+}
+.record-medal-player iframe {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    min-height: 13rem;
+    border: 0;
+    background: #000;
+}
+
+.page-list .record-video-expanded td {
+    padding: .25rem .8rem .9rem;
+    border-top: 0;
+    background: var(--snagd-panel);
+}
+.page-list .record-medal-player {
+    width: min(100%, 58rem);
+}
+.page-list .record-medal-player iframe {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    min-height: 13rem;
+    border: 0;
+    background: #000;
+}
+@media (max-width: 600px) {
+    main.qol-page .qol-medal-player-row td { padding: .2rem .5rem .75rem; }
+    .record-medal-player-heading { padding: .55rem .7rem; }
+    .record-medal-player iframe,
+    .page-list .record-medal-player iframe { min-height: 11rem; }
+}
