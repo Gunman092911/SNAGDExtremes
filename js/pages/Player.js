@@ -2,6 +2,7 @@ import { fetchList } from '../content.js?v=pointercrate-points-20261205';
 import { supabase } from '../supabase.js?v=supabase-singleton-20261205';
 import { score } from '../score.js';
 import { countryFlagUrl, countryName } from '../countries.js?v=country-ownership-display-fix-20261203';
+import { getMedalEmbedUrl } from '../util.js?v=medal-clips-20261206';
 
 const normalize = value => String(value || '').trim().toLowerCase();
 
@@ -22,6 +23,7 @@ export default {
         loading: true,
         error: '',
         loadRequestId: 0,
+        activeClipKey: null,
     }),
     computed: {
         points() { return [...this.entries, ...this.verified].reduce((sum, record) => sum + record.points, 0); },
@@ -39,6 +41,12 @@ export default {
     methods: {
         countryFlagUrl,
         countryName,
+        getMedalEmbedUrl,
+        recordClipKey(record) { return record.clipKey || [record.levelKey,record.percent,record.link].join('|'); },
+        toggleMedalClip(record) {
+            const key = this.recordClipKey(record);
+            this.activeClipKey = this.activeClipKey === key ? null : key;
+        },
         formatPoints(value) {
             return Number(value || 0).toLocaleString(undefined, { maximumFractionDigits: 3 });
         },
@@ -123,10 +131,11 @@ export default {
                             rank,
                             points: score(rank, 100, minimumPercent),
                             link: level.verification || '',
+                            clipKey: 'verified|' + level.path,
                         });
                     }
 
-                    for (const record of level.records || []) {
+                    for (const [recordIndex, record] of (level.records || []).entries()) {
                         if (!playerNames.has(normalize(record.user))) continue;
                         const percent = Number(record.percent) || 0;
                         entries.push({
@@ -137,6 +146,7 @@ export default {
                             points: score(rank, percent, minimumPercent),
                             link: record.link || '',
                             createdAt: record.createdAt || null,
+                            clipKey: level.path + '|' + String(record.user || '') + '|' + percent + '|' + String(record.link || '') + '|' + recordIndex,
                         });
                     }
                 });
@@ -178,22 +188,44 @@ export default {
                 <div class="qol-section-heading"><h2>Records & completions</h2><span>{{ entries.length }} entries</span></div>
                 <div v-if="entries.length" class="qol-table-wrap"><table class="qol-table">
                     <thead><tr><th>Level</th><th>Placement</th><th>Progress</th><th>Points</th><th>Submitted</th><th>Proof</th></tr></thead>
-                    <tbody><tr v-for="record in entries" :key="record.levelKey + '-' + record.percent + '-' + record.link">
-                        <td><router-link :to="'/level/' + record.levelKey">{{ record.levelName }}</router-link></td>
-                        <td class="qol-number">#{{ record.rank }}</td><td>{{ record.percent }}%</td>
-                        <td class="qol-number">{{ formatPoints(record.points) }}</td><td>{{ formatDate(record.createdAt) }}</td>
-                        <td><a v-if="record.link" :href="record.link" target="_blank" rel="noopener">Watch ↗</a><span v-else>—</span></td>
-                    </tr></tbody>
+                    <tbody><template v-for="record in entries" :key="record.clipKey">
+                        <tr>
+                            <td><router-link :to="'/level/' + record.levelKey">{{ record.levelName }}</router-link></td>
+                            <td class="qol-number">#{{ record.rank }}</td><td>{{ record.percent }}%</td>
+                            <td class="qol-number">{{ formatPoints(record.points) }}</td><td>{{ formatDate(record.createdAt) }}</td>
+                            <td>
+                                <button v-if="getMedalEmbedUrl(record.link)" type="button" class="medal-play-button" @click="toggleMedalClip(record)">{{ activeClipKey===recordClipKey(record)?'Hide clip':'Play here' }}</button>
+                                <a v-else-if="record.link" :href="record.link" target="_blank" rel="noopener">Watch ↗</a><span v-else>—</span>
+                            </td>
+                        </tr>
+                        <tr v-if="activeClipKey===recordClipKey(record) && getMedalEmbedUrl(record.link)" class="qol-medal-player-row"><td colspan="6">
+                            <div class="record-medal-player">
+                                <div class="record-medal-player-heading"><strong>Medal clip</strong><a :href="record.link" target="_blank" rel="noopener noreferrer">Open on Medal ↗</a></div>
+                                <iframe :src="getMedalEmbedUrl(record.link)" title="Medal record clip" loading="lazy" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+                            </div>
+                        </td></tr>
+                    </template></tbody>
                 </table></div>
                 <div v-if="verified.length" class="qol-section-heading"><h2>Verified levels</h2><span>{{ verified.length }} entries</span></div>
                 <div v-if="verified.length" class="qol-table-wrap"><table class="qol-table">
                     <thead><tr><th>Level</th><th>Placement</th><th>Points</th><th>Verification</th></tr></thead>
-                    <tbody><tr v-for="record in verified" :key="'verified-' + record.levelKey">
-                        <td><router-link :to="'/level/' + record.levelKey">{{ record.levelName }}</router-link></td>
-                        <td class="qol-number">#{{ record.rank }}</td>
-                        <td class="qol-number">{{ formatPoints(record.points) }}</td>
-                        <td><a v-if="record.link" :href="record.link" target="_blank" rel="noopener">Watch ↗</a><span v-else>—</span></td>
-                    </tr></tbody>
+                    <tbody><template v-for="record in verified" :key="'verified-' + record.levelKey">
+                        <tr>
+                            <td><router-link :to="'/level/' + record.levelKey">{{ record.levelName }}</router-link></td>
+                            <td class="qol-number">#{{ record.rank }}</td>
+                            <td class="qol-number">{{ formatPoints(record.points) }}</td>
+                            <td>
+                                <button v-if="getMedalEmbedUrl(record.link)" type="button" class="medal-play-button" @click="toggleMedalClip(record)">{{ activeClipKey===recordClipKey(record)?'Hide clip':'Play here' }}</button>
+                                <a v-else-if="record.link" :href="record.link" target="_blank" rel="noopener">Watch ↗</a><span v-else>—</span>
+                            </td>
+                        </tr>
+                        <tr v-if="activeClipKey===recordClipKey(record) && getMedalEmbedUrl(record.link)" class="qol-medal-player-row"><td colspan="4">
+                            <div class="record-medal-player">
+                                <div class="record-medal-player-heading"><strong>Medal clip</strong><a :href="record.link" target="_blank" rel="noopener noreferrer">Open on Medal ↗</a></div>
+                                <iframe :src="getMedalEmbedUrl(record.link)" title="Medal verification clip" loading="lazy" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+                            </div>
+                        </td></tr>
+                    </template></tbody>
                 </table></div>
             </template>
         </section></main>
