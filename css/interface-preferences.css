@@ -372,3 +372,9 @@ body.snalist-hide-record-dates #app main.page-list .interactive-records tbody tr
 #app main :is(button, input:not([type="checkbox"]):not([type="radio"]):not([type="color"]), select, textarea, .submission-card, .admin-stat-card, .qol-card, .qol-button, .qol-inline-button) {
     border-radius: var(--snalist-corner-radius);
 }
+
+body.snalist-high-contrast #app main {
+    --snagd-border: color-mix(in srgb, var(--color-on-background) 34%, transparent) !important;
+    --snagd-control-border: color-mix(in srgb, var(--color-on-background) 48%, transparent) !important;
+    --snagd-muted: color-mix(in srgb, var(--color-on-background) 82%, transparent) !important;
+}
