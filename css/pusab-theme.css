@@ -256,3 +256,15 @@
         scroll-behavior: auto !important;
     }
 }
+
+
+/* Let visible text inside display components use the same font too. */
+#app header .logo h2 *,
+#app header .nav .nav__tab *,
+#app button *,
+#app .btn *,
+#app .page-list .list .level button:first-child *,
+#app main.qol-page .qol-heading h1,
+#app main.qol-page .qol-section-heading h2 {
+    font-family: var(--snalist-font-display);
+}
