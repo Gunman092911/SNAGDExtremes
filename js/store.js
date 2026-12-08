@@ -9,6 +9,15 @@ function storedBoolean(key, fallback = false) {
     }
 }
 
+function storedFontScale() {
+    try {
+        const value = Number(localStorage.getItem('snalist-font-scale') || 100);
+        return [90, 100, 110].includes(value) ? value : 100;
+    } catch {
+        return 100;
+    }
+}
+
 function storedAccent() {
     try {
         const value = localStorage.getItem('snalist-accent-color') || DEFAULT_ACCENT;
@@ -31,6 +40,11 @@ function syncPreferenceClasses() {
     if (!document.body) return;
     document.body.classList.toggle('snalist-compact', store.compactMode);
     document.body.classList.toggle('snalist-reduced-motion', store.reduceMotion);
+    document.body.classList.toggle('snalist-wide-layout', store.wideLayout);
+    document.body.classList.toggle('snalist-sticky-headers', store.stickyHeaders);
+    document.body.classList.toggle('snalist-hide-avatars', store.hideAvatars);
+    document.body.classList.toggle('snalist-simplified-visuals', store.simplifiedVisuals);
+    document.documentElement.style.setProperty('--snalist-font-scale', String(store.fontScale / 100));
 }
 
 export const store = Vue.reactive({
@@ -38,6 +52,11 @@ export const store = Vue.reactive({
     accentColor: storedAccent(),
     compactMode: storedBoolean('snalist-compact-mode', false),
     reduceMotion: storedBoolean('snalist-reduce-motion', false),
+    fontScale: storedFontScale(),
+    wideLayout: storedBoolean('snalist-wide-layout', false),
+    stickyHeaders: storedBoolean('snalist-sticky-headers', false),
+    hideAvatars: storedBoolean('snalist-hide-avatars', false),
+    simplifiedVisuals: storedBoolean('snalist-simplified-visuals', false),
     currentUserAvatar: '',
     currentUserDisplayName: 'Guest',
     currentUserSignedIn: false,
@@ -91,11 +110,44 @@ export const store = Vue.reactive({
         localStorage.setItem('snalist-reduce-motion', JSON.stringify(this.reduceMotion));
         syncPreferenceClasses();
     },
+    setFontScale(value) {
+        const next = Number(value);
+        if (![90, 100, 110].includes(next)) return false;
+        this.fontScale = next;
+        localStorage.setItem('snalist-font-scale', String(next));
+        syncPreferenceClasses();
+        return true;
+    },
+    setWideLayout(value) {
+        this.wideLayout = Boolean(value);
+        localStorage.setItem('snalist-wide-layout', JSON.stringify(this.wideLayout));
+        syncPreferenceClasses();
+    },
+    setStickyHeaders(value) {
+        this.stickyHeaders = Boolean(value);
+        localStorage.setItem('snalist-sticky-headers', JSON.stringify(this.stickyHeaders));
+        syncPreferenceClasses();
+    },
+    setHideAvatars(value) {
+        this.hideAvatars = Boolean(value);
+        localStorage.setItem('snalist-hide-avatars', JSON.stringify(this.hideAvatars));
+        syncPreferenceClasses();
+    },
+    setSimplifiedVisuals(value) {
+        this.simplifiedVisuals = Boolean(value);
+        localStorage.setItem('snalist-simplified-visuals', JSON.stringify(this.simplifiedVisuals));
+        syncPreferenceClasses();
+    },
     resetAppearance() {
         this.setDark(false);
         this.setAccentColor(DEFAULT_ACCENT);
         this.setCompactMode(false);
         this.setReduceMotion(false);
+        this.setFontScale(100);
+        this.setWideLayout(false);
+        this.setStickyHeaders(false);
+        this.setHideAvatars(false);
+        this.setSimplifiedVisuals(false);
     },
 });
 
