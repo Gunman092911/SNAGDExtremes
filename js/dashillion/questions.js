@@ -51,10 +51,10 @@ export const QUESTIONS = [
     { id:'lv-robtop-main', category:'levels', prompt:'Name an official RobTop main level.', answers:[
         A('Stereo Madness',10,'stereo'), A('Back on Track',10,'bot'), A('Polargeist',10), A('Base After Base',15,'bab'), A('Cant Let Go',15,'clg'), A('Cycles',30), A('Clutterfunk',30), A('Theory of Everything',30,'toe'), A('Electroman Adventures',60,'ema'), A('Clubstep',60), A('Blast Processing',85), A('Fingerdash',100), A('Dash',100)
     ]},
-    { id:'lv-spin-off', category:'levels', prompt:'Name an official Geometry Dash game or spin-off.', answers:[
-        A('Geometry Dash',10,'gd','full version'), A('Geometry Dash Lite',10,'gd lite','lite'), A('Geometry Dash Meltdown',30,'meltdown'),
-        A('Geometry Dash World',30,'world'), A('Geometry Dash SubZero',30,'subzero','sub zero'),
-        A('Boomlings',60), A('Boomlings MatchUp',85,'boomlings matchup')
+    { id:'lv-spin-off', category:'levels', prompt:'Name a version of Geometry Dash released by RobTop.', answers:[
+        A('Geometry Dash',10,'gd','full version'), A('Geometry Dash Lite',10,'lite','gd lite'),
+        A('Geometry Dash Meltdown',30,'meltdown'), A('Geometry Dash World',30,'world'),
+        A('Geometry Dash SubZero',30,'subzero','sub zero')
     ]},
     { id:'lv-gauntlet', category:'levels', prompt:'Name a level featured in an official Geometry Dash Gauntlet.', answers:[
         A('Fire Aura',10), A('Crystal Essence',15), A('Skyward',30), A('The Realistic',30), A('Bausha Vortex',60), A('Dark Drop',60), A('Falling Up',85), A('Shrill Hall',85), A('Scarlet Surge',100), A('Geometrical Dominator',30)
