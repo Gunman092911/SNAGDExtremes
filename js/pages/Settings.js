@@ -1,4 +1,4 @@
-import { store } from '../store.js?v=snagd-theme-switch-20261202';
+import { store } from '../store.js?v=profile-dropdown-20261208';
 import { supabase } from '../supabase.js?v=supabase-singleton-20261205';
 import { fetchPlayerProfiles } from '../content.js?v=pointercrate-points-20261205';
 
