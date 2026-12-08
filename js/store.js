@@ -165,6 +165,7 @@ export const store = Vue.reactive({
     setRememberListFilters(value) { this.rememberListFilters=Boolean(value); localStorage.setItem('snalist-remember-list-filters',String(this.rememberListFilters)); },
     setShowRecordDates(value) { this.showRecordDates=Boolean(value); localStorage.setItem('snalist-show-record-dates',String(this.showRecordDates)); syncPreferenceClasses(); },
     resetAppearance() {
+        try { localStorage.removeItem('snalist-list-filters'); } catch {}
         this.setDark(false);
         this.setAccentColor(DEFAULT_ACCENT);
         this.setCompactMode(false);
