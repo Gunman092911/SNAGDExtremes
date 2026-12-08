@@ -321,14 +321,19 @@ export default {
         async loadStats() {
             const local = localResults();
             let rows = local;
+            let totalRuns = local.length;
             if (this.user) {
-                const { data, error } = await supabase.from('snagd_dashillion_runs')
-                    .select('score, challenge_key, completed_at, mode').eq('user_id', this.user.id).order('completed_at', { ascending:false }).limit(100);
-                if (!error && data?.length) rows = data;
+                const { data, error, count } = await supabase.from('snagd_dashillion_runs')
+                    .select('score, challenge_key, completed_at, mode, pack_id', { count: 'exact' })
+                    .eq('user_id', this.user.id).order('completed_at', { ascending:false }).limit(1000);
+                if (!error && (data?.length || count > 0)) {
+                    rows = data || [];
+                    totalRuns = Number(count ?? rows.length);
+                }
             }
             const scores = rows.map(r => Number(r.score) || 0);
             this.stats = {
-                runs: rows.length,
+                runs: totalRuns,
                 best: scores.length ? Math.max(...scores) : 0,
                 average: scores.length ? Math.round(scores.reduce((a,b)=>a+b,0) / scores.length) : 0,
             };
