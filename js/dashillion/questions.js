@@ -50,7 +50,7 @@ const BASE_QUESTIONS = [
 
     { id:'lv-robtop-main', category:'levels', prompt:'Name one of the 22 official main levels.', answers:[
         A('Stereo Madness',10,'stereo'), A('Back on Track',10,'bot'), A('Polargeist',10),
-        A('Base After Base',15,'bab'), A("Can't Let Go",15,'Cant Let Go','cantletgo','clg'), A('Time Machine',15),
+        A('Base After Base',15,'bab'), A("Can't Let Go",15,"Can't Let Go",'cantletgo','clg'), A('Time Machine',15),
         A('Cycles',30), A('Clutterfunk',30), A('Theory of Everything',30,'toe'), A('xStep',30),
         A('Electroman Adventures',60,'ema'), A('Clubstep',60), A('Electrodynamix',60), A('Hexagon Force',60),
         A('Blast Processing',85), A('Geometrical Dominator',85), A('Deadlocked',85),
@@ -271,6 +271,15 @@ const EXPANDED_BANKS = {
         'Geometrical Dominator','Deadlocked','Fingerdash','The Nightmare','The Lightning Road','Demon Mixed','Nine Circles','Bloodbath','Acropolis',
         'ReTray','Problematic','Jawbreaker','Fairydust','The Ultimate Phase','DarnocDynamix','Ice Cave','Stereo Demoness'
     ],
+    update22Features: [
+        'Platformer Mode','Swing Gamemode','Camera Controls','Event Trigger','Shader Trigger','Area Trigger','Sound Effect Trigger',
+        'Keyframe System','Advanced Follow Trigger','Timewarp Trigger','2.2 Music Library','Platformer Checkpoints','Custom Camera Zoom',
+        'Camera Offset','Camera Rotation','Camera Edge Control','Camera Guide','Camera Mode','Camera Static','Screen Shake',
+        'Bloom Shader','Chromatic Shader','Pixelate Shader','Motion Blur Shader','Glitch Shader','Lens Circle Shader','Lens Blur Shader',
+        'Split Screen Shader','Grayscale Shader','Invert Shader','VHS Shader','Posterize Shader','Area Move','Area Rotate','Area Scale',
+        'Area Fade','Area Tint','Area Stop','Area Pause','Area Animation','Camera Zoom Trigger','Camera Offset Trigger',
+        'Camera Rotate Trigger','Camera Edge Trigger','Camera Mode Trigger','Camera Static Trigger','Song Trigger','SFX Trigger'
+    ],
     historyFeatures: [
         'Platformer Mode','Swing gamemode','Camera Controls','Event Trigger','Shader Trigger','Area Trigger','Sound Effect Trigger','Keyframe System',
         'Advanced Follow Trigger','Timewarp Trigger','2.2 Music Library','Platformer Checkpoints','Custom camera zoom','Camera offset','Camera rotation',
@@ -302,7 +311,7 @@ const EXPANDED_BANKS = {
     musicArtists: [
         'Waterflame','DJ-Nate','DJVI','ForeverBound','F-777','MDK','Step','OcularNebula','Dimrain47','Creo','Boom Kitty','Dex Arson',
         'ParagonX9','Meganeko','Bossfight','Kevin MacLeod','Xtrullor','ColBreakz','Env','Rukkus','Lockyn','Hinkik','Geoplex','Koraii',
-        'Camellia','TheFatRat','Teminite','Creo','Nightkilla','EnV','Goukisan','Jumper','DJStriden','Steampianist','Panda Eyes',
+        'Camellia','TheFatRat','Teminite','Creo','Nightkilla','EnV','Goukisan','K-391','DJStriden','Steampianist','Panda Eyes',
         'Creo','Shirobon','Chime','Dex Arson','Tobu','Nitro Fun','Darren Styles','Stonebank','Virtual Riot','Pegboard Nerds','Tristam','Feint'
     ],
     libraryArtists: [
@@ -377,7 +386,7 @@ const EXPANDED_BANKS = {
     ],
     communitySites: [
         'Pointercrate','AREDL','GDDP','Geometry Dash Wiki','Challenge List','Impossible Levels List','The Shitty List','GD Browser','SNALIST',
-        'GD Stats Viewer','Pointercrate Stats Viewer','Geometry Dash World','Geometry Dash SubZero','Geometry Dash Meltdown','Geode SDK',
+        'GD Stats Viewer','Pointercrate Stats Viewer','GDBrowser','GD Ladder','GDShare','GDPS Hub','Geode SDK',
         'Newgrounds','The GD Awards','The Demonlist','The GDDP','The Challenge List','The Impossible Levels List','The Map Pack List',
         'The Gauntlet List','Geometry Dash Lite','GD Colon'
     ],
@@ -413,13 +422,13 @@ const EXPANDED_SPECS = [
 
     // Levels & creators
     ['lv-extra-01','levels','Name a level from an official Geometry Dash Gauntlet.','gauntletLevels',0],
-    ['lv-extra-02','levels','Name a level that appears in a Geometry Dash Map Pack.','mapPackLevels',0],
+    ['lv-extra-02','levels','Name a classic community-made Geometry Dash level.','mapPackLevels',0],
     ['lv-extra-03','levels','Name a level made for Platformer Mode.','platformerLevels',0],
     ['lv-extra-04','levels','Name a well-known level from the 2.2 era.','modernLevels',0],
     ['lv-extra-05','levels','Name a level by a recognizable Geometry Dash creator.','creatorLevels',0],
     ['lv-extra-06','levels','Name an iconic community-made Geometry Dash level.','classicLevels',0],
     ['lv-extra-07','levels','Name another level from an official Gauntlet.','gauntletLevels',8],
-    ['lv-extra-08','levels','Name another level from a classic Map Pack.','mapPackLevels',7],
+    ['lv-extra-08','levels','Name another classic community-made Geometry Dash level.','mapPackLevels',7],
     ['lv-extra-09','levels','Name a rated level known for its visuals or effects.','modernLevels',6],
     ['lv-extra-10','levels','Name a level by a creator known for unusual gameplay.','creatorLevels',7],
     ['lv-extra-11','levels','Name a classic level that many Geometry Dash players recognize.','classicLevels',6],
@@ -428,13 +437,13 @@ const EXPANDED_SPECS = [
     ['lv-extra-14','levels','Name another level from a Geometry Dash Gauntlet.','gauntletLevels',15],
 
     // GD history & eras
-    ['hs-extra-01','history','Name a feature added in Geometry Dash 2.2.','historyFeatures',0],
+    ['hs-extra-01','history','Name a feature introduced in Geometry Dash 2.2.','update22Features',0],
     ['hs-extra-02','history','Name a feature from a major Geometry Dash update.','historyFeatures',7],
-    ['hs-extra-03','history','Name an editor or gameplay feature introduced in the 2.2 era.','historyFeatures',14],
+    ['hs-extra-03','history','Name another feature introduced in Geometry Dash 2.2.','update22Features',9],
     ['hs-extra-04','history','Name an important event or milestone in Geometry Dash history.','historyMilestones',0],
     ['hs-extra-05','history','Name a player from the early Geometry Dash community.','earlyPlayers',0],
     ['hs-extra-06','history','Name a level that helped define an earlier era of Geometry Dash.','classicLevels',0],
-    ['hs-extra-07','history','Name a secret area, vault feature, or hidden character in Geometry Dash.','vaultSecrets',0],
+    ['hs-extra-07','history','Name a secret, collectible, or hidden feature in Geometry Dash.','vaultSecrets',0],
     ['hs-extra-08','history','Name an important Geometry Dash community milestone.','historyMilestones',6],
     ['hs-extra-09','history','Name a gameplay or editor change from a major update.','historyFeatures',19],
     ['hs-extra-10','history','Name a moment or project from Geometry Dash history.','historyMilestones',12],
@@ -445,15 +454,15 @@ const EXPANDED_SPECS = [
 
     // Music & artists
     ['mu-extra-01','music','Name a Newgrounds artist whose music is used in Geometry Dash.','musicArtists',0],
-    ['mu-extra-02','music','Name an artist featured in the Geometry Dash 2.2 Music Library.','libraryArtists',0],
+    ['mu-extra-02','music','Name an artist whose music is available in the Geometry Dash music library.','libraryArtists',0],
     ['mu-extra-03','music','Name an artist known for classic Geometry Dash music.','classicArtists',0],
     ['mu-extra-04','music','Name a song that is used in a Geometry Dash level.','musicTracks',0],
     ['mu-extra-05','music','Name a music artist whose songs are popular in Geometry Dash levels.','musicArtists',9],
-    ['mu-extra-06','music','Name another artist from the 2.2 Music Library.','libraryArtists',5],
+    ['mu-extra-06','music','Name another artist whose music is available in the Geometry Dash music library.','libraryArtists',5],
     ['mu-extra-07','music','Name a composer associated with older Geometry Dash levels.','classicArtists',6],
     ['mu-extra-08','music','Name a track that Geometry Dash players may recognize.','musicTracks',7],
     ['mu-extra-09','music','Name an electronic music artist used in Geometry Dash.','musicArtists',17],
-    ['mu-extra-10','music','Name an artist from the in-game music library.','libraryArtists',9],
+    ['mu-extra-10','music','Name an artist from the Geometry Dash music library.','libraryArtists',9],
     ['mu-extra-11','music','Name a track used in a well-known Geometry Dash level.','musicTracks',13],
     ['mu-extra-12','music','Name a Newgrounds artist linked to classic GD levels.','classicArtists',12],
     ['mu-extra-13','music','Name a composer whose music appears in rated Demons.','musicArtists',22],
@@ -464,7 +473,7 @@ const EXPANDED_SPECS = [
     ['kn-extra-02','mechanics','Name a trigger in the Geometry Dash level editor.','triggers',0],
     ['kn-extra-03','mechanics','Name an orb, dash ring, or portal interaction in Geometry Dash.','orbsPortals',0],
     ['kn-extra-04','mechanics','Name a tool or feature in the Geometry Dash editor.','editorTools',0],
-    ['kn-extra-05','mechanics','Name a gameplay or editor mechanic added in Update 2.2.','historyFeatures',0],
+    ['kn-extra-05','mechanics','Name a gameplay or editor feature introduced in Update 2.2.','update22Features',0],
     ['kn-extra-06','mechanics','Name a trigger used to control objects in a level.','triggers',7],
     ['kn-extra-07','mechanics','Name a portal type or orb used during gameplay.','orbsPortals',5],
     ['kn-extra-08','mechanics','Name a feature that level creators can use in the editor.','editorTools',6],
@@ -472,7 +481,7 @@ const EXPANDED_SPECS = [
     ['kn-extra-10','mechanics','Name a 2.2 trigger or camera control.','triggers',12],
     ['kn-extra-11','mechanics','Name another orb, ring, or portal in Geometry Dash.','orbsPortals',8],
     ['kn-extra-12','mechanics','Name an editor tool or object-setting feature.','editorTools',12],
-    ['kn-extra-13','mechanics','Name a feature used to control the camera or visual effects.','historyFeatures',9],
+    ['kn-extra-13','mechanics','Name a camera or visual-effect feature introduced in Update 2.2.','update22Features',12],
     ['kn-extra-14','mechanics','Name another trigger available in the Geometry Dash editor.','triggers',16],
 
     // Community & culture
@@ -496,7 +505,7 @@ const EXTRA_TIER_PATTERN = [10,10,15,15,30,30,30,60,60,85,85,100];
 function extraAnswers(bankName, offset, seed) {
     const pool = EXPANDED_BANKS[bankName] || [];
     const uniquePool = [...new Set(pool)];
-    const count = Math.min(26, uniquePool.length);
+    const count = Math.min(32, uniquePool.length);
     const selected = Array.from({ length: count }, (_, index) => uniquePool[(offset + index) % uniquePool.length]);
     return selected.map((name, index) => A(name, EXTRA_TIER_PATTERN[(index * 5 + seed) % EXTRA_TIER_PATTERN.length], ...(EXTRA_ALIASES[name] || [])));
 }
