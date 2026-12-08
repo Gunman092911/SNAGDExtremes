@@ -168,8 +168,8 @@ export default {
         setShowPoints(v) { this.showPointsDraft=Boolean(v); store.setShowLeaderboardPoints(v); },
         setAvatarSize(v) { this.avatarSizeDraft=v; store.setAvatarSize(v); },
         setNavDensity(v) { this.navDensityDraft=v; store.setNavDensity(v); },
-        setDefaultListCategory(v) { this.defaultListCategoryDraft=v; store.setDefaultListCategory(v); },
-        setRememberFilters(v) { this.rememberFiltersDraft=Boolean(v); store.setRememberListFilters(v); },
+        setDefaultListCategory(v) { this.defaultListCategoryDraft=v; store.setDefaultListCategory(v); if (store.rememberListFilters) { try { const saved = JSON.parse(localStorage.getItem('snalist-list-filters') || '{}'); saved.placementFilter = v; localStorage.setItem('snalist-list-filters', JSON.stringify(saved)); } catch {} } },
+        setRememberFilters(v) { this.rememberFiltersDraft=Boolean(v); store.setRememberListFilters(v); if (!this.rememberFiltersDraft) localStorage.removeItem('snalist-list-filters'); },
         setShowRecordDates(v) { this.showRecordDatesDraft=Boolean(v); store.setShowRecordDates(v); },
         resetAppearance() {
             store.resetAppearance();
