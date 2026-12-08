@@ -174,5 +174,20 @@ export function getQuestion(id) { return QUESTIONS.find(q => q.id === id) || nul
 export function getCategory(id) { return CATEGORIES.find(c => c.id === id) || CATEGORIES[0]; }
 export function getPackQuestions(packId) {
     const pack = PACKS.find(p => p.id === packId);
-    return QUESTIONS.filter(q => q.category === pack?.category).map(q => q.id);
+    if (!pack) return [];
+    const secondary = {
+        'dl-01':'history','dl-02':'levels','dl-03':'community',
+        'lv-01':'music','lv-02':'history','lv-03':'mechanics',
+        'hs-01':'demonlists','hs-02':'mechanics','hs-03':'community',
+        'mu-01':'levels','mu-02':'history','mu-03':'community',
+        'kn-01':'levels','kn-02':'history','kn-03':'music',
+        'cm-01':'demonlists','cm-02':'music','cm-03':'mechanics',
+    }[packId];
+    const stableSort = list => [...list].sort((a, b) => {
+        const hash = value => Array.from((packId + ':' + value).toLowerCase()).reduce((sum, char) => (sum * 31 + char.charCodeAt(0)) >>> 0, 7);
+        return hash(a.id) - hash(b.id);
+    });
+    const primary = stableSort(QUESTIONS.filter(q => q.category === pack.category)).slice(0, 5);
+    const extras = stableSort(QUESTIONS.filter(q => q.category === secondary)).slice(0, 2);
+    return [...primary, ...extras].map(q => q.id);
 }
