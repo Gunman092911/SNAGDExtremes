@@ -281,3 +281,65 @@
 @media (prefers-reduced-motion: reduce) {
     .dashillion-page *, .dashillion-page *::before, .dashillion-page *::after { animation-duration:.01ms !important; transition-duration:.01ms !important; }
 }
+
+
+/* Light SNALIST theme: retain the arcade accents, but use the site's light surfaces. */
+.dashillion-page:not(.dark) {
+    --dash-ink:#202a3c; --dash-muted:#64728a; --dash-panel:#fff; --dash-panel-2:#f3f6fb;
+    --dash-line:rgba(36,55,89,.14); --dash-cyan:#087f91; --dash-violet:#7054d4; --dash-yellow:#a87509; --dash-coral:#c84e5a;
+    color-scheme:light;
+    color:#202a3c;
+    background:radial-gradient(ellipse at 14% 0%,rgba(110,97,211,.11),transparent 38rem),#f1f4fa;
+}
+.dashillion-page:not(.dark) .dash-topbar { border-color:var(--dash-line); }
+.dashillion-page:not(.dark) .dash-top-actions button,
+.dashillion-page:not(.dark) .dash-panel-head button { background:#fff; color:#58657b; border-color:var(--dash-line); }
+.dashillion-page:not(.dark) .dash-mode-tabs,
+.dashillion-page:not(.dark) .dash-panel,
+.dashillion-page:not(.dark) .dash-question-panel,
+.dashillion-page:not(.dark) .dash-results-hero,
+.dashillion-page:not(.dark) .dash-bottom-info { background:#fff; border-color:var(--dash-line); box-shadow:0 8px 24px rgba(30,44,75,.06); }
+.dashillion-page:not(.dark) .dash-mode-tabs button { color:#65728a; }
+.dashillion-page:not(.dark) .dash-mode-tabs button.active { color:#087f91; }
+.dashillion-page:not(.dark) .dash-panel h2,
+.dashillion-page:not(.dark) .dash-section-title h2,
+.dashillion-page:not(.dark) .dash-question-panel h2,
+.dashillion-page:not(.dark) .dash-game-top h1,
+.dashillion-page:not(.dark) .dash-results-hero h2,
+.dashillion-page:not(.dark) .dash-breakdown-row > div strong,
+.dashillion-page:not(.dark) .dash-leaderboard li > b,
+.dashillion-page:not(.dark) .dash-player-link a,
+.dashillion-page:not(.dark) .dash-player-link b,
+.dashillion-page:not(.dark) .dash-person strong { color:#202a3c; }
+.dashillion-page:not(.dark) .dash-panel p,
+.dashillion-page:not(.dark) .dash-question-help,
+.dashillion-page:not(.dark) .dash-bottom-info > small,
+.dashillion-page:not(.dark) .dash-breakdown-row > div small,
+.dashillion-page:not(.dark) .dash-category-heading small,
+.dashillion-page:not(.dark) .dash-leaderboard li > strong small { color:#64728a; }
+.dashillion-page:not(.dark) .dash-stats-strip > div,
+.dashillion-page:not(.dark) .dash-archive-grid button,
+.dashillion-page:not(.dark) .dash-gadget,
+.dashillion-page:not(.dark) .dash-explorer-row,
+.dashillion-page:not(.dark) .dash-tier-summary span { background:#f6f8fc; border-color:var(--dash-line); }
+.dashillion-page:not(.dark) .dash-stats-strip b,
+.dashillion-page:not(.dark) .dash-archive-grid strong,
+.dashillion-page:not(.dark) .dash-explorer-row b,
+.dashillion-page:not(.dark) .dash-tier-summary b { color:#26334a; }
+.dashillion-page:not(.dark) .dash-name-edit input,
+.dashillion-page:not(.dark) .dash-room-share input,
+.dashillion-page:not(.dark) .dash-field input,
+.dashillion-page:not(.dark) .dash-field select,
+.dashillion-page:not(.dark) .dash-explorer-controls input,
+.dashillion-page:not(.dark) .dash-explorer-controls select,
+.dashillion-page:not(.dark) .dash-answer-form input { color:#1f2b40; background:#f8faff; border-color:#cbd4e4; }
+.dashillion-page:not(.dark) .dash-game-actions button,
+.dashillion-page:not(.dark) .dash-secondary { color:#48566f; background:#f4f6fb; border-color:#d3dbea; }
+.dashillion-page:not(.dark) .dash-results-hero h1 { color:#946508; }
+.dashillion-page:not(.dark) .dash-result-track { background:#dce3ef; }
+.dashillion-page:not(.dark) .dash-breakdown-row { border-color:#e1e6ef; }
+.dashillion-page:not(.dark) .dash-score-box small { color:#64728a; }
+.dashillion-page:not(.dark) .dash-feedback.correct { color:#197b4b; }
+.dashillion-page:not(.dark) .dash-feedback.wrong { color:#b63d4a; }
+.dashillion-page:not(.dark) .dash-feedback.suggestion { color:#906409; }
+.dash-beat-target { margin:1rem 0 0; padding:.7rem 1rem; border:1px solid rgba(105,228,238,.25); border-radius:.6rem; background:rgba(105,228,238,.08); color:var(--dash-cyan); font-size:.68rem; font-weight:900; letter-spacing:.08em; text-align:center; }
