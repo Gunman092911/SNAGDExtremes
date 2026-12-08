@@ -148,6 +148,7 @@ export default {
         musicContext: null,
         musicOscillators: [],
         fullscreen: false,
+        beatTarget: Number(new URLSearchParams(window.location.hash.split('?')[1] || '').get('beat')) || null,
         showAnswerExplorer: false,
         explorerSearch: '',
         explorerTier: 'all',
@@ -210,6 +211,11 @@ export default {
         canUseBoost() { return this.mode === 'unlimited' && this.gadgetsEnabled && !this.boostUsed && !this.answeredCurrent; },
         modeTitle() {
             return ({ daily:'Daily Run', unlimited:'Unlimited Practice', pack:'Themed Pack', archive:'Daily Archive', versus:'1v1 Versus' })[this.mode] || 'Daily Run';
+        },
+    },
+    watch: {
+        dailyDate(next, previous) {
+            if (next && previous && next !== previous) { this.dailyComplete = false; this.loadDailyStatus(); this.loadDailyLeaderboard(); }
         },
     },
     async mounted() {
@@ -294,7 +300,7 @@ export default {
                 best: scores.length ? Math.max(...scores) : 0,
                 average: scores.length ? Math.round(scores.reduce((a,b)=>a+b,0) / scores.length) : 0,
             };
-            this.history = rows.slice(0, 6);
+            this.history = rows;
         },
         async loadDailyLeaderboard() {
             this.leaderboardLoading = true;
