@@ -667,7 +667,7 @@ export default {
             this.stopTimer();
             this.answers[this.questionIndex] = {
                 questionId:this.currentQuestion?.id, answer:'', points:0, tier:'Skipped',
-                resolved:true, skipped:true, timeout, elapsed:this.timerSeconds,
+                resolved:true, skipped:true, timeout, elapsed:Math.max(0, this.timerSeconds - this.remainingTime),
             };
             this.rareStreak = 0; this.goldenRound = false;
             this.feedback = timeout ? 'TIME UP · 0 points' : 'SECTOR SKIPPED · 0 points';
