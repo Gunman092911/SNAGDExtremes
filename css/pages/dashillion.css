@@ -352,3 +352,15 @@
     .dash-panel-head { flex-wrap:wrap; }
     .dash-board-actions { justify-content:flex-start; }
 }
+
+
+.dash-resume-banner {
+    display:flex; align-items:center; justify-content:space-between; gap:.8rem;
+    padding:.75rem .9rem; border:1px solid rgba(105,228,238,.28);
+    border-radius:.75rem; background:linear-gradient(100deg,rgba(105,228,238,.09),rgba(146,117,255,.08));
+}
+.dash-resume-banner > span { display:grid; gap:.18rem; }
+.dash-resume-banner b { color:var(--dash-cyan); font-size:.68rem; letter-spacing:.1em; }
+.dash-resume-banner small { color:var(--dash-muted); font-size:.6rem; overflow-wrap:anywhere; }
+.dash-resume-banner .dash-primary { min-height:2.35rem; padding:.58rem .75rem; }
+@media (max-width:580px) { .dash-resume-banner { align-items:stretch; flex-direction:column; } .dash-resume-banner .dash-primary { width:100%; } }
