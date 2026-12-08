@@ -166,6 +166,7 @@ export default {
         selectedModeCategory: 'all',
         guestSaved: false,
         savedProgressAvailable: false,
+        savedChallengeKey: '',
         copied: '',
     }),
     computed: {
@@ -240,6 +241,7 @@ export default {
             }
             await this.loadStats();
             await this.loadDailyStatus();
+            await this.findResumeProgress();
             await this.loadDailyLeaderboard();
             const room = String(this.$route.query.room || '').toUpperCase();
             if (room) {
