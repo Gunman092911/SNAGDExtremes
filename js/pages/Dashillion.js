@@ -77,7 +77,7 @@ function dailyQuestions(day) {
 function archiveDates() {
     const today = activeDailyDate();
     const base = new Date(today + 'T03:00:00.000Z');
-    return Array.from({ length: 14 }, (_, index) => {
+    return Array.from({ length: 15 }, (_, index) => {
         const date = new Date(base.getTime() - index * 86400000);
         return dateKey(date);
     });
@@ -156,6 +156,7 @@ export default {
         explorerSpoilerGuard: true,
         leaderboard: [],
         leaderboardLoading: false,
+        leaderboardScope: 'daily',
         leaderboardProfiles: {},
         dailyComplete: false,
         dailyLoading: false,
@@ -215,7 +216,7 @@ export default {
     },
     watch: {
         dailyDate(next, previous) {
-            if (next && previous && next !== previous) { this.dailyComplete = false; this.loadDailyStatus(); this.loadDailyLeaderboard(); }
+            if (next && previous && next !== previous) { this.dailyComplete = false; this.loadDailyStatus(); this.loadDailyLeaderboard(this.leaderboardScope); }
         },
     },
     async mounted() {
@@ -303,24 +304,20 @@ export default {
             };
             this.history = rows;
         },
-        async loadDailyLeaderboard() {
+        async loadDailyLeaderboard(scope = this.leaderboardScope) {
             this.leaderboardLoading = true;
+            this.leaderboardScope = scope === 'all-time' ? 'all-time' : 'daily';
             try {
-                const { data, error } = await supabase.from('snagd_dashillion_runs')
-                    .select('id, user_id, participant_key, player_name, score, meters, completed_at, answers')
-                    .eq('mode', 'daily').eq('challenge_key', 'daily:' + this.dailyDate)
-                    .order('score', { ascending: false }).order('completed_at', { ascending: true }).limit(100);
+                let query = supabase.from('snagd_dashillion_runs').select('id, user_id, participant_key, player_name, score, meters, completed_at, mode');
+                if (this.leaderboardScope === 'daily') query = query.eq('mode', 'daily').eq('challenge_key', 'daily:' + this.dailyDate);
+                const { data, error } = await query.order('score', { ascending: false }).order('completed_at', { ascending: true }).limit(250);
                 if (error) throw error;
                 const best = new Map();
-                for (const row of data || []) {
-                    const key = row.participant_key || row.user_id || row.player_name;
-                    if (!best.has(key)) best.set(key, row);
-                }
+                for (const row of data || []) { const key = row.participant_key || row.user_id || row.player_name; if (!best.has(key)) best.set(key, row); }
                 this.leaderboard = [...best.values()].slice(0, 20);
                 await this.loadLeaderboardProfiles(this.leaderboard);
-            } catch (error) {
-                console.warn('Daily leaderboard unavailable:', error.message);
-            } finally { this.leaderboardLoading = false; }
+            } catch (error) { console.warn('Trivia leaderboard unavailable:', error.message); }
+            finally { this.leaderboardLoading = false; }
         },
         async loadLeaderboardProfiles(rows) {
             const ids = [...new Set((rows || []).map(row => row.user_id).filter(Boolean))];
@@ -855,8 +852,8 @@ export default {
                             <div class="dash-name-edit" v-if="!user"><input v-model="nameDraft" maxlength="32" aria-label="Guest nickname" placeholder="Choose a nickname"><button type="button" @click="setPlayerName">SAVE</button></div>
                         </article>
                         <article class="dash-panel dash-board-panel">
-                            <div class="dash-panel-head"><span class="dash-kicker">WORLDWIDE · {{ dailyDate }}</span><button type="button" @click="loadDailyLeaderboard">REFRESH ↻</button></div>
-                            <h2>Daily leaderboard</h2>
+                            <div class="dash-panel-head"><span class="dash-kicker">{{ leaderboardScope==='daily' ? 'WORLDWIDE · ' + dailyDate : 'ALL-TIME TOP RUNS' }}</span><div class="dash-board-actions"><button type="button" :class="{active:leaderboardScope==='daily'}" @click="loadDailyLeaderboard('daily')">DAILY</button><button type="button" :class="{active:leaderboardScope==='all-time'}" @click="loadDailyLeaderboard('all-time')">ALL-TIME</button><button type="button" @click="loadDailyLeaderboard(leaderboardScope)">REFRESH ↻</button></div></div>
+                            <h2>{{ leaderboardScope==='daily' ? 'Daily leaderboard' : 'All-time leaderboard' }}</h2>
                             <p v-if="leaderboardLoading" class="dash-muted">Loading results…</p>
                             <p v-else-if="!leaderboard.length" class="dash-muted">No scores yet today. Take the first jump.</p>
                             <ol v-else class="dash-leaderboard">
@@ -890,7 +887,7 @@ export default {
                     </section>
 
                     <section v-if="activeSection==='archive'" class="dash-panel dash-choice-panel">
-                        <span class="dash-kicker">14-DAY ARCHIVE</span><h2>Replay past daily runs</h2><p>Play the same date-specific seven prompts. Each archive date can be replayed once per player.</p>
+                        <span class="dash-kicker">14 PREVIOUS DAILY RUNS</span><h2>Replay past daily runs</h2><p>Play the same date-specific seven prompts from the previous 14 days. Each archive date can be replayed once per player.</p>
                         <div class="dash-archive-grid">
                             <button v-for="item in archiveList" :key="item.day" type="button" :disabled="item.index===0" @click="startArchive(item.day)">
                                 <small>{{ item.label }}</small><strong>{{ formatDate(item.day) }}</strong><span>{{ item.index===0 ? 'TODAY · DAILY TAB' : 'PLAY ARCHIVE →' }}</span>
@@ -910,7 +907,7 @@ export default {
                             <div class="dash-room-share"><input :value="roomShareUrl" readonly aria-label="Room invite link"><button type="button" @click="copyRoomLink">{{ copied || 'COPY INVITE' }}</button></div>
                             <button type="button" class="dash-primary" @click="beginRoom">START RUN →</button>
                             <h3>Room podium</h3><p v-if="!roomScores.length" class="dash-muted">No players have finished a run yet.</p>
-                            <ol v-else class="dash-leaderboard"><li v-for="(row,i) in roomScores" :key="row.id"><span class="dash-rank">{{ i+1 }}</span><b>{{ row.player_name }}</b><strong>{{ row.score }}<small>/700</small></strong></li></ol>
+                            <ol v-else class="dash-leaderboard"><li v-for="(row,i) in roomScores" :key="row.id"><span class="dash-rank">{{ i+1 }}</span><img v-if="leaderboardProfiles[row.user_id]?.avatar_url" :src="leaderboardProfiles[row.user_id].avatar_url" alt=""><span class="dash-player-link"><router-link v-if="leaderboardProfiles[row.user_id]?.leaderboard_username" :to="'/player/'+encodeURIComponent(leaderboardProfiles[row.user_id].leaderboard_username)">{{ leaderboardProfiles[row.user_id].display_name || row.player_name }}</router-link><b v-else>{{ row.player_name }}</b></span><strong>{{ row.score }}<small>/700</small></strong></li></ol>
                         </div>
                     </section>
 
@@ -981,7 +978,7 @@ export default {
                         </div>
                         <div class="dash-tier-summary"><span v-for="tier in tierBreakdown" :key="tier.points" v-if="tier.count"><b>{{ tier.count }}×</b><small>{{ tier.points }} PTS</small></span></div>
                     </section>
-                    <section v-if="mode==='versus'" class="dash-panel"><span class="dash-kicker">LIVE ROOM</span><h2>Battle podium · {{ roomCode }}</h2><ol class="dash-leaderboard"><li v-for="(row,index) in roomScores" :key="row.id"><span class="dash-rank">{{ index+1 }}</span><b>{{ row.player_name }}</b><strong>{{ row.score }}/700</strong></li></ol></section>
+                    <section v-if="mode==='versus'" class="dash-panel"><span class="dash-kicker">LIVE ROOM</span><h2>Battle podium · {{ roomCode }}</h2><ol class="dash-leaderboard"><li v-for="(row,index) in roomScores" :key="row.id"><span class="dash-rank">{{ index+1 }}</span><img v-if="leaderboardProfiles[row.user_id]?.avatar_url" :src="leaderboardProfiles[row.user_id].avatar_url" alt=""><span class="dash-player-link"><router-link v-if="leaderboardProfiles[row.user_id]?.leaderboard_username" :to="'/player/'+encodeURIComponent(leaderboardProfiles[row.user_id].leaderboard_username)">{{ leaderboardProfiles[row.user_id].display_name || row.player_name }}</router-link><b v-else>{{ row.player_name }}</b></span><strong>{{ row.score }}/700</strong></li></ol></section>
                     <div class="dash-bottom-buttons"><button class="dash-primary" type="button" @click="restartRun">PLAY AGAIN / REMATCH →</button><button class="dash-secondary" type="button" @click="view='home';activeSection='daily'">BACK TO DASHILLION</button></div>
                 </template>
 
