@@ -804,6 +804,7 @@ export default {
                     <div class="dash-brand"><span class="dash-brand-cube">◆</span><span>SNALIST <b>DASHILLION</b></span><small>GD RARITY TRIVIA</small></div>
                     <div class="dash-top-actions">
                         <button type="button" @click="toggleSound" :aria-pressed="soundEnabled" :title="soundEnabled ? 'Mute sound effects' : 'Enable sound effects'">{{ soundEnabled ? 'SFX ON' : 'SFX OFF' }}</button>
+                        <button type="button" @click="toggleMusic" :aria-pressed="musicEnabled" :title="musicEnabled ? 'Mute background music' : 'Enable background music'">{{ musicEnabled ? 'MUSIC ON' : 'MUSIC OFF' }}</button>
                         <button type="button" @click="toggleFullscreen">{{ fullscreen ? 'EXIT FULLSCREEN' : 'FULLSCREEN' }}</button>
                     </div>
                 </header>
@@ -882,7 +883,7 @@ export default {
                             <div class="dash-category-heading"><span>{{ category.icon }}</span><div><h3>{{ category.name }}</h3><small>{{ category.description }}</small></div></div>
                             <div class="dash-pack-grid">
                                 <button v-for="pack in packs.filter(p=>p.category===category.id)" :key="pack.id" class="dash-pack-card" type="button" @click="startPack(pack)">
-                                    <span class="dash-kicker">{{ pack.id.toUpperCase() }} · 07 QUESTIONS</span><strong>{{ pack.name }}</strong><small>{{ pack.description }}</small><i>START PACK ↗</i>
+                                    <span class="dash-kicker">{{ pack.id.toUpperCase() }} · 07 QUESTIONS</span><strong>{{ pack.name }}</strong><small>{{ pack.description }}</small><small v-if="packBest(pack.id)!==null">PERSONAL BEST · {{ packBest(pack.id) }}/700</small><i>START PACK ↗</i>
                                 </button>
                             </div>
                         </div>
@@ -936,7 +937,7 @@ export default {
                     <div class="dash-runway" :class="{'golden':goldenRound,'rare-streak':rareStreak>=2}">
                         <div class="dash-runway-sky"><i v-for="n in 14" :key="n" :style="{left:(n*7)+'%',top:((n*37)%76)+'%'}"></i></div>
                         <div class="dash-runway-track"><i v-for="n in 7" :key="n" :style="{left:(n*13)+'%'}"></i><span class="dash-distance-marker">{{ distanceMeters.toLocaleString() }}m</span></div>
-                        <div class="dash-runway-cube" :class="{'dash-cube-jump':feedbackKind==='correct','dash-cube-gold':goldenRound}">◆</div>
+                        <div class="dash-runway-cube" :class="{'dash-cube-jump':feedbackKind==='correct','dash-cube-gold':goldenRound}" :style="{left:'calc(3% + '+(scoreTotal/700*82)+'%)'}">◆</div>
                         <div class="dash-runway-stat"><span>{{ streakLabel }}</span><strong>{{ distanceMeters.toLocaleString() }} M</strong></div>
                     </div>
                     <section class="dash-question-panel">
@@ -969,7 +970,7 @@ export default {
                         <h2>{{ (scoreTotal*10).toLocaleString() }} METERS JUMPED</h2>
                         <div class="dash-result-track"><i :style="{width:(scoreTotal/700*100)+'%'}"></i><span>0 M</span><b>7,000 M</b></div>
                         <div class="dash-result-emojis">{{ resultsEmoji }}</div>
-                        <div class="dash-results-actions"><button class="dash-primary" type="button" @click="shareResult">{{ copied || 'COPY RESULT' }}</button><button class="dash-secondary" type="button" @click="activeSection='answers';view='home'">ANSWER EXPLORER</button><button class="dash-secondary" type="button" @click="view='home';activeSection='versus'">1-CLICK 1V1</button></div>
+                        <div v-if="beatTarget" class="dash-beat-target">{{ scoreTotal>=beatTarget ? 'YOU BEAT THE TARGET BY ' + (scoreTotal-beatTarget) : 'TARGET MISSED BY ' + (beatTarget-scoreTotal) }} PTS · TARGET {{ beatTarget }}/700</div><div class="dash-results-actions"><button class="dash-primary" type="button" @click="shareResult">{{ copied || 'COPY RESULT' }}</button><button class="dash-secondary" type="button" @click="activeSection='answers';view='home'">ANSWER EXPLORER</button><button class="dash-secondary" type="button" @click="oneClickDuel">1-CLICK 1V1</button><button class="dash-secondary" type="button" @click="saveScoreCard">SAVE PNG CARD</button></div>
                     </section>
                     <section class="dash-panel dash-breakdown">
                         <div class="dash-panel-head"><div><span class="dash-kicker">YOUR ANSWERS</span><h2>Run breakdown</h2></div><strong>{{ scoreTotal }}/700</strong></div>
