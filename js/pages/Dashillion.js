@@ -536,7 +536,8 @@ export default {
                     .select('challenge_key').eq('user_id', this.user.id)
                     .order('saved_at', { ascending: false }).limit(1).maybeSingle();
                 if (!error) key = data?.challenge_key || '';
-            } else {
+            }
+            if (!key) {
                 try { key = localStorage.getItem(LOCAL_PROGRESS_PREFIX + 'last') || ''; } catch {}
             }
             if (!key) { this.savedProgressAvailable = false; this.savedChallengeKey = ''; return; }
@@ -562,7 +563,8 @@ export default {
                 const { data, error } = await supabase.from('snagd_dashillion_progress')
                     .select('state').eq('user_id', this.user.id).eq('challenge_key', key).maybeSingle();
                 if (!error) saved = data?.state || null;
-            } else {
+            }
+            if (!saved) {
                 try { saved = JSON.parse(localStorage.getItem(LOCAL_PROGRESS_PREFIX + key) || 'null'); } catch {}
             }
             this.savedProgressAvailable = !!saved;
@@ -597,14 +599,13 @@ export default {
             this.savedChallengeKey = key;
             this.savedProgressAvailable = true;
             try { localStorage.setItem(LOCAL_PROGRESS_PREFIX + 'last', key); } catch {}
+            try { localStorage.setItem(LOCAL_PROGRESS_PREFIX + key, JSON.stringify(state)); this.guestSaved = true; }
+            catch (error) { console.warn('Local game progress could not be saved:', error); }
             if (this.user) {
                 const { error } = await supabase.from('snagd_dashillion_progress').upsert({
                     user_id:this.user.id, challenge_key:key, state, saved_at:new Date().toISOString(),
                 }, { onConflict:'user_id,challenge_key' });
                 if (error) console.warn('Cloud progress save failed:', error.message);
-            } else {
-                try { localStorage.setItem(LOCAL_PROGRESS_PREFIX + key, JSON.stringify(state)); this.guestSaved = true; }
-                catch (error) { console.warn('Local game progress could not be saved:', error); }
             }
         },
         startGame(mode, promptIds, challengeKey, packId = null, roomCode = null, timerSeconds = 30) {
@@ -829,6 +830,7 @@ export default {
             if (this.mode === 'daily') { this.dailyComplete = false; await this.loadDailyStatus(); if (this.dailyComplete) { this.notice = 'Daily Run is already complete. Try Unlimited or a Pack.'; this.view = 'home'; return; } return this.startDaily(); }
             if (this.mode === 'pack') return this.startPack(this.packs.find(p => p.id === this.packId) || this.selectedPack);
             if (this.mode === 'versus') return this.beginRoom();
+            if (this.mode === 'archive') { this.view = 'home'; this.activeSection = 'archive'; this.notice = 'Each archive date can be played once. Try Unlimited Practice instead.'; return; }
             return this.startUnlimited();
         },
         toggleSound() { this.soundEnabled = !this.soundEnabled; if (this.soundEnabled) this.playTone(540, 0.09); },
