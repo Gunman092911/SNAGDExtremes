@@ -333,14 +333,19 @@ export default {
                                     <div class="admin-leaderboard-name-player"><strong>#{{ player.rank }}</strong><PlayerIdentity :username="player.username" :display-name="player.displayName" :avatar-url="player.avatarUrl" :avatar-decoration-url="player.avatarDecorationUrl" size="small" /><img v-if="player.countryCode" class="country-flag-image" :src="countryFlagUrl(player.countryCode)" :alt="countryName(player.countryCode)" :title="countryName(player.countryCode)"></div>
                                     <small>{{ Number(player.points).toLocaleString(undefined, { maximumFractionDigits: 3 }) }} points</small>
                                 </div>
-                                <label class="admin-leaderboard-name-input">Public display name
-                                    <input v-model.trim="player.draft" maxlength="32" :placeholder="player.username">
-                                </label>
-                                <div class="admin-leaderboard-name-actions">
-                                    <button class="btn" type="button" @click="saveLeaderboardName(player)" :disabled="busy || !player.draft.trim() || player.draft.trim() === player.displayName">{{ busy ? 'Saving...' : 'Save Name' }}</button>
-                                    <button v-if="player.hasOverride" class="btn btn-secondary" type="button" @click="resetLeaderboardName(player)" :disabled="busy">Restore Original</button>
-                                </div>
-                                <small class="admin-leaderboard-name-note" v-if="player.hasOverride">Currently displayed as {{ player.displayName }}</small>
+                                <template v-if="player.hasAccount">
+                                    <div class="admin-leaderboard-name-account-lock"><strong>Account linked</strong><small>This player's name is managed by their account and cannot be changed here.</small></div>
+                                </template>
+                                <template v-else>
+                                    <label class="admin-leaderboard-name-input">Public display name
+                                        <input v-model.trim="player.draft" maxlength="32" :placeholder="player.username">
+                                    </label>
+                                    <div class="admin-leaderboard-name-actions">
+                                        <button class="btn" type="button" @click="saveLeaderboardName(player)" :disabled="busy || !player.draft.trim() || player.draft.trim() === player.displayName">{{ busy ? 'Saving...' : 'Save Name' }}</button>
+                                        <button v-if="player.hasOverride" class="btn btn-secondary" type="button" @click="resetLeaderboardName(player)" :disabled="busy">Restore Original</button>
+                                    </div>
+                                    <small class="admin-leaderboard-name-note" v-if="player.hasOverride">Currently displayed as {{ player.displayName }}</small>
+                                </template>
                             </article>
                         </div>
                         <p v-if="!leaderboardNamesLoading && !filteredLeaderboardNameRows.length && leaderboardNameRows.length" class="submission-intro">No players match that search.</p>
@@ -687,20 +692,34 @@ export default {
         async loadLeaderboardNames() {
             this.leaderboardNamesLoading = true;
             try {
-                const [[players, leaderboardErrors], overrideResult] = await Promise.all([
+                const [[players, leaderboardErrors], overrideResult, profileResult, signupResult] = await Promise.all([
                     fetchLeaderboard(),
                     supabase.from('snagd_leaderboard_name_overrides')
                         .select('username_key, original_username, display_name'),
+                    supabase.from('snagd_user_profiles')
+                        .select('leaderboard_username')
+                        .not('leaderboard_username', 'is', null),
+                    supabase.from('snagd_player_signups')
+                        .select('linked_player_name')
+                        .eq('status', 'approved')
+                        .not('linked_player_name', 'is', null),
                 ]);
                 if (overrideResult.error) throw overrideResult.error;
+                if (profileResult.error) throw profileResult.error;
+                if (signupResult.error) throw signupResult.error;
                 if (!Array.isArray(players)) throw new Error('Could not load the public leaderboard.');
                 if (leaderboardErrors?.length) console.warn('Some leaderboard levels could not be loaded:', leaderboardErrors);
+                const accountNames = new Set([
+                    ...(profileResult.data || []).map(item => String(item.leaderboard_username || '').trim().toLowerCase()),
+                    ...(signupResult.data || []).map(item => String(item.linked_player_name || '').trim().toLowerCase()),
+                ].filter(Boolean));
                 const overrides = new Map((overrideResult.data || []).map(item => [
                     String(item.username_key || '').toLowerCase(), item,
                 ]));
                 this.leaderboardNameRows = players.map((player, index) => {
                     const username = String(player.username || player.user || '').trim();
-                    const override = overrides.get(username.toLowerCase());
+                    const hasAccount = accountNames.has(username.toLowerCase());
+                    const override = hasAccount ? null : overrides.get(username.toLowerCase());
                     const displayName = override?.display_name || username;
                     return {
                         key: username.toLowerCase(),
@@ -713,6 +732,7 @@ export default {
                         displayName,
                         draft: displayName,
                         hasOverride: Boolean(override),
+                        hasAccount,
                     };
                 }).filter(player => player.username);
             } catch (error) {
@@ -722,7 +742,7 @@ export default {
             }
         },
         async saveLeaderboardName(player) {
-            if (!player || !player.username || this.busy) return;
+            if (!player || !player.username || player.hasAccount || this.busy) return;
             const displayName = String(player.draft || '').trim();
             if (!displayName || displayName.length > 32) {
                 this.error = 'Enter a display name between 1 and 32 characters.';
@@ -765,7 +785,7 @@ export default {
             }
         },
         async resetLeaderboardName(player) {
-            if (!player || !player.hasOverride || this.busy) return;
+            if (!player || player.hasAccount || !player.hasOverride || this.busy) return;
             if (!window.confirm('Restore ' + player.username + ' to their original leaderboard name?')) return;
             this.error = '';
             this.message = '';
