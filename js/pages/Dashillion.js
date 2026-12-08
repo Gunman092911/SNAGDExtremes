@@ -586,15 +586,26 @@ export default {
         },
         restoreProgress(saved) {
             if (!saved?.promptIds?.length || !saved?.challengeKey) return;
+            this.stopTimer();
             this.savedChallengeKey = saved.challengeKey;
             this.mode = saved.mode; this.challengeKey = saved.challengeKey; this.packId = saved.packId || '';
-            this.runPromptIds = saved.promptIds; this.questionIndex = saved.questionIndex || 0;
-            this.answers = saved.answers || []; this.scoreTotal = saved.scoreTotal || 0;
-            this.timerSeconds = saved.timerSeconds || 30; this.deadline = saved.deadline || Date.now();
-            this.remainingTime = Math.max(0, (this.deadline - Date.now()) / 1000);
-            this.usedAnswers = saved.usedAnswers || []; this.rareStreak = saved.rareStreak || 0;
-            this.bestStreak = saved.bestStreak || 0; this.hintUsed = !!saved.hintUsed; this.boostUsed = !!saved.boostUsed;
-            this.answeredCurrent = !!saved.answeredCurrent; this.view = 'game';
+            this.runPromptIds = saved.promptIds; this.questionIndex = Math.max(0, Math.min(6, Number(saved.questionIndex) || 0));
+            this.answers = Array.isArray(saved.answers) ? saved.answers : []; this.scoreTotal = Number(saved.scoreTotal) || 0;
+            this.timerSeconds = Math.max(15, Number(saved.timerSeconds) || 30);
+            this.answeredCurrent = !!saved.answeredCurrent;
+            const savedDeadline = Number(saved.deadline);
+            const deadlineExpired = !Number.isFinite(savedDeadline) || savedDeadline <= Date.now();
+            // A paused or reloaded tab must not reopen an unanswered question at zero seconds.
+            this.deadline = deadlineExpired && !this.answeredCurrent
+                ? Date.now() + this.timerSeconds * 1000
+                : (Number.isFinite(savedDeadline) ? savedDeadline : Date.now() + this.timerSeconds * 1000);
+            this.remainingTime = this.answeredCurrent ? 0 : Math.max(0, (this.deadline - Date.now()) / 1000);
+            this.usedAnswers = Array.isArray(saved.usedAnswers) ? saved.usedAnswers : [];
+            this.rareStreak = Number(saved.rareStreak) || 0;
+            this.bestStreak = Number(saved.bestStreak) || 0;
+            this.hintUsed = !!saved.hintUsed; this.boostUsed = !!saved.boostUsed;
+            this.currentInput = ''; this.suggestion = null;
+            this.view = 'game';
             if (!this.answeredCurrent) this.startTimer();
         },
         snapshotProgress() {
@@ -643,9 +654,13 @@ export default {
         },
         startTimer() {
             this.stopTimer();
-            this.deadline = this.deadline || Date.now() + this.timerSeconds * 1000;
+            const now = Date.now();
+            if (!Number.isFinite(Number(this.deadline)) || Number(this.deadline) <= now) {
+                this.deadline = now + this.timerSeconds * 1000;
+                this.remainingTime = this.timerSeconds;
+            }
             this.timerInterval = setInterval(() => {
-                if (this.answeredCurrent) return;
+                if (this.answeredCurrent || this.view !== 'game') return;
                 this.remainingTime = Math.max(0, (this.deadline - Date.now()) / 1000);
                 if (this.remainingTime <= 0) this.skipQuestion(true);
             }, 100);
@@ -741,9 +756,28 @@ export default {
                 resolved:true, skipped:true, timeout, elapsed:Math.max(0, this.timerSeconds - this.remainingTime),
             };
             this.rareStreak = 0; this.goldenRound = false;
-            this.feedback = timeout ? 'TIME UP · 0 points' : 'SECTOR SKIPPED · 0 points';
+            this.feedback = timeout ? 'TIME UP · Try again or move to the next question.' : 'SECTOR SKIPPED · 0 points';
             this.feedbackKind = 'skipped';
             this.playTone(130, 0.18, 'sawtooth');
+            this.persistProgress();
+        },
+        retryQuestion() {
+            if (this.view !== 'game' || !this.answeredCurrent || !this.answers[this.questionIndex]?.timeout) return;
+            this.stopTimer();
+            // Remove only this unanswered score slot; no points were awarded for a timeout.
+            this.answers[this.questionIndex] = null;
+            this.answeredCurrent = false;
+            this.currentInput = '';
+            this.feedback = 'Question restarted. You have another chance.';
+            this.feedbackKind = 'neutral';
+            this.suggestion = null;
+            this.hintUsed = false;
+            this.firstLetterHint = '';
+            this.boostUsed = false;
+            this.timerSeconds = this.mode === 'versus' && this.roomFormat === 'blitz' ? 15 : 30;
+            this.remainingTime = this.timerSeconds;
+            this.deadline = Date.now() + this.timerSeconds * 1000;
+            this.startTimer();
             this.persistProgress();
         },
         useHint() {
@@ -1109,9 +1143,9 @@ export default {
                         <div class="dash-question-head"><span class="dash-category-chip">{{ currentCategory.icon }} {{ currentCategory.short }}</span><span class="dash-timer" :class="{danger:remainingTime<=5}">{{ formattedTimer }} SEC</span></div>
                         <div class="dash-timer-bar"><i :class="{danger:remainingTime<=5}" :style="{width:timerPercent+'%'}"></i></div>
                         <h2>{{ currentQuestion?.prompt }}</h2>
-                        <p class="dash-question-help">Think beyond the obvious. One valid answer locks this sector.</p>
+                        <p class="dash-question-help">{{ answeredCurrent && answers[questionIndex]?.timeout ? 'The timer ran out. Try this question again or continue.' : 'Think beyond the obvious. One valid answer locks this sector.' }}</p>
                         <form class="dash-answer-form" @submit.prevent="submitAnswer">
-                            <input v-model="currentInput" type="text" maxlength="80" autocomplete="off" autocapitalize="off" spellcheck="false" :disabled="answeredCurrent" placeholder="Start typing…" aria-label="Your Geometry Dash answer">
+                            <input v-model="currentInput" type="text" maxlength="80" autocomplete="off" autocapitalize="off" spellcheck="false" :disabled="answeredCurrent" :placeholder="answeredCurrent ? 'Question completed' : 'Start typing…'" aria-label="Your Geometry Dash answer">
                             <button class="dash-primary" type="submit" :disabled="answeredCurrent || !currentInput.trim()">SEND ↗</button>
                         </form>
                         <div v-if="feedback" class="dash-feedback" :class="feedbackKind" role="status">
@@ -1124,7 +1158,10 @@ export default {
                             <span></span>
                             <button type="button" @click="skipQuestion(false)" :disabled="answeredCurrent">SKIP ↵</button>
                         </div>
-                        <button v-if="answeredCurrent" type="button" class="dash-primary dash-next" @click="nextQuestion">{{ questionIndex===6 ? 'VIEW RESULTS →' : 'NEXT SECTOR →' }}</button>
+                        <div v-if="answeredCurrent" class="dash-next-actions">
+                            <button v-if="answers[questionIndex]?.timeout" type="button" class="dash-secondary dash-retry" @click="retryQuestion">↻ TRY AGAIN</button>
+                            <button type="button" class="dash-primary dash-next" @click="nextQuestion">{{ questionIndex===6 ? 'VIEW RESULTS →' : 'NEXT SECTOR →' }}</button>
+                        </div>
                     </section>
                 </template>
 
