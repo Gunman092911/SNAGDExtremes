@@ -1,4 +1,4 @@
-import { store } from './store.js?v=snagd-theme-switch-20261202';
+import { store } from './store.js?v=profile-dropdown-20261208';
 import routes from './routes.js?v=personal-settings-20261208';
 import { supabase, authRecoveryReady } from './supabase.js?v=supabase-singleton-20261205';
 import PlayerIdentity from './components/PlayerIdentity.js?v=discord-dialog-avatar-20261205';
