@@ -1,0 +1,346 @@
+/* Global, persistent interface preferences. These selectors deliberately
+   cover both the newer qol pages and the original List/Admin/Leaderboard tabs. */
+
+/* Compact density: consistent spacing reduction on every route. */
+body.snalist-compact #app main.qol-page {
+    padding: .65rem !important;
+}
+body.snalist-compact #app main.qol-page > .qol-shell {
+    padding: .85rem !important;
+    border-radius: .8rem;
+}
+body.snalist-compact #app main.qol-page .qol-heading {
+    margin-bottom: .8rem;
+    padding-bottom: .65rem;
+    gap: .55rem;
+}
+body.snalist-compact #app main.qol-page .qol-filter-bar,
+body.snalist-compact #app main.qol-page .qol-compare-selects {
+    gap: .5rem;
+    margin-bottom: .75rem;
+    padding: .62rem;
+}
+body.snalist-compact #app main.qol-page .qol-table-wrap {
+    border-radius: .65rem;
+}
+body.snalist-compact #app main.qol-page .qol-table {
+    font-size: .78rem;
+}
+body.snalist-compact #app main.qol-page .qol-table th {
+    padding: .52rem .68rem !important;
+}
+body.snalist-compact #app main.qol-page .qol-table td {
+    padding: .52rem .68rem !important;
+}
+body.snalist-compact #app main.qol-page .qol-section-heading {
+    margin-top: 1rem;
+    padding-bottom: .45rem;
+}
+body.snalist-compact #app main.qol-page .qol-stat-grid {
+    gap: .5rem;
+}
+body.snalist-compact #app main.qol-page .qol-stat-grid article {
+    min-height: 4.6rem;
+    padding: .7rem .8rem;
+}
+body.snalist-compact #app main.qol-page .snalist-settings-card,
+body.snalist-compact #app main.qol-page .qol-account-card,
+body.snalist-compact #app main.qol-page .account-image-card,
+body.snalist-compact #app main.qol-page .account-details-section,
+body.snalist-compact #app main.qol-page .qol-activity-list > li {
+    padding: .75rem;
+}
+body.snalist-compact #app main.qol-page .qol-form,
+body.snalist-compact #app main.qol-page .account-details-section .qol-form {
+    gap: .65rem;
+}
+body.snalist-compact #app main.qol-page input:not([type="checkbox"]):not([type="radio"]),
+body.snalist-compact #app main.qol-page select,
+body.snalist-compact #app main.qol-page textarea {
+    min-height: 2.35rem;
+    padding: .48rem .65rem;
+}
+body.snalist-compact #app main.qol-page .qol-button {
+    min-height: 2.25rem;
+    padding: .45rem .72rem;
+}
+
+/* The original three-column List workspace. */
+body.snalist-compact #app main.page-list {
+    gap: .5rem;
+    padding: .5rem;
+}
+body.snalist-compact #app main.page-list .list-container,
+body.snalist-compact #app main.page-list .meta-container {
+    padding: .48rem;
+}
+body.snalist-compact #app main.page-list .level-container {
+    padding: .65rem;
+}
+body.snalist-compact #app main.page-list .list-container > .list-tools {
+    gap: .45rem;
+    margin-bottom: .45rem;
+    padding: .55rem;
+}
+body.snalist-compact #app main.page-list .list .level > button:first-child {
+    min-height: 2.15rem;
+    padding-top: .32rem;
+    padding-bottom: .32rem;
+}
+body.snalist-compact #app main.page-list .list .rank p {
+    margin-block: .2rem;
+}
+body.snalist-compact #app main.page-list .level-container .level {
+    gap: .65rem;
+    padding: .75rem;
+}
+body.snalist-compact #app main.page-list .level-heading {
+    gap: .4rem;
+}
+body.snalist-compact #app main.page-list .level-container .level .stats {
+    gap: .4rem;
+    margin-block: .45rem;
+}
+body.snalist-compact #app main.page-list .level-container .level .stats li {
+    padding: .48rem .42rem;
+}
+body.snalist-compact #app main.page-list .level-statistics {
+    gap: .4rem;
+    margin-top: 0;
+}
+body.snalist-compact #app main.page-list .level-statistics > div,
+body.snalist-compact #app main.page-list .placement-history {
+    padding: .58rem;
+}
+body.snalist-compact #app main.page-list .interactive-records {
+    border-spacing: 0 .12rem;
+    font-size: .74rem;
+}
+body.snalist-compact #app main.page-list .interactive-records thead th {
+    padding: .34rem .38rem !important;
+}
+body.snalist-compact #app main.page-list .interactive-records tbody tr.record td {
+    padding: .42rem .38rem !important;
+}
+body.snalist-compact #app main.page-list .record-expanded td,
+body.snalist-compact #app main.page-list .record-video-expanded td {
+    padding: .45rem .55rem;
+}
+
+/* The older two-column Leaderboard and its record tables. */
+body.snalist-compact #app .page-leaderboard-container {
+    padding: .55rem;
+}
+body.snalist-compact #app .page-leaderboard {
+    gap: .55rem;
+}
+body.snalist-compact #app .page-leaderboard .board-container,
+body.snalist-compact #app .page-leaderboard .player-container {
+    padding: .65rem;
+    border-radius: .75rem;
+}
+body.snalist-compact #app .page-leaderboard .board .rank,
+body.snalist-compact #app .page-leaderboard .board .total,
+body.snalist-compact #app .page-leaderboard .board .user .leaderboard-player-identity-cell {
+    padding-block: .36rem !important;
+}
+body.snalist-compact #app .page-leaderboard .player .table td {
+    padding: .42rem .48rem !important;
+}
+
+/* Submit and Admin share the submission workspace, but keep their structure. */
+body.snalist-compact #app main.submission-page {
+    padding: .6rem !important;
+}
+body.snalist-compact #app main.submission-page > .submission-panel {
+    padding: .8rem !important;
+    border-radius: .8rem;
+}
+body.snalist-compact #app main.submission-page .submission-form {
+    gap: .7rem;
+}
+body.snalist-compact #app main.submission-page .submission-form label {
+    gap: .3rem;
+}
+body.snalist-compact #app main.submission-page .submission-form input,
+body.snalist-compact #app main.submission-page .submission-form select,
+body.snalist-compact #app main.submission-page .submission-form textarea {
+    min-height: 2.35rem;
+    padding: .48rem .65rem;
+}
+body.snalist-compact #app main.submission-page .submission-rules {
+    margin-top: .8rem;
+}
+body.snalist-compact #app main.submission-page .admin-toolbar {
+    padding: .55rem .7rem;
+}
+body.snalist-compact #app main.submission-page .admin-workspace {
+    gap: .65rem;
+    grid-template-columns: 11.5rem minmax(0, 1fr);
+}
+body.snalist-compact #app main.submission-page .admin-sidebar {
+    padding: .55rem;
+}
+body.snalist-compact #app main.submission-page .admin-sidebar button {
+    min-height: 2.15rem;
+    padding: .42rem .55rem;
+}
+body.snalist-compact #app main.submission-page .admin-content > .admin-section {
+    margin-bottom: .65rem;
+}
+body.snalist-compact #app main.submission-page .admin-stat-grid {
+    gap: .5rem;
+}
+body.snalist-compact #app main.submission-page .admin-stat-card,
+body.snalist-compact #app main.submission-page .admin-statistics-panel,
+body.snalist-compact #app main.submission-page .admin-statistics-insight,
+body.snalist-compact #app main.submission-page .admin-quick-panel {
+    padding: .65rem;
+}
+
+/* Roulette settings and result cards. */
+body.snalist-compact #app main.page-roulette {
+    gap: .55rem;
+    padding: .55rem;
+}
+body.snalist-compact #app main.page-roulette .sidebar,
+body.snalist-compact #app main.page-roulette .levels-container {
+    padding: .65rem;
+}
+body.snalist-compact #app main.page-roulette .sidebar .options,
+body.snalist-compact #app main.page-roulette .sidebar .save,
+body.snalist-compact #app main.page-roulette .levels .level {
+    gap: .45rem;
+    padding: .6rem;
+}
+body.snalist-compact #app main.page-roulette .levels .level .meta {
+    gap: .3rem;
+    padding: .6rem;
+}
+body.snalist-compact #app main.page-roulette .levels .level .actions {
+    gap: .4rem;
+}
+
+/* Global table and form density catch-all for any current or future route. */
+body.snalist-compact #app main table:not(.list) th {
+    padding-top: .48rem;
+    padding-bottom: .48rem;
+}
+body.snalist-compact #app main table:not(.list) td {
+    padding-top: .46rem;
+    padding-bottom: .46rem;
+}
+
+/* Five additional interface controls. */
+html {
+    font-size: calc(16px * var(--snalist-font-scale, 1));
+}
+
+/* Use the width that is otherwise left unused by centered content shells. */
+body.snalist-wide-layout #app main.qol-page > .qol-shell {
+    width: 100% !important;
+    max-width: none !important;
+}
+body.snalist-wide-layout #app main.submission-page > .submission-panel {
+    width: min(100%, 112rem) !important;
+    max-width: 112rem !important;
+}
+body.snalist-wide-layout #app main.submission-page > .submission-panel.admin-panel {
+    width: 100% !important;
+    max-width: none !important;
+}
+body.snalist-wide-layout #app .page-leaderboard-container .page-leaderboard {
+    max-width: none !important;
+    width: 100% !important;
+}
+body.snalist-wide-layout #app main.page-roulette {
+    width: 100% !important;
+    max-width: none !important;
+}
+
+/* Keep headings visible in long public, leaderboard, record and staff tables. */
+body.snalist-sticky-headers #app main .qol-table-wrap {
+    max-height: min(72vh, 54rem);
+    overflow: auto;
+    overscroll-behavior: contain;
+}
+body.snalist-sticky-headers #app main table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 8;
+    background: var(--snagd-panel-soft, var(--snagd-panel, #fff));
+    box-shadow: 0 1px 0 var(--snagd-border, #ddd);
+}
+body.snalist-sticky-headers #app main.page-list .level-container {
+    overflow-y: auto;
+}
+body.snalist-sticky-headers #app main.page-list .interactive-records thead th {
+    position: sticky;
+    top: 0;
+    z-index: 9;
+    background: var(--snagd-panel, #fff);
+}
+body.snalist-sticky-headers #app .page-leaderboard .board-container {
+    max-height: min(72vh, 54rem);
+    overflow: auto;
+}
+body.snalist-sticky-headers #app main.submission-page .admin-table-wrap,
+body.snalist-sticky-headers #app main.submission-page .admin-table-container {
+    max-height: min(72vh, 54rem);
+    overflow: auto;
+}
+body.snalist-sticky-headers #app main.submission-page table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 8;
+}
+
+/* Hide player identity pictures without removing names or country flags. */
+body.snalist-hide-avatars #app main .snagd-player-identity-avatar,
+body.snalist-hide-avatars #app main .player-avatar,
+body.snalist-hide-avatars #app main .welcome-profile-avatar,
+body.snalist-hide-avatars #app main .list-profile-avatar,
+body.snalist-hide-avatars #app main .leaderboard-player-identity-cell > img {
+    display: none !important;
+}
+
+/* Simplified visuals: keep the page layout and accent color, remove decoration. */
+body.snalist-simplified-visuals #app main *,
+body.snalist-simplified-visuals #app main *::before,
+body.snalist-simplified-visuals #app main *::after {
+    box-shadow: none !important;
+    text-shadow: none !important;
+    backdrop-filter: none !important;
+}
+body.snalist-simplified-visuals #app main .level-background-image {
+    display: none !important;
+}
+body.snalist-simplified-visuals #app main .admin-statistics-stat-card::before,
+body.snalist-simplified-visuals #app main .admin-statistics-stat-card::after,
+body.snalist-simplified-visuals #app main .admin-statistics-insight::before,
+body.snalist-simplified-visuals #app main .admin-statistics-insight::after {
+    display: none !important;
+}
+
+/* Compact density remains usable on small screens and preserves touch targets. */
+@media (max-width: 900px) {
+    body.snalist-compact #app main.submission-page .admin-workspace {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    body.snalist-compact #app main.submission-page .admin-sidebar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .3rem;
+    }
+    body.snalist-compact #app main.submission-page .admin-sidebar button {
+        flex: 1 1 8rem;
+    }
+}
+@media (max-width: 600px) {
+    body.snalist-compact #app main.qol-page { padding: .35rem !important; }
+    body.snalist-compact #app main.qol-page > .qol-shell { padding: .6rem !important; }
+    body.snalist-compact #app main.page-list { padding: .3rem; gap: .35rem; }
+    body.snalist-compact #app main.page-list .level-container .level { padding: .55rem; }
+    body.snalist-compact #app main.submission-page { padding: .35rem !important; }
+    body.snalist-compact #app main.submission-page > .submission-panel { padding: .6rem !important; }
+}
