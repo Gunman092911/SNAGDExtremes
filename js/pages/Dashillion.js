@@ -479,6 +479,7 @@ export default {
         },
         restoreProgress(saved) {
             if (!saved?.promptIds?.length || !saved?.challengeKey) return;
+            this.savedChallengeKey = saved.challengeKey;
             this.mode = saved.mode; this.challengeKey = saved.challengeKey; this.packId = saved.packId || '';
             this.runPromptIds = saved.promptIds; this.questionIndex = saved.questionIndex || 0;
             this.answers = saved.answers || []; this.scoreTotal = saved.scoreTotal || 0;
@@ -502,6 +503,9 @@ export default {
             const key = this.challengeKey;
             if (!key || !this.runPromptIds.length) return;
             const state = this.snapshotProgress();
+            this.savedChallengeKey = key;
+            this.savedProgressAvailable = true;
+            try { localStorage.setItem(LOCAL_PROGRESS_PREFIX + 'last', key); } catch {}
             if (this.user) {
                 const { error } = await supabase.from('snagd_dashillion_progress').upsert({
                     user_id:this.user.id, challenge_key:key, state, saved_at:new Date().toISOString(),
@@ -699,7 +703,11 @@ export default {
                 await supabase.from('snagd_dashillion_progress').delete()
                     .eq('user_id', this.user.id).eq('challenge_key', this.challengeKey);
             }
-            try { localStorage.removeItem(LOCAL_PROGRESS_PREFIX + this.challengeKey); } catch {}
+            try {
+                localStorage.removeItem(LOCAL_PROGRESS_PREFIX + this.challengeKey);
+                if (localStorage.getItem(LOCAL_PROGRESS_PREFIX + 'last') === this.challengeKey) localStorage.removeItem(LOCAL_PROGRESS_PREFIX + 'last');
+            } catch {}
+            if (this.savedChallengeKey === this.challengeKey) { this.savedChallengeKey = ''; this.savedProgressAvailable = false; }
         },
         resultText() {
             return 'SNALIST DASHILLION\n' + this.modeTitle + '\n' + this.scoreTotal + '/700 PTS · ' + (this.scoreTotal * 10).toLocaleString() + 'm\n' + this.resultsEmoji + '\n' + this.playerName;
@@ -858,6 +866,8 @@ export default {
                         <button :class="{active:activeSection==='versus'}" @click="activeSection='versus'">1V1 VERSUS</button>
                         <button :class="{active:activeSection==='answers'}" @click="activeSection='answers'">ANSWERS</button>
                     </nav>
+
+                    <div v-if="savedProgressAvailable && savedChallengeKey" class="dash-resume-banner"><span><b>RUN IN PROGRESS</b><small>{{ savedChallengeKey }} · progress is saved</small></span><button type="button" class="dash-primary" @click="resumeLastRun">RESUME RUN →</button></div>
 
                     <section v-if="activeSection==='daily'" class="dash-home-grid">
                         <article class="dash-panel dash-daily-panel">
