@@ -384,3 +384,14 @@ body.snalist-high-contrast #app main.dashillion-page :is(.dash-panel, .dash-ques
     border-radius: var(--snalist-corner-radius, .62rem);
 }
 #app main.dashillion-page :is(input, select) { border-radius: var(--snalist-corner-radius, .55rem); }
+
+
+.dash-history { display:grid; gap:.3rem; margin-top:1rem; padding-top:.8rem; border-top:1px solid var(--dash-line); }
+.dash-history-head { display:flex; justify-content:space-between; color:var(--dash-cyan); font-size:.56rem; font-weight:900; letter-spacing:.12em; }
+.dash-history-head small { color:var(--dash-muted); font-size:.5rem; }
+.dash-history-row { display:grid; grid-template-columns:5.5rem minmax(0,1fr) 3.7rem; gap:.45rem; align-items:center; min-height:2rem; padding:.35rem .4rem; border-radius:.42rem; background:rgba(255,255,255,.025); }
+.dash-history-row span { color:var(--dash-violet); font-size:.54rem; font-weight:900; }
+.dash-history-row time { color:var(--dash-muted); font-size:.56rem; }
+.dash-history-row strong { color:var(--dash-yellow); text-align:right; font-size:.68rem; }
+.dashillion-page:not(.dark) .dash-history-row { background:#f5f7fb; }
+.dashillion-page:not(.dark) .dash-history-row span { color:var(--dash-violet); }
