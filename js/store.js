@@ -1,10 +1,51 @@
+const DEFAULT_ACCENT = '#6654d9';
+
+function storedBoolean(key, fallback = false) {
+    try {
+        const value = localStorage.getItem(key);
+        return value === null ? fallback : value === 'true';
+    } catch {
+        return fallback;
+    }
+}
+
+function storedAccent() {
+    try {
+        const value = localStorage.getItem('snalist-accent-color') || DEFAULT_ACCENT;
+        return /^#[0-9a-f]{6}$/i.test(value) ? value : DEFAULT_ACCENT;
+    } catch {
+        return DEFAULT_ACCENT;
+    }
+}
+
+function accentForeground(hex) {
+    const value = String(hex || DEFAULT_ACCENT).replace('#', '');
+    const red = parseInt(value.slice(0, 2), 16);
+    const green = parseInt(value.slice(2, 4), 16);
+    const blue = parseInt(value.slice(4, 6), 16);
+    const luminance = (0.299 * red + 0.587 * green + 0.114 * blue);
+    return luminance > 160 ? '#171923' : '#ffffff';
+}
+
+function syncPreferenceClasses() {
+    if (!document.body) return;
+    document.body.classList.toggle('snalist-compact', store.compactMode);
+    document.body.classList.toggle('snalist-reduced-motion', store.reduceMotion);
+}
+
 export const store = Vue.reactive({
-    dark: JSON.parse(localStorage.getItem('dark') || 'false') === true,
+    dark: storedBoolean('dark', false),
+    accentColor: storedAccent(),
+    compactMode: storedBoolean('snalist-compact-mode', false),
+    reduceMotion: storedBoolean('snalist-reduce-motion', false),
     staff: false,
     get themeStyle() {
         return {
-            '--color-primary': '#6654d9',
-            '--color-on-primary': '#ffffff',
+            '--color-primary': this.accentColor,
+            '--color-on-primary': accentForeground(this.accentColor),
+            '--snagd-accent-soft': `color-mix(in srgb, ${this.accentColor} 12%, transparent)`,
+            '--snagd-accent-border': `color-mix(in srgb, ${this.accentColor} 38%, transparent)`,
+            '--snagd-focus-ring': `color-mix(in srgb, ${this.accentColor} 20%, transparent)`,
             '--color-background': this.dark ? '#07090f' : '#f5f6fa',
             '--color-on-background': this.dark ? '#edf0f8' : '#202638',
             '--snagd-panel': this.dark ? '#10131c' : '#ffffff',
@@ -30,4 +71,33 @@ export const store = Vue.reactive({
     toggleDark() {
         this.setDark(!this.dark);
     },
+    setAccentColor(value) {
+        const next = String(value || '').trim();
+        if (!/^#[0-9a-f]{6}$/i.test(next)) return false;
+        this.accentColor = next.toLowerCase();
+        localStorage.setItem('snalist-accent-color', this.accentColor);
+        return true;
+    },
+    setCompactMode(value) {
+        this.compactMode = Boolean(value);
+        localStorage.setItem('snalist-compact-mode', JSON.stringify(this.compactMode));
+        syncPreferenceClasses();
+    },
+    setReduceMotion(value) {
+        this.reduceMotion = Boolean(value);
+        localStorage.setItem('snalist-reduce-motion', JSON.stringify(this.reduceMotion));
+        syncPreferenceClasses();
+    },
+    resetAppearance() {
+        this.setDark(false);
+        this.setAccentColor(DEFAULT_ACCENT);
+        this.setCompactMode(false);
+        this.setReduceMotion(false);
+    },
 });
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', syncPreferenceClasses, { once: true });
+} else {
+    syncPreferenceClasses();
+}
