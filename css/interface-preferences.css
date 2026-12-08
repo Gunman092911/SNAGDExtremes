@@ -344,3 +344,26 @@ body.snalist-simplified-visuals #app main .admin-statistics-insight::after {
     body.snalist-compact #app main.submission-page { padding: .35rem !important; }
     body.snalist-compact #app main.submission-page > .submission-panel { padding: .6rem !important; }
 }
+
+
+/* Additional user-controlled preferences. */
+:root { --snalist-avatar-scale: 1; --snalist-corner-radius: 8px; }
+body.snalist-high-contrast {
+    --snagd-border: color-mix(in srgb, var(--color-on-background) 34%, transparent) !important;
+    --snagd-control-border: color-mix(in srgb, var(--color-on-background) 48%, transparent) !important;
+    --snagd-muted: color-mix(in srgb, var(--color-on-background) 82%, transparent) !important;
+}
+body.snalist-hide-flags #app main .country-flag-image { display: none !important; }
+body.snalist-hide-leaderboard-points #app .page-leaderboard .board td.total { display: none !important; }
+body.snalist-nav-compact header .logo { margin-right: .45rem; }
+body.snalist-nav-compact header .nav { gap: .15rem !important; }
+body.snalist-nav-compact header .nav .nav__tab { padding-inline: .55rem !important; }
+body.snalist-hide-record-dates #app main.page-list .interactive-records thead th:nth-child(5),
+body.snalist-hide-record-dates #app main.page-list .interactive-records tbody tr.record > td:nth-child(5) { display: none !important; }
+#app main .snalist-settings-card,
+#app main .qol-card,
+#app main .submission-card,
+#app main .admin-stat-card { border-radius: var(--snalist-corner-radius); }
+#app main .player-avatar img,
+#app main .snagd-player-identity-avatar img,
+#app main .leaderboard-player-identity-cell img { transform: scale(var(--snalist-avatar-scale)); transform-origin: center; }
