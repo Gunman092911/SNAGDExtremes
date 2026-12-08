@@ -11,6 +11,7 @@ import Records from './pages/Records.js?v=medal-clips-20261206';
 import TimeMachine from './pages/TimeMachine.js?v=snagd-list-script-repair-20261130';
 import Changelog from './pages/Changelog.js?v=global-player-identities-20261204';
 import Account from './pages/Account.js?v=account-image-editor-20261206';
+import Settings from './pages/Settings.js?v=personal-settings-20261208';
 
 
 export default [
@@ -23,6 +24,7 @@ export default [
     { path: '/time-machine', name: 'timeMachine', component: TimeMachine },
     { path: '/changelog', name: 'changelog', component: Changelog },
     { path: '/account', name: 'account', component: Account },
+    { path: '/settings', name: 'settings', component: Settings },
     { path: '/leaderboard', name: 'leaderboard', component: Leaderboard },
     { path: '/roulette', component: Roulette },
     { path: '/submit', component: Submit },
