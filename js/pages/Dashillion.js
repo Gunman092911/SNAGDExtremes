@@ -255,15 +255,29 @@ export default {
             this.loading = false;
             this.clockNow = Date.now();
             this.startClock();
+            window.addEventListener('keydown', this.onGameKeydown);
         }
     },
     beforeUnmount() {
+        window.removeEventListener('keydown', this.onGameKeydown);
         this.stopTimer();
         this.stopMusic();
         if (this.clockInterval) clearInterval(this.clockInterval);
         if (this.roomSubscription) supabase.removeChannel(this.roomSubscription);
     },
     methods: {
+        onGameKeydown(event) {
+            if (this.view !== 'game') return;
+            if (event.key === 'Escape' && !this.answeredCurrent) {
+                event.preventDefault();
+                this.skipQuestion(false);
+                return;
+            }
+            if (event.key === 'Enter' && !this.answeredCurrent && event.target?.tagName !== 'INPUT' && event.target?.tagName !== 'TEXTAREA') {
+                event.preventDefault();
+                this.submitAnswer();
+            }
+        },
         formatDate(day) {
             const date = new Date(day + 'T12:00:00Z');
             return date.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
@@ -315,7 +329,7 @@ export default {
                 const { data, error } = await query.order('score', { ascending: false }).order('completed_at', { ascending: true }).limit(250);
                 if (error) throw error;
                 const best = new Map();
-                for (const row of data || []) { const key = row.participant_key || row.user_id || row.player_name; if (!best.has(key)) best.set(key, row); }
+                for (const row of data || []) { const key = row.user_id || row.participant_key || row.player_name; if (!best.has(key)) best.set(key, row); }
                 this.leaderboard = [...best.values()].slice(0, 20);
                 await this.loadLeaderboardProfiles(this.leaderboard);
             } catch (error) { console.warn('Trivia leaderboard unavailable:', error.message); }
@@ -371,7 +385,7 @@ export default {
         makeRoomUrl(code) {
             return window.location.origin + window.location.pathname + '#/dashillion?room=' + encodeURIComponent(code);
         },
-        async createRoomWithName() { await this.setPlayerName(); await this.createRoom(); },
+        async createRoomWithName() { const name = String(this.nameDraft || '').trim(); if (!name || name.length > 32) { this.error = 'Choose a name between 1 and 32 characters.'; return; } await this.setPlayerName(); await this.createRoom(); },
         async createRoom(promptOverride = null) {
             if (this.busy) return;
             this.busy = true; this.error = ''; this.notice = '';
