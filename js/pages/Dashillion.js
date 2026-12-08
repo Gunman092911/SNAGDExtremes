@@ -202,10 +202,11 @@ export default {
                 if (this.explorerCategory !== 'all' && question.category !== this.explorerCategory) continue;
                 if (hidden?.has(question.id)) continue;
                 for (const answer of question.answers) {
-                    if (this.explorerTier !== 'all' && String(answer.points) !== this.explorerTier) continue;
+                    const points = this.communityPointsFor(question.id, answer);
+                    if (this.explorerTier !== 'all' && String(points) !== this.explorerTier) continue;
                     const haystack = normalize([answer.name, ...(answer.aliases || []), question.prompt].join(' '));
                     if (query && !haystack.includes(query)) continue;
-                    rows.push({ ...answer, points: this.communityPointsFor(question.id, answer), questionId: question.id, question: question.prompt, category: getCategory(question.category) });
+                    rows.push({ ...answer, points, questionId: question.id, question: question.prompt, category: getCategory(question.category) });
                 }
             }
             return rows;
@@ -946,7 +947,7 @@ export default {
         },
     },
     template: `
-        <main class="qol-page dashillion-page">
+        <main class="qol-page dashillion-page" :class="{ dark: store.dark }">
             <section class="dashillion-shell">
                 <header class="dash-topbar">
                     <div class="dash-brand"><span class="dash-brand-cube">◆</span><span>SNALIST <b>DASHILLION</b></span><small>GD RARITY TRIVIA</small></div>
@@ -959,7 +960,9 @@ export default {
                 <p v-if="error" class="dash-alert dash-alert-error" role="alert">{{ error }}</p>
                 <p v-if="notice" class="dash-alert" role="status">{{ notice }} <button type="button" @click="notice = ''">×</button></p>
 
-                <template v-if="view === 'home'">
+                <div v-if="loading" class="dash-loading-state" role="status"><span class="dash-loading-cube">◆</span><strong>Preparing your run</strong><small>Loading your stats, saved progress, and daily board…</small></div>
+
+                <template v-else-if="view === 'home'">
                     <div class="dash-hero">
                         <div class="dash-hero-copy">
                             <span class="dash-kicker">DAILY GEOMETRY DASH TRIVIA</span>
@@ -1009,7 +1012,7 @@ export default {
                             <div class="dash-panel-head"><span class="dash-kicker">{{ leaderboardScope==='daily' ? 'WORLDWIDE · ' + dailyDate : 'ALL-TIME TOP RUNS' }}</span><div class="dash-board-actions"><button type="button" :class="{active:leaderboardScope==='daily'}" @click="loadDailyLeaderboard('daily')">DAILY</button><button type="button" :class="{active:leaderboardScope==='all-time'}" @click="loadDailyLeaderboard('all-time')">ALL-TIME</button><button type="button" @click="loadDailyLeaderboard(leaderboardScope)">REFRESH ↻</button></div></div>
                             <h2>{{ leaderboardScope==='daily' ? 'Daily leaderboard' : 'All-time leaderboard' }}</h2>
                             <p v-if="leaderboardLoading" class="dash-muted">Loading results…</p>
-                            <p v-else-if="!leaderboard.length" class="dash-muted">No scores yet today. Take the first jump.</p>
+                            <p v-else-if="!leaderboard.length" class="dash-muted">No scores yet for this leaderboard. Take the first jump.</p>
                             <ol v-else class="dash-leaderboard">
                                 <li v-for="(row,index) in leaderboard" :key="row.id">
                                     <span class="dash-rank">{{ String(index+1).padStart(2,'0') }}</span>
