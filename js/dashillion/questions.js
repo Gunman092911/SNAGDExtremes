@@ -118,7 +118,7 @@ const BASE_QUESTIONS = [
         A('MDK',10), A('Boom Kitty',15), A('Bossfight',30), A('Hinkik',30), A('Creo',30), A('Camellia',60), A('ColBreakz',60), A('Koraii',85), A('Geoplex',100), A('OcularNebula',100)
     ]},
     { id:'mu-songs', category:'music', prompt:'Name a song used in an official RobTop level.', answers:[
-        A('Stereo Madness',10), A('Back on Track',10), A('Polargeist',15), A('Dry Out',30), A('Base After Base',30), A('Cant Let Go',60), A('Jumper',60), A('Time Machine',85), A('Cycles',85), A('xStep',100)
+        A('Stereo Madness',10), A('Back on Track',10), A('Polargeist',15), A('Dry Out',30), A('Base After Base',30), A("Can't Let Go",60,'Cant Let Go','CLG'), A('Jumper',60), A('Time Machine',85), A('Cycles',85), A('xStep',100)
     ]},
     { id:'mu-dimrain', category:'music', prompt:'Name a song by Dimrain47.', answers:[
         A('At the Speed of Light',10,'atosl'), A('Surface',15), A('Operation: Evolution',15,'operation evolution'),
@@ -410,7 +410,7 @@ const EXPANDED_BANKS = {
     ],
     communityMemes: [
         'Congregation','WHAT','Limbo Keys','Fire in the Hole','Loss','Ispy','The Rock','Among Us','Sakupen Circles','Check Steam',
-        'Dash Spider','Back on Track','Cant Let Go','Deadlocked','Theory of Everything 2','Slaughterhouse','Stereo Madness',
+        'Dash Spider','Back on Track',"Can't Let Go",'Deadlocked','Theory of Everything 2','Slaughterhouse','Stereo Madness',
         'Fire in the Hole','The Tower','Congregation Jumpscare','GD Colon','The Wulzy Effect','Dash Coin','Demon Face',
         'Among Us Cube','The Rock Face','Limbo Keys','Check Steam','The Nightmare','The Lightning Road'
     ]
