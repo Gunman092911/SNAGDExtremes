@@ -387,6 +387,7 @@ export default {
                 this.roomCode = code;
                 this.roomPromptIds = promptIds;
                 this.roomShareUrl = this.makeRoomUrl(code);
+                await this.$router.replace({ path: '/dashillion', query: { room: code } });
                 await this.watchRoom(code);
                 this.notice = 'Your room is ready. Send the invite link to your friend.';
             } catch (error) {
