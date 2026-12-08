@@ -34,7 +34,7 @@ export const QUESTIONS = [
         A('Zoink',10), A('Doggie',10), A('Trick',10), A('Riot',15), A('npesta',30), A('Knobbelboy',30,'kb'), A('Diamond',60), A('Cursed',60), A('KingSammelot',85), A('MatMart',100)
     ]},
     { id:'dl-platformer', category:'demonlists', prompt:'Name a notable Geometry Dash Platformer Demon.', answers:[
-        A('The Tower XXII',10,'tower xxii'), A('Flamewall',15), A('Coaster Mountain',30), A('I wanna be the Guy',30), A('The Abyss',60), A('The Golden',60), A('Jet Lag',85), A ']
+        A('The Tower XXII',10,'tower xxii'), A('Flamewall',15), A('Coaster Mountain',30), A('I wanna be the Guy',30), A('The Abyss',60), A('The Golden',60), A('Jet Lag',85), A('The Towerverse',85), A('The Demon Gauntlet',100), A('The Tower XXII',100)
     ]},
     { id:'dl-megacollab', category:'demonlists', prompt:'Name an Extreme Demon known as a major collaboration or megacollab.', answers:[
         A('Limbo',10), A('Tidal Wave',15,'tw'), A('Zodiac',15), A('Kyouki',30), A('The Golden',30), A('Abyss of Darkness',60,'aod'), A('Delta Interface',60), A('Silent Clubstep',85,'scs'), A('The Jigsaw',85), A('Element 111 Rg',100)
