@@ -6,7 +6,7 @@ export const TIERS = [
     { points: 30, name: 'Schooler', color: '#52bd83', description: 'Solid Geometry Dash knowledge' },
     { points: 60, name: 'Rare', color: '#bd79e8', description: 'An uncommon community pick' },
     { points: 85, name: 'Deep Cut', color: '#ed9c48', description: 'Obscure knowledge for dedicated fans' },
-    { points: 100, name: '1 in a Dashllion', color: '#f1d05b', description: 'Maximum rarity' },
+    { points: 100, name: '1 in a Dashillion', color: '#f1d05b', description: 'Maximum rarity' },
 ];
 export const CATEGORIES = [
     { id: 'demonlists', name: 'Demonlists & Competitive', short: 'DEMONLISTS', icon: '◆', description: 'Rankings, demons, verifiers, and competitive history' },
@@ -19,13 +19,13 @@ export const CATEGORIES = [
 const A = (name, points, ...aliases) => ({ name, points, aliases });
 export const QUESTIONS = [
     { id:'dl-former-top1', category:'demonlists', prompt:'Name a current or former classic Pointercrate Demonlist Top 1 level.', answers:[
-        A('Bloodbath',10,'bb'), A('Tidal Wave',10,'tw','tidalwave'), A('Slaughterhouse',10,'slh'), A('Acheron',10),
-        A('Zodiac',15), A('Bloodlust',15), A('Tartarus',15), A('The Golden',15),
-        A('Avernus',30), A('GRIEF',30), A('Society',30), A('Thinking Space II',30,'ts2'),
-        A('Amethyst',30), A('Sonic Wave',30,'sw'), A('Yatagarasu',60,'yata'), A('Erebus',60),
-        A('Sakupen Circles',60,'skc'), A('Abyss of Darkness',60,'aod'), A('Plasma Pulse Finale',60,'ppf'),
-        A('Digital Descent',60,'dd'), A('Cataclysm',85,'cata'), A('Phobos',85), A('Stalemate Redux',85),
-        A('Fexty',85), A('Future demoness',100), A('Supreme Lab Factory',100), A('Firework',100)
+        A('Bloodbath',10,'bb'), A('Tidal Wave',10,'tw','tidalwave'), A('Slaughterhouse',10,'slh'), A('Tartarus',10),
+        A('Sonic Wave',15,'sw'), A('Acheron',15), A('Avernus',15), A('Zodiac',15),
+        A('Cataclysm',30,'cata'), A('Bloodlust',30), A('The Golden',30), A('Kenos',30),
+        A('GRIEF',30), A('Society',30), A('Thinking Space II',30,'ts2'), A('Amethyst',30),
+        A('Firework',60), A('Abyss of Darkness',60,'aod'), A('Digital Descent',60,'dd'), A('Erebus',60),
+        A('Phobos',85), A('Stalemate Redux',85), A('Sakupen Hell',85,'sh'), A('Plasma Pulse Finale',85,'ppf'),
+        A('Silent Clubstep',100,'scs'), A('Demon Park',100), A('Theory of Skrillex',100,'tos'), A('Element 111 Rg',100)
     ]},
     { id:'dl-nine-circles', category:'demonlists', prompt:'Name a Nine Circles-themed Demon.', answers:[
         A('Nine Circles',10,'nc'), A('Sonic Wave',10,'sw'), A('Down Bass',30), A('The Realistic',30), A('Crimson Clutter',60,'cc'), A('Bausha Vortex',60,'bv'), A('Fear Me',85), A('Pulsar',85), A('Classical',100), A('Quasar',100)
@@ -49,7 +49,12 @@ export const QUESTIONS = [
     ]},
 
     { id:'lv-robtop-main', category:'levels', prompt:'Name an official RobTop main level.', answers:[
-        A('Stereo Madness',10,'stereo'), A('Back on Track',10,'bot'), A('Polargeist',10), A('Base After Base',15,'bab'), A('Cant Let Go',15,'clg'), A('Cycles',30), A('Clutterfunk',30), A('Theory of Everything',30,'toe'), A('Electroman Adventures',60,'ema'), A('Clubstep',60), A('Blast Processing',85), A('Fingerdash',100), A('Dash',100)
+        A('Stereo Madness',10,'stereo'), A('Back on Track',10,'bot'), A('Polargeist',10),
+        A('Base After Base',15,'bab'), A('Cant Let Go',15,'clg'), A('Time Machine',15),
+        A('Cycles',30), A('Clutterfunk',30), A('Theory of Everything',30,'toe'), A('xStep',30),
+        A('Electroman Adventures',60,'ema'), A('Clubstep',60), A('Electrodynamix',60), A('Hexagon Force',60),
+        A('Blast Processing',85), A('Geometrical Dominator',85), A('Deadlocked',85),
+        A('Fingerdash',100), A('Dash',100)
     ]},
     { id:'lv-spin-off', category:'levels', prompt:'Name a version of Geometry Dash released by RobTop.', answers:[
         A('Geometry Dash',10,'gd','full version'), A('Geometry Dash Lite',10,'lite','gd lite'),
@@ -57,10 +62,12 @@ export const QUESTIONS = [
         A('Geometry Dash SubZero',30,'subzero','sub zero')
     ]},
     { id:'lv-gauntlet', category:'levels', prompt:'Name a level featured in an official Geometry Dash Gauntlet.', answers:[
-        A('OuterSpace',10), A('Overture',10), A('Skyward',15), A('First Race',15),
-        A('Magmatic Sanctuary',30), A('Amplification',30), A('Carnation',30), A('GeoBound',60),
-        A('Polihedral',60), A('Great White North',60), A('Frostburn Peak',85), A('PLANET X',85),
-        A('Down Unda',85), A('Change of Scene',100), A('Subdivision Zone',100), A('The Incinerator',100)
+        A('Generation Retro',10), A('Scarlet Surge',10), A('HeLL',10), A('Sidestep',10), A('OuterSpace',10),
+        A('Magmatic Sanctuary',15), A('SLAM',15), A('Darkness Keeper',15), A('Vibration',15), A('Dark Drop',15), A('Shock',15),
+        A('Fire Aura',30), A('Anubis',30), A('Chaoz Airflow',30), A('Shrill Hallway',30), A('Acid Rush',30), A('Coaster Mountain',30),
+        A('Empyrean',60), A('Lustre',60), A('Kappaclysm',60), A('First Race',60), A('Acid Rush II',60), A('Chaoz Impact',60), A('Crystal Essence',60), A('HellGate Menace',60),
+        A('Mechanical Showdown',85), A('Nowise',85), A('Traction',85), A('Extinction',85), A('CastleMania',85), A('The Behemoth',85), A('Aperture',85),
+        A('Payload',100), A('Odyssey',100), A('GeoBound',100), A('Change of Scene',100)
     ]},
     { id:'lv-creators', category:'levels', prompt:'Name a recognizable Geometry Dash level creator.', answers:[
         A('FunnyGame',10), A('JonathanGD',10), A('Viprin',15), A('Serponge',30), A('KrmaL',30), A('Spu7nix',60), A('Bli',60), A('Michigun',85), A('Darnoc',85), A('Etzer',100)
@@ -100,7 +107,12 @@ export const QUESTIONS = [
     ]},
 
     { id:'mu-artists', category:'music', prompt:'Name a Newgrounds artist with music used in Geometry Dash.', answers:[
-        A('Waterflame',10), A('DJ-Nate',10,'djnate'), A('DJVI',10), A('ForeverBound',15), A('F-777',15,'f777'), A('Dimrain47',30), A('Creo',30), A('ParagonX9',60), A('Xtrullor',85), A('Lockyn',100)
+        A('Waterflame',10), A('DJ-Nate',10,'djnate'), A('DJVI',10), A('ForeverBound',10),
+        A('F-777',15,'f777'), A('MDK',15), A('Step',15), A('OcularNebula',15),
+        A('Dimrain47',30), A('Creo',30), A('Boom Kitty',30), A('Dex Arson',30),
+        A('ParagonX9',60), A('Meganeko',60), A('Bossfight',60), A('Kevin MacLeod',60),
+        A('Xtrullor',85), A('ColBreakz',85), A('Env',85), A('Rukkus',85),
+        A('Lockyn',100), A('Hinkik',100), A('Geoplex',100), A('Koraii',100)
     ]},
     { id:'mu-ncs', category:'music', prompt:'Name an artist whose music appears in the Geometry Dash 2.2 music library.', answers:[
         A('MDK',10), A('Boom Kitty',15), A('Bossfight',30), A('Hinkik',30), A('Creo',30), A('Camellia',60), A('ColBreakz',60), A('Koraii',85), A('Geoplex',100), A('OcularNebula',100)
@@ -123,13 +135,19 @@ export const QUESTIONS = [
         A('Creo',10), A('Waterflame',10), A('Bossfight',15), A('Meganeko',30), A('Xtrullor',30), A('ColBreakz',60), A('Rukkus',60), A('Koraii',85), A('Lockyn',100), A('Geoplex',100)
     ]},
 
-    { id:'kn-modes', category:'mechanics', prompt:'Name a playable gamemode in Geometry Dash.', answers:[
-        A('Cube',10), A('Ship',10), A('Ball',15), A('UFO',15), A('Wave',30), A('Robot',30), A('Spider',60), A('Swing',60), A('Jetpack',85), A('Dual',100)
+    { id:'kn-modes', category:'mechanics', prompt:'Name a playable gamemode or mode variant in Geometry Dash.', answers:[
+        A('Cube',10), A('Ship',10), A('UFO',15), A('Spider',15), A('Swing',15),
+        A('Jetpack',30), A('Dual',30), A('Ball',30), A('Wave',30),
+        A('Mini Wave',60), A('Mini Ship',60), A('Robot',60),
+        A('Mini Robot',85), A('Mini Spider',85), A('Mini Swing',85),
+        A('Asymmetrical Dual',100), A('2-Player Mode',100,'two player mode')
     ]},
-    { id:'kn-orbs', category:'mechanics', prompt:'Name an orb type or orb colour in Geometry Dash.', answers:[
-        A('Yellow Orb',10,'yellow'), A('Pink Orb',10,'pink'), A('Blue Orb',15,'blue'), A('Green Orb',30,'green'),
-        A('Red Orb',30,'red'), A('Black Orb',60,'black'), A('Dash Orb',60,'dash'), A('Spider Orb',85,'spider'),
-        A('Teleport Orb',100,'teleport'), A('Custom Orb',100,'toggle orb','toggle')
+    { id:'kn-orbs', category:'mechanics', prompt:'Name a jump orb or dash ring in Geometry Dash.', answers:[
+        A('Yellow Orb',10,'yellow'), A('Pink Orb',10,'pink'), A('Red Orb',15,'red'), A('Dash Orb',15,'dash'),
+        A('Spider Orb',30,'spider'), A('Teleport Orb',30,'teleport'), A('Green Orb',30,'green'),
+        A('Square Orb',60,'square'), A('Trigger Orb',60,'trigger'), A('Black Orb',60,'black'),
+        A('Multi-Activate Orb',85,'multi activate orb'), A('Green Dash Ring',100), A('Magenta Dash Ring',100),
+        A('Custom Orb',100,'toggle orb','toggle')
     ]},
     { id:'kn-portals', category:'mechanics', prompt:'Name a portal type or portal effect in Geometry Dash.', answers:[
         A('Blue Gravity Portal',10,'blue portal'), A('Yellow Gravity Portal',10,'yellow portal'), A('Speed Portal',15), A('Size Portal',30), A('Dual Portal',30), A('Mirror Portal',60), A('Teleport Portal',60), A('Reverse Portal',85), A('Swing Portal',85), A('Mini Portal',100)
