@@ -12,6 +12,7 @@ import TimeMachine from './pages/TimeMachine.js?v=snagd-list-script-repair-20261
 import Changelog from './pages/Changelog.js?v=global-player-identities-20261204';
 import Account from './pages/Account.js?v=account-image-editor-20261206';
 import Settings from './pages/Settings.js?v=expanded-settings-final-20261208';
+import Dashillion from './pages/Dashillion.js?v=native-dashillion-20261208';
 
 
 export default [
@@ -25,6 +26,7 @@ export default [
     { path: '/changelog', name: 'changelog', component: Changelog },
     { path: '/account', name: 'account', component: Account },
     { path: '/settings', name: 'settings', component: Settings },
+    { path: '/dashillion', name: 'dashillion', component: Dashillion },
     { path: '/leaderboard', name: 'leaderboard', component: Leaderboard },
     { path: '/roulette', component: Roulette },
     { path: '/submit', component: Submit },
