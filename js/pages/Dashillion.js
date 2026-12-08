@@ -116,6 +116,7 @@ export default {
         selectedCategory: 'all',
         archiveDate: '',
         roomCode: '',
+        roomPromptIds: [],
         roomFormat: 'classic',
         roomShareUrl: '',
         roomScores: [],
@@ -128,6 +129,7 @@ export default {
         remainingTime: 30,
         deadline: 0,
         timerInterval: null,
+        clockInterval: null,
         timerSeconds: 30,
         answeredCurrent: false,
         feedback: '',
@@ -360,6 +362,7 @@ export default {
         makeRoomUrl(code) {
             return window.location.origin + window.location.pathname + '#/dashillion?room=' + encodeURIComponent(code);
         },
+        async createRoomWithName() { await this.setPlayerName(); await this.createRoom(); },
         async createRoom() {
             if (this.busy) return;
             this.busy = true; this.error = ''; this.notice = '';
@@ -393,7 +396,7 @@ export default {
         async copyRoomLink() { if (this.roomShareUrl) await this.copyText(this.roomShareUrl, 'Room link copied'); },
         beginRoom() {
             if (!this.roomCode || !this.roomPromptIds?.length) { this.error = 'Create or join a room first.'; return; }
-            this.startGame('versus', this.roomPromptIds, 'versus:' + this.roomCode + ':' + this.participantKey, null, this.roomCode, this.roomFormat === 'blitz' ? 15 : 30);
+            this.startGame('versus', this.roomPromptIds, 'v:' + this.roomCode + ':' + this.participantKey, null, this.roomCode, this.roomFormat === 'blitz' ? 15 : 30);
         },
         async startDaily() {
             if (this.dailyComplete) { this.notice = 'You already completed today\'s ranked Daily Run.'; return; }
@@ -538,6 +541,7 @@ export default {
         },
         submitAnswer() {
             if (this.view !== 'game' || this.answeredCurrent) return;
+            this.suggestion = null;
             const text = String(this.currentInput || '').trim();
             if (!text) { this.feedback = 'Type an answer first, or skip this prompt.'; this.feedbackKind = 'neutral'; return; }
             const result = this.findAnswer(text);
@@ -801,7 +805,7 @@ export default {
                         <div class="dash-versus-form">
                             <label class="dash-field">YOUR NICKNAME<input v-model="nameDraft" maxlength="32" :placeholder="playerName"></label>
                             <label class="dash-field">FORMAT<select v-model="roomFormat"><option value="classic">Classic · 30 seconds</option><option value="blitz">Speed Blitz · 15 seconds</option></select></label>
-                            <button class="dash-primary" type="button" @click="setPlayerName();createRoom" :disabled="busy">CREATE BATTLE ROOM →</button>
+                            <button class="dash-primary" type="button" @click="createRoomWithName" :disabled="busy">CREATE BATTLE ROOM →</button>
                         </div>
                         <div v-if="roomCode" class="dash-room-card">
                             <div class="dash-panel-head"><span class="dash-kicker">BATTLE ROOM</span><strong>{{ roomCode }}</strong></div>
