@@ -662,3 +662,34 @@ body.snalist-high-contrast #app main.dashillion-page :is(.dash-panel, .dash-ques
     .dash-results-actions { grid-template-columns: minmax(0,1fr); }
     .dash-results-actions > button:first-child { grid-column: auto; }
 }
+
+
+/* Timeout recovery: keep retry and continue actions visible and usable. */
+.dash-next-actions {
+    display: flex;
+    align-items: stretch;
+    gap: .65rem;
+    width: 100%;
+    margin-top: .65rem;
+}
+.dash-next-actions .dash-next { flex: 1 1 auto; margin-top: 0; }
+.dash-next-actions .dash-retry {
+    flex: 0 0 auto;
+    min-width: 8.5rem;
+    border: 1px solid var(--dash-cyan);
+    color: var(--dash-cyan);
+    background: rgba(105, 228, 238, .08);
+    border-radius: .65rem;
+    padding: .75rem 1rem;
+    font-weight: 850;
+    letter-spacing: .04em;
+    cursor: pointer;
+}
+.dash-next-actions .dash-retry:hover {
+    color: #08121d;
+    background: var(--dash-cyan);
+}
+@media (max-width: 520px) {
+    .dash-next-actions { flex-direction: column; }
+    .dash-next-actions .dash-retry { min-height: 2.75rem; }
+}
