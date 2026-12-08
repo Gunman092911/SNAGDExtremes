@@ -870,6 +870,13 @@ export default {
             this.notice = 'Guest nickname saved on this device.';
             this.error = '';
         },
+        practiceCategory(categoryId) {
+            if (!this.categories.some(category => category.id === categoryId)) return;
+            this.selectedModeCategory = categoryId;
+            this.activeSection = 'unlimited';
+            this.view = 'home';
+            this.notice = 'Unlimited Practice is filtered to ' + getCategory(categoryId).name + '.';
+        },
         async copyAnswerExplorer() {
             const text = this.explorerRows.map(row => row.name + ' · ' + row.points + ' pts · ' + row.question).join('\n');
             await this.copyText(text, 'Answer list copied');
