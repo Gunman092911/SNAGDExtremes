@@ -29,6 +29,11 @@ export default {
         stickyHeadersDraft: store.stickyHeaders,
         hideAvatarsDraft: store.hideAvatars,
         simplifiedVisualsDraft: store.simplifiedVisuals,
+        cornerRoundnessDraft: store.cornerRoundness, highContrastDraft: store.highContrast,
+        showFlagsDraft: store.showFlags, showPointsDraft: store.showLeaderboardPoints,
+        avatarSizeDraft: store.avatarSize, navDensityDraft: store.navDensity,
+        defaultListCategoryDraft: store.defaultListCategory, rememberFiltersDraft: store.rememberListFilters,
+        showRecordDatesDraft: store.showRecordDates,
         colorPresets: [
             { name: 'Violet', value: '#6654d9' },
             { name: 'Blue', value: '#3978e8' },
@@ -48,6 +53,11 @@ export default {
         this.stickyHeadersDraft = store.stickyHeaders;
         this.hideAvatarsDraft = store.hideAvatars;
         this.simplifiedVisualsDraft = store.simplifiedVisuals;
+        this.cornerRoundnessDraft = store.cornerRoundness; this.highContrastDraft = store.highContrast;
+        this.showFlagsDraft = store.showFlags; this.showPointsDraft = store.showLeaderboardPoints;
+        this.avatarSizeDraft = store.avatarSize; this.navDensityDraft = store.navDensity;
+        this.defaultListCategoryDraft = store.defaultListCategory; this.rememberFiltersDraft = store.rememberListFilters;
+        this.showRecordDatesDraft = store.showRecordDates;
         try {
             const { data, error } = await supabase.auth.getSession();
             if (error) throw error;
@@ -152,6 +162,15 @@ export default {
             this.simplifiedVisualsDraft = Boolean(value);
             store.setSimplifiedVisuals(this.simplifiedVisualsDraft);
         },
+        setCornerRoundness(v) { this.cornerRoundnessDraft=Number(v); store.setCornerRoundness(v); },
+        setHighContrast(v) { this.highContrastDraft=Boolean(v); store.setHighContrast(v); },
+        setShowFlags(v) { this.showFlagsDraft=Boolean(v); store.setShowFlags(v); },
+        setShowPoints(v) { this.showPointsDraft=Boolean(v); store.setShowLeaderboardPoints(v); },
+        setAvatarSize(v) { this.avatarSizeDraft=v; store.setAvatarSize(v); },
+        setNavDensity(v) { this.navDensityDraft=v; store.setNavDensity(v); },
+        setDefaultListCategory(v) { this.defaultListCategoryDraft=v; store.setDefaultListCategory(v); },
+        setRememberFilters(v) { this.rememberFiltersDraft=Boolean(v); store.setRememberListFilters(v); },
+        setShowRecordDates(v) { this.showRecordDatesDraft=Boolean(v); store.setShowRecordDates(v); },
         resetAppearance() {
             store.resetAppearance();
             this.accentDraft = store.accentColor;
@@ -162,7 +181,12 @@ export default {
             this.stickyHeadersDraft = store.stickyHeaders;
             this.hideAvatarsDraft = store.hideAvatars;
             this.simplifiedVisualsDraft = store.simplifiedVisuals;
-            this.message = 'All interface preferences restored to their defaults.';
+            this.cornerRoundnessDraft = store.cornerRoundness; this.highContrastDraft = store.highContrast;
+            this.showFlagsDraft = store.showFlags; this.showPointsDraft = store.showLeaderboardPoints;
+            this.avatarSizeDraft = store.avatarSize; this.navDensityDraft = store.navDensity;
+            this.defaultListCategoryDraft = store.defaultListCategory; this.rememberFiltersDraft = store.rememberListFilters;
+            this.showRecordDatesDraft = store.showRecordDates;
+            this.message = 'All settings restored to their defaults.';
             this.error = '';
         },
     },
@@ -173,7 +197,7 @@ export default {
                     <div>
                         <span class="qol-eyebrow">PERSONALIZE SNALIST</span>
                         <h1>Settings</h1>
-                        <p>Manage your public name and make the site feel like yours. Appearance preferences are saved in this browser.</p>
+                        <p>Manage your public name and make the site feel like yours. Your settings are saved automatically in this browser.</p>
                     </div>
                 </div>
 
@@ -292,9 +316,24 @@ export default {
                     </label>
                 </section>
 
+                <section class="snalist-settings-card">
+                    <div class="snalist-settings-card-heading"><div><span class="qol-eyebrow">PERSONALIZATION</span><h2>More interface options</h2><p>Fine-tune the shape, contrast, navigation, and profile details.</p></div><span class="snalist-settings-icon" aria-hidden="true">✦</span></div>
+                    <div class="snalist-settings-control"><div class="snalist-settings-control-copy"><strong>Corner roundness</strong><small>Adjust cards, buttons, and controls across the site.</small></div><select :value="cornerRoundnessDraft" @change="setCornerRoundness($event.target.value)" aria-label="Corner roundness"><option :value="4">Sharp</option><option :value="8">Rounded</option><option :value="14">Extra rounded</option></select></div>
+                    <label class="snalist-settings-toggle"><span><strong>High contrast</strong><small>Increase border and text contrast for improved readability.</small></span><input type="checkbox" :checked="highContrastDraft" @change="setHighContrast($event.target.checked)"><i aria-hidden="true"></i></label>
+                    <div class="snalist-settings-control"><div class="snalist-settings-control-copy"><strong>Avatar size</strong><small>Change player picture size throughout the site.</small></div><select :value="avatarSizeDraft" @change="setAvatarSize($event.target.value)" aria-label="Avatar size"><option value="small">Small</option><option value="normal">Normal</option><option value="large">Large</option></select></div>
+                    <div class="snalist-settings-control"><div class="snalist-settings-control-copy"><strong>Navigation density</strong><small>Use the normal navigation or a more compact header.</small></div><select :value="navDensityDraft" @change="setNavDensity($event.target.value)" aria-label="Navigation density"><option value="normal">Normal</option><option value="compact">Compact</option></select></div>
+                    <label class="snalist-settings-toggle"><span><strong>Show country flags</strong><small>Display player country flags beside names.</small></span><input type="checkbox" :checked="showFlagsDraft" @change="setShowFlags($event.target.checked)"><i aria-hidden="true"></i></label>
+                    <label class="snalist-settings-toggle"><span><strong>Show leaderboard points</strong><small>Show or hide point totals in the leaderboard.</small></span><input type="checkbox" :checked="showPointsDraft" @change="setShowPoints($event.target.checked)"><i aria-hidden="true"></i></label>
+                    <label class="snalist-settings-toggle"><span><strong>Show record submission dates</strong><small>Hide submission dates in level record tables.</small></span><input type="checkbox" :checked="showRecordDatesDraft" @change="setShowRecordDates($event.target.checked)"><i aria-hidden="true"></i></label>
+                </section>
+                <section class="snalist-settings-card">
+                    <div class="snalist-settings-card-heading"><div><span class="qol-eyebrow">LIST & DATA</span><h2>Browsing preferences</h2><p>Choose how the list opens and whether your filters are remembered.</p></div><span class="snalist-settings-icon" aria-hidden="true">⌕</span></div>
+                    <div class="snalist-settings-control"><div class="snalist-settings-control-copy"><strong>Default list category</strong><small>Choose which placements are shown when opening the list.</small></div><select :value="defaultListCategoryDraft" @change="setDefaultListCategory($event.target.value)" aria-label="Default list category"><option value="all">All placements</option><option value="main">Main · #1–75</option><option value="legacy">Legacy · #76+</option></select></div>
+                    <label class="snalist-settings-toggle"><span><strong>Remember list filters</strong><small>Keep your last placement, ranking, victory, and search filters between visits.</small></span><input type="checkbox" :checked="rememberFiltersDraft" @change="setRememberFilters($event.target.checked)"><i aria-hidden="true"></i></label>
+                </section>
                 <div class="snalist-settings-bottom-actions">
                     <span>Appearance settings are stored locally on this device.</span>
-                    <button type="button" class="qol-button qol-button-subtle" @click="resetAppearance">Reset appearance</button>
+                    <button type="button" class="qol-button qol-button-subtle" @click="resetAppearance">Reset all settings</button>
                 </div>
             </section>
         </main>
