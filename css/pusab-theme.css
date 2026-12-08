@@ -268,3 +268,152 @@
 #app main.qol-page .qol-section-heading h2 {
     font-family: var(--snalist-font-display);
 }
+
+
+/* PUSAB across the whole interface, including controls and table content. */
+html,
+body,
+#app,
+#app *,
+#app *::before,
+#app *::after {
+    font-family: "Pusab", sans-serif !important;
+    font-weight: 400 !important;
+    font-synthesis: none;
+}
+
+/* PUSAB has a chunky display shape; this hierarchy keeps it from feeling crowded. */
+#app {
+    letter-spacing: 0;
+}
+
+#app p,
+#app li,
+#app label,
+#app input,
+#app select,
+#app textarea,
+#app table,
+#app td,
+#app th,
+#app small,
+#app time,
+#app code,
+#app pre {
+    line-height: 1.45;
+}
+
+#app input,
+#app select,
+#app textarea {
+    font-family: "Pusab", sans-serif !important;
+}
+
+/* Keep the brand anchored at the true left edge of the desktop header. */
+#app > header {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: clamp(.55rem, 1.25vw, 1.1rem);
+    min-height: 4.5rem;
+    padding: .45rem clamp(.8rem, 1.8vw, 1.6rem);
+}
+
+#app > header > .logo {
+    grid-column: 1;
+    justify-self: start;
+    align-self: center;
+    min-width: 0;
+    margin: 0;
+}
+
+#app > header > .logo h2 {
+    margin: 0;
+    font-size: clamp(1.12rem, 1.55vw, 1.42rem);
+    line-height: 1.15;
+    letter-spacing: 0;
+    white-space: nowrap;
+}
+
+#app > header > .nav {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    gap: clamp(.08rem, .35vw, .3rem);
+}
+
+#app > header > .nav .nav__tab {
+    min-height: 3rem;
+    padding: 0 clamp(.42rem, .72vw, .72rem);
+    font-size: clamp(.66rem, .78vw, .78rem);
+    line-height: 1.25;
+    white-space: nowrap;
+}
+
+#app > header > .header-actions {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: end;
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    min-width: max-content;
+}
+
+#app > header > .header-actions button {
+    line-height: 1.2;
+}
+
+@media (max-width: 1040px) {
+    #app > header {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: .35rem .7rem;
+        padding: .55rem .9rem;
+    }
+    #app > header > .logo {
+        grid-column: 1;
+        grid-row: 1;
+    }
+    #app > header > .nav {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        width: 100%;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: .1rem .2rem;
+    }
+    #app > header > .header-actions {
+        grid-column: 2;
+        grid-row: 1;
+    }
+}
+
+@media (max-width: 600px) {
+    #app > header {
+        padding: .5rem .7rem;
+        row-gap: .25rem;
+    }
+    #app > header > .nav {
+        justify-content: flex-start;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+        padding: 0 0 .12rem;
+    }
+    #app > header > .nav::-webkit-scrollbar {
+        display: none;
+    }
+    #app > header > .nav .nav__tab {
+        flex: 0 0 auto;
+        min-height: 2.45rem;
+        padding-inline: .55rem;
+        font-size: .68rem;
+    }
+    #app > header > .logo h2 {
+        font-size: 1.08rem;
+    }
+}
