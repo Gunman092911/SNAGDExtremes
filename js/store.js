@@ -38,6 +38,9 @@ export const store = Vue.reactive({
     accentColor: storedAccent(),
     compactMode: storedBoolean('snalist-compact-mode', false),
     reduceMotion: storedBoolean('snalist-reduce-motion', false),
+    currentUserAvatar: '',
+    currentUserDisplayName: 'Guest',
+    currentUserSignedIn: false,
     staff: false,
     get themeStyle() {
         return {
