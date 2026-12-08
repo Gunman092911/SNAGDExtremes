@@ -419,8 +419,17 @@ export default {
             if (day === this.dailyDate) { await this.startDaily(); return; }
             this.archiveDate = day;
             const key = 'archive:' + day;
-            const done = localResults().some(run => run.challenge_key === key && run.participant_key === this.participantKey);
-            if (done) { this.notice = 'You already replayed this archived day on this device.'; return; }
+            let done = localResults().some(run => run.challenge_key === key && run.participant_key === this.participantKey);
+            if (this.user) {
+                const { data } = await supabase.from('snagd_dashillion_runs').select('id')
+                    .eq('user_id', this.user.id).eq('challenge_key', key).limit(1);
+                if (data?.length) done = true;
+            } else {
+                const { data } = await supabase.from('snagd_dashillion_runs').select('id')
+                    .eq('participant_key', this.participantKey).eq('challenge_key', key).limit(1);
+                if (data?.length) done = true;
+            }
+            if (done) { this.notice = 'You already replayed this archived day.'; return; }
             const saved = await this.loadSavedProgress(key);
             if (saved) { this.restoreProgress(saved); return; }
             this.startGame('archive', dailyQuestions(day), key);
