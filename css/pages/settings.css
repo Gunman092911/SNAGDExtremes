@@ -361,3 +361,12 @@ header .nav .nav__tab.router-link-active::after { background: var(--color-primar
     .snalist-settings-bottom-actions { align-items: stretch; flex-direction: column; }
     .snalist-settings-bottom-actions .qol-button { width: 100%; }
 }
+
+.snalist-settings-control select {
+    min-width: 9rem; min-height: 2.45rem; padding: .45rem .7rem;
+    border: 1px solid var(--snagd-control-border); border-radius: .65rem;
+    background: var(--snagd-control-bg); color: var(--color-on-background);
+    font: inherit; font-size: .78rem; font-weight: 650;
+}
+.snalist-settings-control select:focus-visible,
+.snalist-settings-username-row input:focus-visible { outline: 3px solid var(--snagd-focus-ring); outline-offset: 2px; }
