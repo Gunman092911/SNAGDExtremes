@@ -179,7 +179,7 @@ const BASE_QUESTIONS = [
         A('Geode',10), A('Mega Hack',10), A('BetterEdit',15), A('QOLMod',30), A('FPS Bypass',30), A('Click Between Frames',60,'cbf'), A('Auto Nong',60), A('Icon Hack',85), A('GDHM',85), A('GDShare',100)
     ]},
     { id:'cm-memes', category:'community', prompt:'Name a meme or phrase from the Geometry Dash community.', answers:[
-        A('Congregation',10), A('WHAT',10), A('Limbo Keys',15), A('Fire in the hole',30), A('Loss',30), A('Ispy',60), A('The Rock',60), A('Among Us',85), A('Sakupen circles',85), A('check steam',100)
+        A('Congregation',10), A('WHAT',10), A('Limbo Keys',15), A('Fire in the Hole',30), A('Loss',30), A('iSpy',60,'Ispy'), A('The Rock',60), A('Among Us',85), A('Sakupen Circles',85), A('Check Steam',100)
     ]},
     { id:'cm-slang', category:'community', prompt:'Name a term that Geometry Dash players commonly use.', answers:[
         A('GG',10,'good game'), A('Noclip',10), A('Fluke',15), A('Choke',30), A('CPS',30), A('Nerve Control',60), A('First Victor',60), A('Frame Perfect',85), A('TAS',85), A('Click Between Frames',100,'cbf')
@@ -524,7 +524,7 @@ function extraAnswers(bankName, offset, seed) {
         seen.add(key);
         return true;
     });
-    const count = Math.min(32, uniquePool.length);
+    const count = Math.min(36, uniquePool.length);
     const selected = Array.from({ length: count }, (_, index) => uniquePool[(offset + index) % uniquePool.length]);
     return selected.map((name, index) => A(name, EXTRA_TIER_PATTERN[(index * 5 + seed) % EXTRA_TIER_PATTERN.length], ...(EXTRA_ALIASES[name] || [])));
 }
@@ -540,7 +540,7 @@ const EXTRA_ALIASES = {
     'Thinking Space II':['TS2','Thinking Space 2'],
     'Abyss of Darkness':['AOD'],
     'Theory of Everything 2':['ToE2','ToE 2'],
-    'Cant Let Go':["Can't Let Go",'CLG'],
+    "Can't Let Go":["Can't Let Go",'CLG'],
     'Back on Track':['BOT'],
     'EricVanWilderman':['EVW'],
     'Click Between Frames':['CBF'],
