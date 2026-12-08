@@ -375,3 +375,12 @@ body.snalist-hide-avatars #app main.dashillion-page .dash-person > span { displa
 body.snalist-high-contrast #app main.dashillion-page :is(.dash-panel, .dash-question-panel, .dash-mode-tabs, .dash-resume-banner, .dash-breakdown) { border-width:2px; }
 #app main.dashillion-page .dash-leaderboard li img,
 #app main.dashillion-page .dash-person img { transform:scale(var(--snalist-avatar-scale, 1)); }
+
+
+#app main.dashillion-page :is(.dash-hero, .dash-panel, .dash-question-panel, .dash-results-hero, .dash-bottom-info, .dash-mode-tabs, .dash-resume-banner, .dash-breakdown) {
+    border-radius: var(--snalist-corner-radius, .9rem);
+}
+#app main.dashillion-page :is(.dash-primary, .dash-secondary, .dash-mode-tabs button, .dash-game-actions button, .dash-explorer-controls button, .dash-explorer-row > button, .dash-top-actions button) {
+    border-radius: var(--snalist-corner-radius, .62rem);
+}
+#app main.dashillion-page :is(input, select) { border-radius: var(--snalist-corner-radius, .55rem); }
