@@ -8,6 +8,7 @@ import { countryFlagUrl, countryName } from "../countries.js?v=country-ownership
 import Spinner from "../components/Spinner.js";
 import LevelAuthors from "../components/List/LevelAuthors.js?v=global-player-identities-20261204";
 
+const readStoredFilters = () => { if (!store.rememberListFilters) return {}; try { const v = JSON.parse(localStorage.getItem('snalist-list-filters') || '{}'); return v && typeof v === 'object' ? v : {}; } catch { return {}; } };
 const readStoredArray = key => {
     try {
         const value = JSON.parse(localStorage.getItem(key) || '[]');
@@ -401,11 +402,11 @@ export default {
         editors: [],
         loading: true,
         selected: 0,
-        searchQuery: '',
+        searchQuery: readStoredFilters().searchQuery || '',
         showAdvancedFilters: false,
-        placementFilter: 'all',
-        rankingFilter: 'all',
-        victoryFilter: 'all',
+        placementFilter: readStoredFilters().placementFilter || store.defaultListCategory || 'all',
+        rankingFilter: readStoredFilters().rankingFilter || 'all',
+        victoryFilter: readStoredFilters().victoryFilter || 'all',
         recordSearch: '',
         recordFilter: 'all',
         recentChanges: [],
@@ -432,6 +433,10 @@ export default {
         store
     }),
     watch: {
+        placementFilter() { this.persistListFilters(); },
+        rankingFilter() { this.persistListFilters(); },
+        victoryFilter() { this.persistListFilters(); },
+        searchQuery() { this.persistListFilters(); },
         visibleList(items) {
             if (items.length && !items.some(item => item.index === this.selected)) this.setSelected(items[0].index);
         },
@@ -599,6 +604,7 @@ export default {
     },
     methods: {
         countryFlagUrl, countryName,
+        persistListFilters() { if (!store.rememberListFilters) { localStorage.removeItem('snalist-list-filters'); return; } try { localStorage.setItem('snalist-list-filters', JSON.stringify({ placementFilter: this.placementFilter, rankingFilter: this.rankingFilter, victoryFilter: this.victoryFilter, searchQuery: this.searchQuery })); } catch (error) { console.warn('Could not save list filters:', error); } },
         async refreshAredlRanks() {
             try {
                 const response = await fetch('https://api.aredl.net/v2/api/aredl/levels', {
