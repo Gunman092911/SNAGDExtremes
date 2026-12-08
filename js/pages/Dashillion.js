@@ -121,6 +121,7 @@ export default {
         roomShareUrl: '',
         roomScores: [],
         roomSubscription: null,
+        dailyLeaderboardChannel: null,
         runPromptIds: [],
         questionIndex: 0,
         currentInput: '',
@@ -243,6 +244,7 @@ export default {
             await this.loadDailyStatus();
             await this.findResumeProgress();
             await this.loadDailyLeaderboard();
+            this.watchDailyLeaderboard();
             const room = String(this.$route.query.room || '').toUpperCase();
             if (room) {
                 this.activeSection = 'versus';
@@ -264,6 +266,7 @@ export default {
         this.stopMusic();
         if (this.clockInterval) clearInterval(this.clockInterval);
         if (this.roomSubscription) supabase.removeChannel(this.roomSubscription);
+        if (this.dailyLeaderboardChannel) supabase.removeChannel(this.dailyLeaderboardChannel);
     },
     methods: {
         onGameKeydown(event) {
@@ -289,6 +292,17 @@ export default {
         stopTimer() {
             if (this.timerInterval) clearInterval(this.timerInterval);
             this.timerInterval = null;
+        },
+        watchDailyLeaderboard() {
+            if (this.dailyLeaderboardChannel) supabase.removeChannel(this.dailyLeaderboardChannel);
+            this.dailyLeaderboardChannel = supabase.channel('dashillion-global-leaderboard')
+                .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'snagd_dashillion_runs' }, payload => {
+                    const row = payload?.new;
+                    if (row?.challenge_key === 'daily:' + this.dailyDate || this.leaderboardScope === 'all-time') {
+                        this.loadDailyLeaderboard(this.leaderboardScope);
+                    }
+                })
+                .subscribe();
         },
         async loadDailyStatus() {
             const key = 'daily:' + this.dailyDate;
@@ -478,6 +492,12 @@ export default {
             if (!this.savedChallengeKey) return;
             const saved = await this.loadSavedProgress(this.savedChallengeKey);
             if (!saved) { this.savedProgressAvailable = false; this.savedChallengeKey = ''; this.notice = 'That saved run is no longer available.'; return; }
+            if (saved.mode === 'versus') {
+                const savedRoom = String(saved.challengeKey || '').split(':')[1] || '';
+                if (!savedRoom) { this.error = 'That saved battle run is missing its room code.'; return; }
+                if (this.roomCode !== savedRoom) await this.joinRoom(savedRoom);
+                if (this.error) return;
+            }
             this.restoreProgress(saved);
         },
         async loadSavedProgress(key) {
