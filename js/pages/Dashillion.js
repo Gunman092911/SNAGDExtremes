@@ -489,6 +489,7 @@ export default {
             this.savedChallengeKey = saved ? key : '';
         },
         async resumeLastRun() {
+            this.error = '';
             if (!this.savedChallengeKey) return;
             const saved = await this.loadSavedProgress(this.savedChallengeKey);
             if (!saved) { this.savedProgressAvailable = false; this.savedChallengeKey = ''; this.notice = 'That saved run is no longer available.'; return; }
@@ -750,6 +751,21 @@ export default {
         async shareResult() {
             await this.copyText(this.resultText(), 'Result copied');
         },
+        async shareBeatChallenge() {
+            const url = window.location.origin + window.location.pathname + '#/dashillion?beat=' + this.scoreTotal;
+            await this.copyText(url, 'Beat-my-score link copied');
+        },
+        shareToX() {
+            const url = window.location.origin + window.location.pathname + '#/dashillion';
+            const text = this.resultText() + '\n' + url;
+            window.open('https://twitter.com/intent/tweet?text=' + encodeURIComponent(text), '_blank', 'noopener,noreferrer');
+        },
+        shareToReddit() {
+            const url = window.location.origin + window.location.pathname + '#/dashillion';
+            const title = 'I scored ' + this.scoreTotal + '/700 in SNALIST Dashillion';
+            window.open('https://www.reddit.com/submit?title=' + encodeURIComponent(title) + '&url=' + encodeURIComponent(url), '_blank', 'noopener,noreferrer');
+        },
+
         async restartRun() {
             if (this.mode === 'daily') { this.dailyComplete = false; await this.loadDailyStatus(); if (this.dailyComplete) { this.notice = 'Daily Run is already complete. Try Unlimited or a Pack.'; this.view = 'home'; return; } return this.startDaily(); }
             if (this.mode === 'pack') return this.startPack(this.packs.find(p => p.id === this.packId) || this.selectedPack);
