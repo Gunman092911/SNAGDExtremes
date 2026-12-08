@@ -343,3 +343,12 @@
 .dashillion-page:not(.dark) .dash-feedback.wrong { color:#b63d4a; }
 .dashillion-page:not(.dark) .dash-feedback.suggestion { color:#906409; }
 .dash-beat-target { margin:1rem 0 0; padding:.7rem 1rem; border:1px solid rgba(105,228,238,.25); border-radius:.6rem; background:rgba(105,228,238,.08); color:var(--dash-cyan); font-size:.68rem; font-weight:900; letter-spacing:.08em; text-align:center; }
+
+
+.dash-board-actions { display:flex; align-items:center; flex-wrap:wrap; gap:.28rem; }
+.dash-board-actions button.active { border-color:rgba(105,228,238,.48); background:rgba(105,228,238,.1); color:var(--dash-cyan); }
+.dash-board-actions button { padding:.48rem .58rem; font-size:.55rem; }
+@media (max-width:580px) {
+    .dash-panel-head { flex-wrap:wrap; }
+    .dash-board-actions { justify-content:flex-start; }
+}
