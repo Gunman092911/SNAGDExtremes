@@ -1,6 +1,6 @@
 import { supabase } from '../supabase.js?v=supabase-singleton-20261205';
 import { store } from '../store.js?v=expanded-preferences-final-20261208';
-import { QUESTIONS, TIERS, CATEGORIES, PACKS, getQuestion, getCategory, getPackQuestions } from '../dashillion/questions.js?v=curated-bank-current-20261208';
+import { QUESTIONS, TIERS, CATEGORIES, PACKS, getQuestion, getCategory, getPackQuestions } from '../dashillion/questions.js?v=curated-bank-final-20261208';
 
 const GUEST_KEY = 'snalist-dashillion-guest';
 const LOCAL_PROGRESS_PREFIX = 'snalist-dashillion-progress:';
