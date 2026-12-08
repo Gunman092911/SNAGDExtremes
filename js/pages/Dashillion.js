@@ -1,6 +1,6 @@
 import { supabase } from '../supabase.js?v=supabase-singleton-20261205';
 import { store } from '../store.js?v=expanded-preferences-final-20261208';
-import { QUESTIONS, TIERS, CATEGORIES, PACKS, getQuestion, getCategory, getPackQuestions } from '../dashillion/questions.js?v=curated-bank-final-20261208';
+import { QUESTIONS, TIERS, CATEGORIES, PACKS, getQuestion, getCategory, getPackQuestions } from '../dashillion/questions.js?v=expanded-bank-20261208';
 
 const GUEST_KEY = 'snalist-dashillion-guest';
 const LOCAL_PROGRESS_PREFIX = 'snalist-dashillion-progress:';
@@ -74,6 +74,17 @@ function dailyQuestions(day) {
     const extra = extraPool[Math.floor(rng() * extraPool.length)];
     return shuffleSeeded([...picks, extra?.id].filter(Boolean), 'daily-order:' + day).slice(0, 7);
 }
+
+function randomizedQuestions(pool, seed) {
+    const groups = CATEGORIES.map(category => pool.filter(question => question.category === category.id)).filter(group => group.length);
+    const rng = seededRandom('snalist-personal-run:' + seed);
+    const picked = groups.map(group => group[Math.floor(rng() * group.length)]?.id).filter(Boolean);
+    const remaining = pool.filter(question => !picked.includes(question.id));
+    const extras = shuffleSeeded(remaining.map(question => question.id), 'snalist-personal-extra:' + seed)
+        .slice(0, Math.max(0, 7 - picked.length));
+    return shuffleSeeded([...picked, ...extras], 'snalist-personal-order:' + seed).slice(0, 7);
+}
+
 function archiveDates() {
     const today = activeDailyDate();
     const base = new Date(today + 'T03:00:00.000Z');
@@ -524,7 +535,7 @@ export default {
         startUnlimited() {
             let pool = QUESTIONS;
             if (this.selectedModeCategory !== 'all') pool = pool.filter(q => q.category === this.selectedModeCategory);
-            const ids = shuffleSeeded(pool.map(q => q.id), uuid()).slice(0, 7);
+            const ids = randomizedQuestions(pool, this.participantKey + ':' + uuid());
             this.startGame('unlimited', ids, 'unlimited:' + Date.now());
         },
         startPack(pack) {
