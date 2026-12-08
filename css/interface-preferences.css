@@ -367,3 +367,8 @@ body.snalist-hide-record-dates #app main.page-list .interactive-records tbody tr
 #app main .player-avatar img,
 #app main .snagd-player-identity-avatar img,
 #app main .leaderboard-player-identity-cell img { transform: scale(var(--snalist-avatar-scale)); transform-origin: center; }
+
+/* Roundness preference applies consistently to interactive surfaces. */
+#app main :is(button, input:not([type="checkbox"]):not([type="radio"]):not([type="color"]), select, textarea, .submission-card, .admin-stat-card, .qol-card, .qol-button, .qol-inline-button) {
+    border-radius: var(--snalist-corner-radius);
+}
