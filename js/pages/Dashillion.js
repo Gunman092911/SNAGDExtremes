@@ -436,16 +436,16 @@ export default {
         },
         async joinRoom(code) {
             this.error = '';
-            const { data, error } = await supabase.from('snagd_dashillion_rooms')
-                .select('room_code,prompt_ids,format,expires_at').eq('room_code', code).maybeSingle();
-            if (error || !data || new Date(data.expires_at).getTime() <= Date.now()) {
+            const { data, error } = await supabase.rpc('snagd_dashillion_get_room', { p_room_code: code });
+            const room = Array.isArray(data) ? data[0] : data;
+            if (error || !room || new Date(room.expires_at).getTime() <= Date.now()) {
                 this.error = 'That battle room does not exist or has expired.';
                 this.view = 'home';
                 return;
             }
-            this.roomCode = data.room_code;
-            this.roomFormat = data.format;
-            this.roomPromptIds = data.prompt_ids;
+            this.roomCode = room.room_code;
+            this.roomFormat = room.format;
+            this.roomPromptIds = room.prompt_ids;
             this.roomShareUrl = this.makeRoomUrl(code);
             await this.watchRoom(code);
             this.view = 'home';
