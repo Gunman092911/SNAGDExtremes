@@ -1723,3 +1723,22 @@ header .header-profile-trigger:focus-visible {
     .header-profile-dropdown { animation: none; }
     .header-profile-avatar, .header-profile-chevron, .header-profile-link { transition: none; }
 }
+
+
+/* Linked player accounts own their public leaderboard identity. */
+.admin-leaderboard-name-account-lock {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 12px 14px;
+    border: 1px solid var(--border-color, rgba(128,128,128,.28));
+    border-radius: 10px;
+    background: var(--surface-muted, rgba(128,128,128,.08));
+}
+.admin-leaderboard-name-account-lock strong {
+    font-size: .88rem;
+}
+.admin-leaderboard-name-account-lock small {
+    color: var(--text-muted, #777);
+    line-height: 1.45;
+}
