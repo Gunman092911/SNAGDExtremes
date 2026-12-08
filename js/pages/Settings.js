@@ -24,6 +24,11 @@ export default {
         accentDraft: store.accentColor,
         compactDraft: store.compactMode,
         reduceMotionDraft: store.reduceMotion,
+        fontScaleDraft: store.fontScale,
+        wideLayoutDraft: store.wideLayout,
+        stickyHeadersDraft: store.stickyHeaders,
+        hideAvatarsDraft: store.hideAvatars,
+        simplifiedVisualsDraft: store.simplifiedVisuals,
         colorPresets: [
             { name: 'Violet', value: '#6654d9' },
             { name: 'Blue', value: '#3978e8' },
@@ -38,6 +43,11 @@ export default {
         this.accentDraft = store.accentColor;
         this.compactDraft = store.compactMode;
         this.reduceMotionDraft = store.reduceMotion;
+        this.fontScaleDraft = store.fontScale;
+        this.wideLayoutDraft = store.wideLayout;
+        this.stickyHeadersDraft = store.stickyHeaders;
+        this.hideAvatarsDraft = store.hideAvatars;
+        this.simplifiedVisualsDraft = store.simplifiedVisuals;
         try {
             const { data, error } = await supabase.auth.getSession();
             if (error) throw error;
@@ -122,12 +132,37 @@ export default {
             this.reduceMotionDraft = Boolean(value);
             store.setReduceMotion(this.reduceMotionDraft);
         },
+        setFontScale(value) {
+            this.fontScaleDraft = Number(value);
+            store.setFontScale(this.fontScaleDraft);
+        },
+        setWideLayout(value) {
+            this.wideLayoutDraft = Boolean(value);
+            store.setWideLayout(this.wideLayoutDraft);
+        },
+        setStickyHeaders(value) {
+            this.stickyHeadersDraft = Boolean(value);
+            store.setStickyHeaders(this.stickyHeadersDraft);
+        },
+        setHideAvatars(value) {
+            this.hideAvatarsDraft = Boolean(value);
+            store.setHideAvatars(this.hideAvatarsDraft);
+        },
+        setSimplifiedVisuals(value) {
+            this.simplifiedVisualsDraft = Boolean(value);
+            store.setSimplifiedVisuals(this.simplifiedVisualsDraft);
+        },
         resetAppearance() {
             store.resetAppearance();
             this.accentDraft = store.accentColor;
             this.compactDraft = store.compactMode;
             this.reduceMotionDraft = store.reduceMotion;
-            this.message = 'Appearance settings restored to their defaults.';
+            this.fontScaleDraft = store.fontScale;
+            this.wideLayoutDraft = store.wideLayout;
+            this.stickyHeadersDraft = store.stickyHeaders;
+            this.hideAvatarsDraft = store.hideAvatars;
+            this.simplifiedVisualsDraft = store.simplifiedVisuals;
+            this.message = 'All interface preferences restored to their defaults.';
             this.error = '';
         },
     },
@@ -214,17 +249,45 @@ export default {
 
                 <section class="snalist-settings-card">
                     <div class="snalist-settings-card-heading">
-                        <div><span class="qol-eyebrow">PREFERENCES</span><h2>Interface</h2><p>Fine-tune spacing and motion across the website.</p></div>
+                        <div><span class="qol-eyebrow">PREFERENCES</span><h2>Interface</h2><p>Control density, readability, tables, and visual details across every tab.</p></div>
                         <span class="snalist-settings-icon" aria-hidden="true">☷</span>
                     </div>
                     <label class="snalist-settings-toggle">
-                        <span><strong>Compact layout</strong><small>Reduce padding in tables and record rows to fit more on screen.</small></span>
+                        <span><strong>Compact layout</strong><small>Tighten page margins, cards, controls, list rows, tables, and panels across every tab.</small></span>
                         <input type="checkbox" :checked="compactDraft" @change="setCompact($event.target.checked)">
                         <i aria-hidden="true"></i>
                     </label>
                     <label class="snalist-settings-toggle">
                         <span><strong>Reduce animations</strong><small>Turn off most movement and transitions throughout SNALIST.</small></span>
                         <input type="checkbox" :checked="reduceMotionDraft" @change="setReducedMotion($event.target.checked)">
+                        <i aria-hidden="true"></i>
+                    </label>
+                    <div class="snalist-settings-control snalist-settings-font-control">
+                        <div class="snalist-settings-control-copy"><strong>Text size</strong><small>Scale the site's text and spacing together for easier reading.</small></div>
+                        <select :value="fontScaleDraft" @change="setFontScale($event.target.value)" aria-label="Website text size">
+                            <option :value="90">Small</option>
+                            <option :value="100">Default</option>
+                            <option :value="110">Large</option>
+                        </select>
+                    </div>
+                    <label class="snalist-settings-toggle">
+                        <span><strong>Full-width content</strong><small>Use more of the available screen width on profiles, records, and staff tools.</small></span>
+                        <input type="checkbox" :checked="wideLayoutDraft" @change="setWideLayout($event.target.checked)">
+                        <i aria-hidden="true"></i>
+                    </label>
+                    <label class="snalist-settings-toggle">
+                        <span><strong>Sticky table headers</strong><small>Keep column names visible while scrolling long tables.</small></span>
+                        <input type="checkbox" :checked="stickyHeadersDraft" @change="setStickyHeaders($event.target.checked)">
+                        <i aria-hidden="true"></i>
+                    </label>
+                    <label class="snalist-settings-toggle">
+                        <span><strong>Hide profile pictures</strong><small>Hide player avatars throughout SNALIST to make dense lists easier to scan.</small></span>
+                        <input type="checkbox" :checked="hideAvatarsDraft" @change="setHideAvatars($event.target.checked)">
+                        <i aria-hidden="true"></i>
+                    </label>
+                    <label class="snalist-settings-toggle">
+                        <span><strong>Simplified visuals</strong><small>Remove decorative shadows and background effects while keeping the normal layout and colors.</small></span>
+                        <input type="checkbox" :checked="simplifiedVisualsDraft" @change="setSimplifiedVisuals($event.target.checked)">
                         <i aria-hidden="true"></i>
                     </label>
                 </section>
