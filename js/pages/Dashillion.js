@@ -256,6 +256,7 @@ export default {
     },
     beforeUnmount() {
         this.stopTimer();
+        this.stopMusic();
         if (this.clockInterval) clearInterval(this.clockInterval);
         if (this.roomSubscription) supabase.removeChannel(this.roomSubscription);
     },
@@ -372,12 +373,12 @@ export default {
             return window.location.origin + window.location.pathname + '#/dashillion?room=' + encodeURIComponent(code);
         },
         async createRoomWithName() { await this.setPlayerName(); await this.createRoom(); },
-        async createRoom() {
+        async createRoom(promptOverride = null) {
             if (this.busy) return;
             this.busy = true; this.error = ''; this.notice = '';
             try {
                 const code = Array.from({ length: 6 }, () => LETTERS[Math.floor(Math.random() * LETTERS.length)]).join('');
-                const promptIds = shuffleSeeded(QUESTIONS.map(q => q.id), 'versus:' + code).slice(0, 7);
+                const promptIds = Array.isArray(promptOverride) && promptOverride.length === 7 ? [...promptOverride] : shuffleSeeded(QUESTIONS.map(q => q.id), 'versus:' + code).slice(0, 7);
                 const expires = new Date(Date.now() + 14 * 86400000).toISOString();
                 const { error } = await supabase.from('snagd_dashillion_rooms').insert({
                     room_code: code, prompt_ids: promptIds, format: this.roomFormat,
@@ -694,6 +695,84 @@ export default {
             return this.startUnlimited();
         },
         toggleSound() { this.soundEnabled = !this.soundEnabled; if (this.soundEnabled) this.playTone(540, 0.09); },
+        stopMusic() {
+            for (const oscillator of this.musicOscillators || []) { try { oscillator.stop(); } catch {} }
+            this.musicOscillators = [];
+            if (this.musicContext) { try { this.musicContext.close(); } catch {} }
+            this.musicContext = null;
+            this.musicEnabled = false;
+        },
+        toggleMusic() {
+            if (this.musicEnabled) { this.stopMusic(); return; }
+            try {
+                const Context = window.AudioContext || window.webkitAudioContext;
+                if (!Context) { this.notice = 'Background audio is unavailable in this browser.'; return; }
+                const context = new Context();
+                const master = context.createGain();
+                master.gain.value = 0.018;
+                master.connect(context.destination);
+                const oscillators = [];
+                [110, 164.81, 220].forEach((frequency, index) => {
+                    const oscillator = context.createOscillator();
+                    const volume = context.createGain();
+                    oscillator.type = index === 1 ? 'triangle' : 'sine';
+                    oscillator.frequency.value = frequency;
+                    volume.gain.value = [0.85, 0.32, 0.18][index];
+                    oscillator.connect(volume); volume.connect(master); oscillator.start();
+                    oscillators.push(oscillator);
+                });
+                this.musicContext = context;
+                this.musicOscillators = oscillators;
+                this.musicEnabled = true;
+            } catch (error) { this.notice = 'Could not start background audio.'; }
+        },
+        async oneClickDuel() {
+            this.view = 'home'; this.activeSection = 'versus'; this.roomFormat = 'classic';
+            await this.createRoom(this.runPromptIds);
+            if (this.roomCode && this.roomShareUrl) await this.copyRoomLink();
+        },
+        packBest(packId) {
+            const rows = [...localResults(), ...(this.history || [])];
+            const scores = rows.filter(row => row.mode === 'pack' && row.pack_id === packId).map(row => Number(row.score) || 0);
+            return scores.length ? Math.max(...scores) : null;
+        },
+        saveScoreCard() {
+            try {
+                const canvas = document.createElement('canvas'); canvas.width = 1200; canvas.height = 630;
+                const ctx = canvas.getContext('2d');
+                const bg = ctx.createLinearGradient(0, 0, 1200, 630);
+                bg.addColorStop(0, '#11182e'); bg.addColorStop(.58, '#192542'); bg.addColorStop(1, '#172d3a');
+                ctx.fillStyle = bg; ctx.fillRect(0, 0, 1200, 630);
+                ctx.fillStyle = 'rgba(105,228,238,.10)'; ctx.beginPath(); ctx.arc(1000, 70, 250, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#69e4ee'; ctx.font = 'bold 24px Arial'; ctx.fillText('SNALIST  /  DASHILLION', 72, 76);
+                ctx.fillStyle = '#aab7d0'; ctx.font = 'bold 18px Arial'; ctx.fillText(this.modeTitle.toUpperCase() + '  ·  ' + (this.playerName || 'GD PLAYER'), 74, 117);
+                ctx.fillStyle = '#f4d56a'; ctx.font = '900 116px Arial'; ctx.fillText(String(this.scoreTotal), 70, 280);
+                ctx.fillStyle = '#aab7d0'; ctx.font = 'bold 32px Arial'; ctx.fillText('/ 700 POINTS', 365, 276);
+                ctx.fillStyle = '#69e4ee'; ctx.font = 'bold 28px Arial'; ctx.fillText((this.scoreTotal * 10).toLocaleString() + ' METERS JUMPED', 76, 338);
+                ctx.fillStyle = '#24344f'; ctx.fillRect(76, 380, 1048, 18);
+                const bar = ctx.createLinearGradient(76, 0, 1124, 0); bar.addColorStop(0, '#9275ff'); bar.addColorStop(.55, '#69e4ee'); bar.addColorStop(1, '#f4d56a');
+                ctx.fillStyle = bar; ctx.fillRect(76, 380, 1048 * this.scoreTotal / 700, 18);
+                const colors = {10:'#9ba5b8',15:'#62a5df',30:'#52bd83',60:'#bd79e8',85:'#ed9c48',100:'#f1d05b'};
+                this.answers.forEach((answer, index) => {
+                    const x = 76 + index * 150;
+                    ctx.fillStyle = answer?.points ? colors[answer.points] : '#59657c';
+                    ctx.fillRect(x, 445, 124, 70);
+                    ctx.fillStyle = '#101827'; ctx.font = 'bold 32px Arial';
+                    ctx.fillText(answer?.points ? String(answer.points) : 'PASS', x + 16, 490);
+                    ctx.fillStyle = '#dce5f6'; ctx.font = 'bold 13px Arial';
+                    ctx.fillText('ROUND ' + (index + 1), x + 5, 540);
+                });
+                ctx.fillStyle = '#8897b2'; ctx.font = '16px Arial';
+                ctx.fillText('Independent SNALIST fan-made trivia mode · Not affiliated with RobTop Games or Dashillion', 76, 592);
+                canvas.toBlob(blob => {
+                    if (!blob) { this.error = 'Could not generate the score card.'; return; }
+                    const url = URL.createObjectURL(blob);
+                    const link = document.createElement('a');
+                    link.href = url; link.download = 'snalist-dashillion-score.png'; link.click();
+                    setTimeout(() => URL.revokeObjectURL(url), 1000);
+                }, 'image/png');
+            } catch (error) { this.error = 'Could not generate the score card.'; }
+        },
         async toggleFullscreen() {
             try {
                 if (!document.fullscreenElement) { await document.documentElement.requestFullscreen(); this.fullscreen = true; }
