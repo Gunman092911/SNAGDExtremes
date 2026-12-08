@@ -202,7 +202,7 @@ export default {
                     rows.push({ ...answer, questionId: question.id, question: question.prompt, category: getCategory(question.category) });
                 }
             }
-            return rows.slice(0, 120);
+            return rows;
         },
         activeDailyIds() { return new Set(dailyQuestions(this.dailyDate)); },
         tierBreakdown() { return TIERS.map(tier => ({ ...tier, count: this.answers.filter(a => a?.points === tier.points).length })); },
