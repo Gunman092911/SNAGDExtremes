@@ -700,19 +700,20 @@ export default {
             }
             this.answeredCurrent = true;
             this.stopTimer();
-            const tier = TIERS.find(item => item.points === answer.points) || TIERS[0];
+            const points = this.communityPointsFor(this.currentQuestion.id, answer);
+            const tier = TIERS.find(item => item.points === points) || TIERS[0];
             this.answers[this.questionIndex] = {
-                questionId:this.currentQuestion.id, answer:answer.name, points:answer.points,
+                questionId:this.currentQuestion.id, answer:answer.name, points,
                 tier:tier.name, resolved:true, skipped:false, elapsed:Math.max(0, this.timerSeconds - this.remainingTime),
             };
-            this.scoreTotal += answer.points;
+            this.scoreTotal += points;
             this.usedAnswers.push(key);
-            this.rareStreak = answer.points >= 60 ? this.rareStreak + 1 : 0;
+            this.rareStreak = points >= 60 ? this.rareStreak + 1 : 0;
             this.bestStreak = Math.max(this.bestStreak, this.rareStreak);
-            this.goldenRound = answer.points === 100;
-            this.feedback = answer.name + ' · ' + tier.name + ' · +' + answer.points + ' pts';
+            this.goldenRound = points === 100;
+            this.feedback = answer.name + ' · ' + tier.name + ' · +' + points + ' pts';
             this.feedbackKind = 'correct'; this.suggestion = null; this.currentInput = '';
-            this.playTone(answer.points >= 85 ? 880 : 620, 0.12);
+            this.playTone(points >= 85 ? 880 : 620, 0.12);
             if (this.rareStreak === 2) this.playTone(980, 0.18, 'triangle');
             this.persistProgress();
         },
@@ -780,13 +781,16 @@ export default {
             const stored = localResults();
             stored.unshift(local);
             try { localStorage.setItem(LOCAL_RESULTS_KEY, JSON.stringify(stored.slice(0,100))); } catch {}
+            let cloudSaved = false;
             try {
                 const { error } = await supabase.from('snagd_dashillion_runs').insert(row);
                 if (error) throw error;
+                cloudSaved = true;
             } catch (error) {
                 console.warn('Game result saved locally; cloud submission failed:', error.message);
                 this.notice = 'Your result is saved on this device. Cloud leaderboard sync was unavailable.';
             }
+            if (cloudSaved) await this.loadCommunityRarity();
             await this.clearProgress();
         },
         async clearProgress() {
