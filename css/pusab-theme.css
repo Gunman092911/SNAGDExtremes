@@ -417,3 +417,80 @@ body,
         font-size: 1.08rem;
     }
 }
+
+
+/* Mobile/tablet header correction: brand is genuinely left-aligned, not centered
+   above the navigation. Keep account controls on the same top row. */
+@media (max-width: 900px) {
+    #app > header {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) auto !important;
+        grid-template-rows: auto auto;
+        align-items: center;
+        justify-items: stretch;
+        gap: .3rem .65rem;
+        width: 100%;
+        height: auto;
+        min-height: 0;
+        padding: .55rem .75rem .35rem;
+        box-sizing: border-box;
+    }
+
+    #app > header > .logo {
+        position: static;
+        grid-column: 1;
+        grid-row: 1;
+        justify-self: start;
+        align-self: center;
+        transform: none;
+        margin: 0;
+        text-align: left;
+        pointer-events: auto;
+    }
+
+    #app > header > .logo h2 {
+        margin: 0;
+        text-align: left;
+        font-size: clamp(.95rem, 3.5vw, 1.2rem);
+        line-height: 1.15;
+    }
+
+    #app > header > .nav {
+        position: static;
+        grid-column: 1 / -1;
+        grid-row: 2;
+        justify-self: stretch;
+        transform: none;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        height: auto;
+        min-height: 2.45rem;
+        justify-content: flex-start;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        gap: .1rem .2rem;
+        padding: 0 0 .1rem;
+        scrollbar-width: none;
+    }
+
+    #app > header > .nav::-webkit-scrollbar {
+        display: none;
+    }
+
+    #app > header > .nav .nav__tab {
+        flex: 0 0 auto;
+        min-height: 2.4rem;
+        padding-inline: .5rem;
+        font-size: clamp(.62rem, 2.2vw, .72rem);
+    }
+
+    #app > header > .header-actions {
+        position: static;
+        grid-column: 2;
+        grid-row: 1;
+        justify-self: end;
+        align-self: center;
+        margin: 0;
+    }
+}
