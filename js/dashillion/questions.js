@@ -308,6 +308,11 @@ const EXPANDED_BANKS = {
         'The Vault Keeper','Treasure Room','Demon Keys','Mana Orbs','User Coins','Diamonds','Fire Shards','Ice Shards','Poison Shards','Shadow Shards',
         'Lava Shards','Demon Chest','Daily Chest','Weekly Demon','Secret Shop'
     ],
+    competitivePlayers: [
+        'Zoink','Doggie','Trick','Riot','npesta','nSwish','Sunix','Cursed','Moldy','FNM04','Knobbelboy','Diamond','DiamondSplash',
+        'ToshDeluxe','Michigun','SpaceUK','Bo','Achou','WPopoff','Wasureta','Thunder','Flub','Girly','Rori','Hinds','Etzer',
+        'Andromeda','Zobros','Manix648','Pennutoh','Presta','Jeyzor','Technical','Trusta','Mefewe','Sary'
+    ],
     musicArtists: [
         'Waterflame','DJ-Nate','DJVI','ForeverBound','F-777','MDK','Step','OcularNebula','Dimrain47','Creo','Boom Kitty','Dex Arson',
         'ParagonX9','Meganeko','Bossfight','Kevin MacLeod','Xtrullor','ColBreakz','Env','Rukkus','Lockyn','Hinkik','Geoplex','Koraii',
@@ -335,6 +340,14 @@ const EXPANDED_BANKS = {
         'Stereo Madness','Back on Track','Polargeist','Dry Out','Base After Base',"Can't Let Go",'Jumper','Time Machine','Cycles','xStep',
         'Clutterfunk','Theory of Everything','Electroman Adventures','Clubstep','Electrodynamix','Hexagon Force','Blast Processing',
         'Theory of Everything 2','Geometrical Dominator','Deadlocked','Fingerdash','Dash','The Tower','The Sewers','The Cellar','The Secret Hollow'
+    ],
+    cameraEffects: [
+        'Camera Trigger','Camera Zoom Trigger','Camera Offset Trigger','Camera Rotate Trigger','Camera Edge Trigger','Camera Mode Trigger',
+        'Camera Static Trigger','Camera Guide','Camera Zoom','Camera Offset','Camera Rotation','Camera Edge Control','Camera Mode',
+        'Camera Static','Shader Trigger','Area Trigger','Area Move Trigger','Area Rotate Trigger','Area Scale Trigger','Area Fade Trigger',
+        'Area Tint Trigger','Area Stop Trigger','Area Pause Trigger','Area Animation Trigger','Bloom Shader','Chromatic Shader',
+        'Pixelate Shader','Motion Blur Shader','Glitch Shader','Lens Circle Shader','Lens Blur Shader','Split Screen Shader',
+        'Grayscale Shader','Invert Shader','VHS Shader','Posterize Shader'
     ],
     mechanics: [
         'Cube','Ship','Ball','UFO','Wave','Robot','Spider','Swing','Jetpack','Dual Mode','Mini Mode','Platformer Mode',
@@ -418,7 +431,7 @@ const EXPANDED_SPECS = [
     ['dl-extra-11','demonlists','Name another Extreme Demon with a major wave section.','waveDemons',4],
     ['dl-extra-12','demonlists','Name an iconic Demon from Geometry Dash history.','classicDemons',5],
     ['dl-extra-13','demonlists','Name a Demon made by a group of creators.','collabDemons',5],
-    ['dl-extra-14','demonlists','Name a player known for beating or verifying very hard Demons.','communityPlayers',0],
+    ['dl-extra-14','demonlists','Name a player known for beating or verifying very hard Demons.','competitivePlayers',0],
 
     // Levels & creators
     ['lv-extra-01','levels','Name a level from an official Geometry Dash Gauntlet.','gauntletLevels',0],
@@ -441,7 +454,7 @@ const EXPANDED_SPECS = [
     ['hs-extra-02','history','Name a feature from a major Geometry Dash update.','historyFeatures',7],
     ['hs-extra-03','history','Name another feature introduced in Geometry Dash 2.2.','update22Features',9],
     ['hs-extra-04','history','Name an important event or milestone in Geometry Dash history.','historyMilestones',0],
-    ['hs-extra-05','history','Name a player from the early Geometry Dash community.','earlyPlayers',0],
+    ['hs-extra-05','history','Name a well-known player or creator from the early Geometry Dash community.','earlyPlayers',0],
     ['hs-extra-06','history','Name a level that helped define an earlier era of Geometry Dash.','classicLevels',0],
     ['hs-extra-07','history','Name a secret, collectible, or hidden feature in Geometry Dash.','vaultSecrets',0],
     ['hs-extra-08','history','Name an important Geometry Dash community milestone.','historyMilestones',6],
@@ -450,26 +463,26 @@ const EXPANDED_SPECS = [
     ['hs-extra-11','history','Name a feature that changed how Geometry Dash levels are built.','historyFeatures',3],
     ['hs-extra-12','history','Name an early Geometry Dash player who became well known.','earlyPlayers',6],
     ['hs-extra-13','history','Name a secret or collectible feature in Geometry Dash.','vaultSecrets',5],
-    ['hs-extra-14','history','Name a famous impossible or formerly impossible level.','demons',0],
+    ['hs-extra-14','history','Name a very difficult Demon that became part of Geometry Dash history.','demons',0],
 
     // Music & artists
     ['mu-extra-01','music','Name a Newgrounds artist whose music is used in Geometry Dash.','musicArtists',0],
-    ['mu-extra-02','music','Name an artist whose music is available in the Geometry Dash music library.','libraryArtists',0],
+    ['mu-extra-02','music','Name an artist whose music can be played in Geometry Dash.','libraryArtists',0],
     ['mu-extra-03','music','Name an artist known for classic Geometry Dash music.','classicArtists',0],
     ['mu-extra-04','music','Name a song that is used in a Geometry Dash level.','musicTracks',0],
     ['mu-extra-05','music','Name a music artist whose songs are popular in Geometry Dash levels.','musicArtists',9],
-    ['mu-extra-06','music','Name another artist whose music is available in the Geometry Dash music library.','libraryArtists',5],
+    ['mu-extra-06','music','Name another artist whose music can be played in Geometry Dash.','libraryArtists',5],
     ['mu-extra-07','music','Name a composer associated with older Geometry Dash levels.','classicArtists',6],
     ['mu-extra-08','music','Name a track that Geometry Dash players may recognize.','musicTracks',7],
     ['mu-extra-09','music','Name an electronic music artist used in Geometry Dash.','musicArtists',17],
-    ['mu-extra-10','music','Name an artist from the Geometry Dash music library.','libraryArtists',9],
+    ['mu-extra-10','music','Name an artist whose music appears in Geometry Dash.','libraryArtists',9],
     ['mu-extra-11','music','Name a track used in a well-known Geometry Dash level.','musicTracks',13],
     ['mu-extra-12','music','Name a Newgrounds artist linked to classic GD levels.','classicArtists',12],
     ['mu-extra-13','music','Name a composer whose music appears in rated Demons.','musicArtists',22],
     ['mu-extra-14','music','Name a song or soundtrack used by Geometry Dash creators.','musicTracks',19],
 
     // Game knowledge & mechanics
-    ['kn-extra-01','mechanics','Name a playable game mode in Geometry Dash.','mechanics',0],
+    ['kn-extra-01','mechanics','Name a gameplay mode, orb, portal, or mechanic in Geometry Dash.','mechanics',0],
     ['kn-extra-02','mechanics','Name a trigger in the Geometry Dash level editor.','triggers',0],
     ['kn-extra-03','mechanics','Name an orb, dash ring, or portal interaction in Geometry Dash.','orbsPortals',0],
     ['kn-extra-04','mechanics','Name a tool or feature in the Geometry Dash editor.','editorTools',0],
@@ -481,7 +494,7 @@ const EXPANDED_SPECS = [
     ['kn-extra-10','mechanics','Name a 2.2 trigger or camera control.','triggers',12],
     ['kn-extra-11','mechanics','Name another orb, ring, or portal in Geometry Dash.','orbsPortals',8],
     ['kn-extra-12','mechanics','Name an editor tool or object-setting feature.','editorTools',12],
-    ['kn-extra-13','mechanics','Name a camera or visual-effect feature introduced in Update 2.2.','update22Features',12],
+    ['kn-extra-13','mechanics','Name a camera, area, or shader effect trigger in Geometry Dash 2.2.','cameraEffects',0],
     ['kn-extra-14','mechanics','Name another trigger available in the Geometry Dash editor.','triggers',16],
 
     // Community & culture
@@ -504,7 +517,13 @@ const EXPANDED_SPECS = [
 const EXTRA_TIER_PATTERN = [10,10,15,15,30,30,30,60,60,85,85,100];
 function extraAnswers(bankName, offset, seed) {
     const pool = EXPANDED_BANKS[bankName] || [];
-    const uniquePool = [...new Set(pool)];
+    const seen = new Set();
+    const uniquePool = pool.filter(name => {
+        const key = String(name).trim().toLowerCase();
+        if (!key || seen.has(key)) return false;
+        seen.add(key);
+        return true;
+    });
     const count = Math.min(32, uniquePool.length);
     const selected = Array.from({ length: count }, (_, index) => uniquePool[(offset + index) % uniquePool.length]);
     return selected.map((name, index) => A(name, EXTRA_TIER_PATTERN[(index * 5 + seed) % EXTRA_TIER_PATTERN.length], ...(EXTRA_ALIASES[name] || [])));
