@@ -23,6 +23,7 @@
         />
         <link rel="stylesheet" type="text/css" href="./css/pages/roulette.css" />
         <link rel="stylesheet" type="text/css" href="./css/pages/submissions.css?v=snagd-leaderboard-name-overrides-20261202" />
+        <link rel="stylesheet" type="text/css" href="./css/pages/settings.css?v=personal-settings-20261208" />
         <link rel="stylesheet" type="text/css" href="./css/components/nav.css" />
         <link rel="stylesheet" type="text/css" href="./css/components/btn.css" />
         <link
@@ -37,7 +38,7 @@
         <link rel="stylesheet" type="text/css" href="./css/submission-requirements.css?v=aredl-rules-sections-20261206" />
         <script src="https://unpkg.com/vue@3.2.31/dist/vue.global.prod.js"></script>
         <script src="https://unpkg.com/vue-router@4.0.14/dist/vue-router.global.prod.js"></script>
-        <script type="module" src="./js/main.js?v=medal-clips-20261206"></script>
+        <script type="module" src="./js/main.js?v=personal-settings-20261208"></script>
     </head>
     <body>
         <div id="app">
@@ -63,6 +64,9 @@
                 </router-link>
                 <router-link class="nav__tab" to="/account">
                     <span class="type-label-lg">Account</span>
+                </router-link>
+                <router-link class="nav__tab" to="/settings">
+                    <span class="type-label-lg">Settings</span>
                 </router-link>
             </nav>
             <div class="header-actions">
