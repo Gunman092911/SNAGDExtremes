@@ -97,6 +97,10 @@ export default {
         packs: PACKS,
         questionsCount: QUESTIONS.length,
         answerCount: QUESTIONS.reduce((sum, q) => sum + q.answers.length, 0),
+        communityPickStats: {},
+        communityTotals: {},
+        communityResponseCount: 0,
+        communityRarityMinimum: 25,
         user: null,
         profile: null,
         participantKey: guestId(),
@@ -201,7 +205,7 @@ export default {
                     if (this.explorerTier !== 'all' && String(answer.points) !== this.explorerTier) continue;
                     const haystack = normalize([answer.name, ...(answer.aliases || []), question.prompt].join(' '));
                     if (query && !haystack.includes(query)) continue;
-                    rows.push({ ...answer, questionId: question.id, question: question.prompt, category: getCategory(question.category) });
+                    rows.push({ ...answer, points: this.communityPointsFor(question.id, answer), questionId: question.id, question: question.prompt, category: getCategory(question.category) });
                 }
             }
             return rows;
@@ -240,6 +244,7 @@ export default {
                 if (guestName) this.playerName = guestName;
                 this.nameDraft = this.playerName;
             }
+            await this.loadCommunityRarity();
             await this.loadStats();
             await this.loadDailyStatus();
             await this.findResumeProgress();
@@ -303,6 +308,51 @@ export default {
                     }
                 })
                 .subscribe();
+        },
+        async loadCommunityRarity() {
+            try {
+                const { data, error } = await supabase.from('snagd_dashillion_answer_stats')
+                    .select('question_id, answer_key, pick_count');
+                if (error) throw error;
+                const picks = {};
+                const totals = {};
+                let grandTotal = 0;
+                for (const row of data || []) {
+                    const questionId = String(row.question_id || '');
+                    const answerKey = String(row.answer_key || '');
+                    const count = Math.max(0, Number(row.pick_count) || 0);
+                    if (!questionId || !answerKey || !count) continue;
+                    if (!picks[questionId]) picks[questionId] = {};
+                    picks[questionId][answerKey] = count;
+                    totals[questionId] = (totals[questionId] || 0) + count;
+                    grandTotal += count;
+                }
+                this.communityPickStats = picks;
+                this.communityTotals = totals;
+                this.communityResponseCount = grandTotal;
+            } catch (error) {
+                console.warn('Community rarity data unavailable; using curated starter tiers:', error.message);
+            }
+        },
+        communityPointsFor(questionId, answer) {
+            const total = Number(this.communityTotals[questionId]) || 0;
+            if (total < this.communityRarityMinimum) return Number(answer.points) || 10;
+            const key = String(answer.name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+            const count = Number(this.communityPickStats[questionId]?.[key]) || 0;
+            const share = count / total;
+            if (share >= 0.30) return 10;
+            if (share >= 0.15) return 15;
+            if (share >= 0.05) return 30;
+            if (share >= 0.01) return 60;
+            if (share >= 0.0025) return 85;
+            return 100;
+        },
+        communityPercentFor(questionId, answerName) {
+            const total = Number(this.communityTotals[questionId]) || 0;
+            if (total < this.communityRarityMinimum) return 'building community data';
+            const key = String(answerName || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+            const count = Number(this.communityPickStats[questionId]?.[key]) || 0;
+            return (count / total * 100).toFixed(1) + '% of SNALIST picks';
         },
         async loadDailyStatus() {
             const key = 'daily:' + this.dailyDate;
