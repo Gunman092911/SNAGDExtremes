@@ -939,6 +939,7 @@ export default {
                             <span class="dash-kicker">YOUR GD CAREER</span><h2>Run statistics</h2>
                             <div class="dash-person"><img v-if="profile?.avatar_url || store.currentUserAvatar" :src="profile?.avatar_url || store.currentUserAvatar" alt=""><span v-else>◆</span><div><strong>{{ playerName }}</strong><small>{{ user ? 'SNALIST ACCOUNT' : 'GUEST PLAYER' }}</small></div><router-link v-if="profilePath" :to="profilePath">PROFILE ↗</router-link></div>
                             <div class="dash-stats-strip"><div><b>{{ stats.runs }}</b><small>RUNS</small></div><div><b>{{ stats.best }}</b><small>BEST</small></div><div><b>{{ stats.average }}</b><small>AVERAGE</small></div></div>
+                            <div v-if="history.length" class="dash-history"><div class="dash-history-head">RECENT RUNS <small>LAST {{ Math.min(history.length, 5) }}</small></div><div v-for="row in history.slice(0,5)" :key="row.completed_at + '-' + row.challenge_key" class="dash-history-row"><span>{{ (row.mode || 'run').toUpperCase() }}</span><time>{{ row.completed_at ? new Date(row.completed_at).toLocaleDateString() : 'Saved locally' }}</time><strong>{{ row.score }}/700</strong></div></div>
                             <div class="dash-name-edit" v-if="!user"><input v-model="nameDraft" maxlength="32" aria-label="Guest nickname" placeholder="Choose a nickname"><button type="button" @click="setPlayerName">SAVE</button></div>
                         </article>
                         <article class="dash-panel dash-board-panel">
