@@ -18,6 +18,7 @@ function storedFontScale() {
     }
 }
 
+function storedChoice(key, allowed, fallback) { try { const value = localStorage.getItem(key); return allowed.includes(value) ? value : fallback; } catch { return fallback; } }
 function storedAccent() {
     try {
         const value = localStorage.getItem('snalist-accent-color') || DEFAULT_ACCENT;
@@ -44,6 +45,13 @@ function syncPreferenceClasses() {
     document.body.classList.toggle('snalist-sticky-headers', store.stickyHeaders);
     document.body.classList.toggle('snalist-hide-avatars', store.hideAvatars);
     document.body.classList.toggle('snalist-simplified-visuals', store.simplifiedVisuals);
+    document.body.classList.toggle('snalist-high-contrast', store.highContrast);
+    document.body.classList.toggle('snalist-hide-flags', !store.showFlags);
+    document.body.classList.toggle('snalist-hide-leaderboard-points', !store.showLeaderboardPoints);
+    document.body.classList.toggle('snalist-nav-compact', store.navDensity === 'compact');
+    document.body.classList.toggle('snalist-hide-record-dates', !store.showRecordDates);
+    document.documentElement.style.setProperty('--snalist-corner-radius', store.cornerRoundness + 'px');
+    document.documentElement.style.setProperty('--snalist-avatar-scale', store.avatarSize === 'small' ? '.82' : (store.avatarSize === 'large' ? '1.2' : '1'));
     document.documentElement.style.setProperty('--snalist-font-scale', String(store.fontScale / 100));
 }
 
@@ -57,6 +65,15 @@ export const store = Vue.reactive({
     stickyHeaders: storedBoolean('snalist-sticky-headers', false),
     hideAvatars: storedBoolean('snalist-hide-avatars', false),
     simplifiedVisuals: storedBoolean('snalist-simplified-visuals', false),
+    cornerRoundness: Number(storedChoice('snalist-corner-roundness', ['4','8','14'], '8')),
+    highContrast: storedBoolean('snalist-high-contrast', false),
+    showFlags: storedBoolean('snalist-show-flags', true),
+    showLeaderboardPoints: storedBoolean('snalist-show-points', true),
+    avatarSize: storedChoice('snalist-avatar-size', ['small','normal','large'], 'normal'),
+    navDensity: storedChoice('snalist-nav-density', ['normal','compact'], 'normal'),
+    defaultListCategory: storedChoice('snalist-default-list-category', ['all','main','legacy'], 'all'),
+    rememberListFilters: storedBoolean('snalist-remember-list-filters', true),
+    showRecordDates: storedBoolean('snalist-show-record-dates', true),
     currentUserAvatar: '',
     currentUserDisplayName: 'Guest',
     currentUserSignedIn: false,
@@ -138,6 +155,15 @@ export const store = Vue.reactive({
         localStorage.setItem('snalist-simplified-visuals', JSON.stringify(this.simplifiedVisuals));
         syncPreferenceClasses();
     },
+    setCornerRoundness(value) { const n = Number(value); if (![4,8,14].includes(n)) return; this.cornerRoundness=n; localStorage.setItem('snalist-corner-roundness',String(n)); syncPreferenceClasses(); },
+    setHighContrast(value) { this.highContrast=Boolean(value); localStorage.setItem('snalist-high-contrast',String(this.highContrast)); syncPreferenceClasses(); },
+    setShowFlags(value) { this.showFlags=Boolean(value); localStorage.setItem('snalist-show-flags',String(this.showFlags)); syncPreferenceClasses(); },
+    setShowLeaderboardPoints(value) { this.showLeaderboardPoints=Boolean(value); localStorage.setItem('snalist-show-points',String(this.showLeaderboardPoints)); syncPreferenceClasses(); },
+    setAvatarSize(value) { if (!['small','normal','large'].includes(value)) return; this.avatarSize=value; localStorage.setItem('snalist-avatar-size',value); syncPreferenceClasses(); },
+    setNavDensity(value) { if (!['normal','compact'].includes(value)) return; this.navDensity=value; localStorage.setItem('snalist-nav-density',value); syncPreferenceClasses(); },
+    setDefaultListCategory(value) { if (!['all','main','legacy'].includes(value)) return; this.defaultListCategory=value; localStorage.setItem('snalist-default-list-category',value); },
+    setRememberListFilters(value) { this.rememberListFilters=Boolean(value); localStorage.setItem('snalist-remember-list-filters',String(this.rememberListFilters)); },
+    setShowRecordDates(value) { this.showRecordDates=Boolean(value); localStorage.setItem('snalist-show-record-dates',String(this.showRecordDates)); syncPreferenceClasses(); },
     resetAppearance() {
         this.setDark(false);
         this.setAccentColor(DEFAULT_ACCENT);
@@ -148,6 +174,15 @@ export const store = Vue.reactive({
         this.setStickyHeaders(false);
         this.setHideAvatars(false);
         this.setSimplifiedVisuals(false);
+        this.setCornerRoundness(8);
+        this.setHighContrast(false);
+        this.setShowFlags(true);
+        this.setShowLeaderboardPoints(true);
+        this.setAvatarSize('normal');
+        this.setNavDensity('normal');
+        this.setDefaultListCategory('all');
+        this.setRememberListFilters(true);
+        this.setShowRecordDates(true);
     },
 });
 
