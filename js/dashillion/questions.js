@@ -18,8 +18,14 @@ export const CATEGORIES = [
 ];
 const A = (name, points, ...aliases) => ({ name, points, aliases });
 export const QUESTIONS = [
-    { id:'dl-former-top1', category:'demonlists', prompt:'Name a level that has held the #1 spot on the Pointercrate Demonlist.', answers:[
-        A('Bloodbath',10,'bb'), A('Tidal Wave',10,'tidalwave','tw'), A('Acheron',15,'acheron'), A('Zodiac',30), A('Bloodlust',30), A('Firework',60), A('Digital Descent',60,'dd'), A('Phobos',85), A('Sakupen Hell',85,'sh'), A('Silent Clubstep',100,'scs'), A('Demon Park',100)
+    { id:'dl-former-top1', category:'demonlists', prompt:'Name a level that has held #1 on the classic Pointercrate Demonlist.', answers:[
+        A('Bloodbath',10,'bb'), A('Tidal Wave',10,'tw','tidalwave'), A('Acheron',10), A('Slaughterhouse',10,'slh'),
+        A('Bloodlust',15), A('Zodiac',15), A('Sonic Wave',15,'sw'), A('Tartarus',15),
+        A('The Golden',30), A('Avernus',30), A('Sakupen Circles',30,'skc'), A('Firework',30),
+        A('Digital Descent',60,'dd'), A('Erebus',60), A('Yatagarasu',60,'yata'), A('Artificial Ascent',60,'aa'), A('Cataclysm',60,'cata'), A('Abyss of Darkness',60,'aod'),
+        A('GRIEF',85), A('Society',85), A('Thinking Space II',85,'ts2'), A('Amethyst',85), A('Crimson Planet',85),
+        A('Plasma Pulse Finale',85,'ppf'), A('Stalemate Redux',85), A('Sakupen Hell',85,'sh'), A('Phobos',85),
+        A('Fexty',100), A('Athanatos',100), A('Future demoness',100), A('Supreme Lab Factory',100), A('ICE Carbon Diablo X',100,'icdx')
     ]},
     { id:'dl-nine-circles', category:'demonlists', prompt:'Name a Nine Circles-themed Demon.', answers:[
         A('Nine Circles',10,'nc'), A('Sonic Wave',10,'sw'), A('Down Bass',30), A('The Realistic',30), A('Crimson Clutter',60,'cc'), A('Bausha Vortex',60,'bv'), A('Fear Me',85), A('Pulsar',85), A('Classical',100), A('Quasar',100)
@@ -33,8 +39,10 @@ export const QUESTIONS = [
     { id:'dl-verifier', category:'demonlists', prompt:'Name a well-known Geometry Dash Demonlist player or verifier.', answers:[
         A('Zoink',10), A('Doggie',10), A('Trick',10), A('Riot',15), A('npesta',30), A('Knobbelboy',30,'kb'), A('Diamond',60), A('Cursed',60), A('KingSammelot',85), A('MatMart',100)
     ]},
-    { id:'dl-platformer', category:'demonlists', prompt:'Name a notable Geometry Dash Platformer Demon.', answers:[
-        A('The Tower XXII',10,'tower xxii'), A('Flamewall',15), A('Coaster Mountain',30), A('I wanna be the Guy',30), A('The Abyss',60), A('The Golden',60), A('Jet Lag',85), A('The Towerverse',85), A('The Demon Gauntlet',100), A('The Tower XXII',100)
+    { id:'dl-platformer', category:'demonlists', prompt:'Name a level that has held #1 on the Geometry Dash Platformer Demonlist.', answers:[
+        A('Nautical Nightmares',10), A('The Abyss',15), A('The Tower XXII',30,'tower xxii'), A('i wanna be the guy',30,'iwbtg'),
+        A('delightful climb',30), A('Diamonds For Dashers',60), A('CONVOLUTION',60), A('Null',60),
+        A('ECSTASIS',85), A('Free Solo',85), A('HYPER GRAVITRON',100), A('Jet Lag',100)
     ]},
     { id:'dl-megacollab', category:'demonlists', prompt:'Name an Extreme Demon known as a major collaboration or megacollab.', answers:[
         A('Limbo',10), A('Tidal Wave',15,'tw'), A('Zodiac',15), A('Kyouki',30), A('The Golden',30), A('Abyss of Darkness',60,'aod'), A('Delta Interface',60), A('Silent Clubstep',85,'scs'), A('The Jigsaw',85), A('Element 111 Rg',100)
@@ -43,8 +51,10 @@ export const QUESTIONS = [
     { id:'lv-robtop-main', category:'levels', prompt:'Name an official RobTop main level.', answers:[
         A('Stereo Madness',10,'stereo'), A('Back on Track',10,'bot'), A('Polargeist',10), A('Base After Base',15,'bab'), A('Cant Let Go',15,'clg'), A('Cycles',30), A('Clutterfunk',30), A('Theory of Everything',30,'toe'), A('Electroman Adventures',60,'ema'), A('Clubstep',60), A('Blast Processing',85), A('Fingerdash',100), A('Dash',100)
     ]},
-    { id:'lv-spin-off', category:'levels', prompt:'Name an official level from Geometry Dash Meltdown, World, or SubZero.', answers:[
-        A('The Seven Seas',10), A('Viking Arena',15), A('Airborne Robots',15), A('Payload',30), A('Beast Mode',30), A('Years',60), A('Frontlines',60), A('Space Pirates',85), A('Monster Dance Off',85), A('Press Start',100)
+    { id:'lv-spin-off', category:'levels', prompt:'Name an official Geometry Dash game or spin-off.', answers:[
+        A('Geometry Dash',10,'gd','full version'), A('Geometry Dash Lite',10,'gd lite','lite'), A('Geometry Dash Meltdown',30,'meltdown'),
+        A('Geometry Dash World',30,'world'), A('Geometry Dash SubZero',30,'subzero','sub zero'),
+        A('Boomlings',60), A('Boomlings MatchUp',85,'boomlings matchup')
     ]},
     { id:'lv-gauntlet', category:'levels', prompt:'Name a level featured in an official Geometry Dash Gauntlet.', answers:[
         A('Fire Aura',10), A('Crystal Essence',15), A('Skyward',30), A('The Realistic',30), A('Bausha Vortex',60), A('Dark Drop',60), A('Falling Up',85), A('Shrill Hall',85), A('Scarlet Surge',100), A('Geometrical Dominator',30)
@@ -55,8 +65,10 @@ export const QUESTIONS = [
     { id:'lv-iconic', category:'levels', prompt:'Name an iconic classic Geometry Dash level.', answers:[
         A('Bloodbath',10), A('Nine Circles',10,'nc'), A('The Ultimate Phase',15,'tup'), A('Acropolis',30), A('ReTray',30), A('Problematic',60), A('Jawbreaker',60), A('Ice Cave',85), A('DarnocDynamix',85), A('Theory of Skrillex',100)
     ]},
-    { id:'lv-platformer-level', category:'levels', prompt:'Name an official Geometry Dash 2.2 platformer level or platformer feature level.', answers:[
-        A('The Tower',10), A('The Sewers',15), A('The Cellar',30), A('The Secret Hollow',30), A('The Challenge',60), A('The Basement',60), A('The Wraith',85), A('The Towerverse',85), A('The Demon Gauntlet',100), A('The Tower XXII',100)
+    { id:'lv-platformer-level', category:'levels', prompt:'Name an official or notable Geometry Dash platformer level.', answers:[
+        A('The Tower',10), A('The Sewers',15), A('The Cellar',30), A('The Secret Hollow',30),
+        A('The Challenge',60), A('The Tower XXII',60,'tower xxii'), A('The Abyss',85),
+        A('The Towerverse',85), A('Coaster Mountain',100), A('Jet Lag',100)
     ]},
     { id:'lv-rated-level', category:'levels', prompt:'Name a rated Geometry Dash level by a creator known for distinctive effects or gameplay.', answers:[
         A('WHAT',10), A('HOW',15), A('Change of Scene',30), A('White Space',30), A('ispywithmylittleeye',60), A('Coaster Mountain',60), A('Black Flag',85), A('RUST',85), A('Mayhem',100), A('The Golden',100)
@@ -94,7 +106,9 @@ export const QUESTIONS = [
         A('Stereo Madness',10), A('Back on Track',10), A('Polargeist',15), A('Dry Out',30), A('Base After Base',30), A('Cant Let Go',60), A('Jumper',60), A('Time Machine',85), A('Cycles',85), A('xStep',100)
     ]},
     { id:'mu-dimrain', category:'music', prompt:'Name a track by Dimrain47.', answers:[
-        A('At the Speed of Light',10,'atosl'), A('The Falling Mysts',15), A('Surface',30), A('Operation: Evolution',30), A('Armageddon',60), A('Infernoplex',60), A('The Disturbance',85), A('Traction',85), A('Razor Sharp',100), A('Waterflame',100)
+        A('At the Speed of Light',10,'atosl'), A('Surface',15), A('Operation: Evolution',15,'operation evolution'),
+        A('The Falling Mysts',30), A('Infernoplex',30), A('Twilight Techno',60), A('Midnight Siege',60),
+        A('Duality',60), A('The Disturbance',85), A('The Kriotube',85), A('Buzztone Symphony',100), A('A Spectrum Wind',100)
     ]},
     { id:'mu-2-2-artists', category:'music', prompt:'Name an artist featured in the Geometry Dash 2.2 official music library.', answers:[
         A('MDK',10), A('Boom Kitty',15), A('F-777',15), A('Bossfight',30), A('Dex Arson',30), A('Camellia',60), A('TheFatRat',60), A('Teminite',85), A('Koraii',100), A('Geoplex',100)
@@ -109,8 +123,10 @@ export const QUESTIONS = [
     { id:'kn-modes', category:'mechanics', prompt:'Name a playable gamemode in Geometry Dash.', answers:[
         A('Cube',10), A('Ship',10), A('Ball',15), A('UFO',15), A('Wave',30), A('Robot',30), A('Spider',60), A('Swing',60), A('Jetpack',85), A('Dual',100)
     ]},
-    { id:'kn-orbs', category:'mechanics', prompt:'Name a jump orb color in Geometry Dash.', answers:[
-        A('Yellow Orb',10,'yellow'), A('Pink Orb',10,'pink'), A('Blue Orb',15,'blue'), A('Green Orb',30,'green'), A('Red Orb',30,'red'), A('Black Orb',60,'black'), A('Dash Orb',60,'dash'), A('Spider Orb',85,'spider'), A('Teleport Orb',100,'teleport'), A('Square Orb',100,'square')
+    { id:'kn-orbs', category:'mechanics', prompt:'Name an orb type or orb colour in Geometry Dash.', answers:[
+        A('Yellow Orb',10,'yellow'), A('Pink Orb',10,'pink'), A('Blue Orb',15,'blue'), A('Green Orb',30,'green'),
+        A('Red Orb',30,'red'), A('Black Orb',60,'black'), A('Dash Orb',60,'dash'), A('Spider Orb',85,'spider'),
+        A('Teleport Orb',100,'teleport'), A('Custom Orb',100,'toggle orb','toggle')
     ]},
     { id:'kn-portals', category:'mechanics', prompt:'Name a portal type or portal effect in Geometry Dash.', answers:[
         A('Blue Gravity Portal',10,'blue portal'), A('Yellow Gravity Portal',10,'yellow portal'), A('Speed Portal',15), A('Size Portal',30), A('Dual Portal',30), A('Mirror Portal',60), A('Teleport Portal',60), A('Reverse Portal',85), A('Swing Portal',85), A('Mini Portal',100)
