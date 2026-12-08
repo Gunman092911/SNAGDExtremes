@@ -445,6 +445,26 @@ export default {
             this.selectedPack = pack;
             this.startGame('pack', ids, 'pack:' + pack.id, pack.id);
         },
+        async findResumeProgress() {
+            let key = '';
+            if (this.user) {
+                const { data, error } = await supabase.from('snagd_dashillion_progress')
+                    .select('challenge_key').eq('user_id', this.user.id)
+                    .order('saved_at', { ascending: false }).limit(1).maybeSingle();
+                if (!error) key = data?.challenge_key || '';
+            } else {
+                try { key = localStorage.getItem(LOCAL_PROGRESS_PREFIX + 'last') || ''; } catch {}
+            }
+            if (!key) { this.savedProgressAvailable = false; this.savedChallengeKey = ''; return; }
+            const saved = await this.loadSavedProgress(key);
+            this.savedChallengeKey = saved ? key : '';
+        },
+        async resumeLastRun() {
+            if (!this.savedChallengeKey) return;
+            const saved = await this.loadSavedProgress(this.savedChallengeKey);
+            if (!saved) { this.savedProgressAvailable = false; this.savedChallengeKey = ''; this.notice = 'That saved run is no longer available.'; return; }
+            this.restoreProgress(saved);
+        },
         async loadSavedProgress(key) {
             let saved = null;
             if (this.user) {
