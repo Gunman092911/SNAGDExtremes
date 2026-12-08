@@ -18,14 +18,14 @@ export const CATEGORIES = [
 ];
 const A = (name, points, ...aliases) => ({ name, points, aliases });
 export const QUESTIONS = [
-    { id:'dl-former-top1', category:'demonlists', prompt:'Name a level that has held #1 on the classic Pointercrate Demonlist.', answers:[
-        A('Bloodbath',10,'bb'), A('Tidal Wave',10,'tw','tidalwave'), A('Acheron',10), A('Slaughterhouse',10,'slh'),
-        A('Bloodlust',15), A('Zodiac',15), A('Sonic Wave',15,'sw'), A('Tartarus',15),
-        A('The Golden',30), A('Avernus',30), A('Sakupen Circles',30,'skc'), A('Firework',30),
-        A('Digital Descent',60,'dd'), A('Erebus',60), A('Yatagarasu',60,'yata'), A('Artificial Ascent',60,'aa'), A('Cataclysm',60,'cata'), A('Abyss of Darkness',60,'aod'),
-        A('GRIEF',85), A('Society',85), A('Thinking Space II',85,'ts2'), A('Amethyst',85), A('Crimson Planet',85),
-        A('Plasma Pulse Finale',85,'ppf'), A('Stalemate Redux',85), A('Sakupen Hell',85,'sh'), A('Phobos',85),
-        A('Fexty',100), A('Athanatos',100), A('Future demoness',100), A('Supreme Lab Factory',100), A('ICE Carbon Diablo X',100,'icdx')
+    { id:'dl-former-top1', category:'demonlists', prompt:'Name a current or former classic Pointercrate Demonlist Top 1 level.', answers:[
+        A('Bloodbath',10,'bb'), A('Tidal Wave',10,'tw','tidalwave'), A('Slaughterhouse',10,'slh'), A('Acheron',10),
+        A('Zodiac',15), A('Bloodlust',15), A('Tartarus',15), A('The Golden',15),
+        A('Avernus',30), A('GRIEF',30), A('Society',30), A('Thinking Space II',30,'ts2'),
+        A('Amethyst',30), A('Sonic Wave',30,'sw'), A('Yatagarasu',60,'yata'), A('Erebus',60),
+        A('Sakupen Circles',60,'skc'), A('Abyss of Darkness',60,'aod'), A('Plasma Pulse Finale',60,'ppf'),
+        A('Digital Descent',60,'dd'), A('Cataclysm',85,'cata'), A('Phobos',85), A('Stalemate Redux',85),
+        A('Fexty',85), A('Future demoness',100), A('Supreme Lab Factory',100), A('Firework',100)
     ]},
     { id:'dl-nine-circles', category:'demonlists', prompt:'Name a Nine Circles-themed Demon.', answers:[
         A('Nine Circles',10,'nc'), A('Sonic Wave',10,'sw'), A('Down Bass',30), A('The Realistic',30), A('Crimson Clutter',60,'cc'), A('Bausha Vortex',60,'bv'), A('Fear Me',85), A('Pulsar',85), A('Classical',100), A('Quasar',100)
@@ -39,10 +39,10 @@ export const QUESTIONS = [
     { id:'dl-verifier', category:'demonlists', prompt:'Name a well-known Geometry Dash Demonlist player or verifier.', answers:[
         A('Zoink',10), A('Doggie',10), A('Trick',10), A('Riot',15), A('npesta',30), A('Knobbelboy',30,'kb'), A('Diamond',60), A('Cursed',60), A('KingSammelot',85), A('MatMart',100)
     ]},
-    { id:'dl-platformer', category:'demonlists', prompt:'Name a level that has held #1 on the Geometry Dash Platformer Demonlist.', answers:[
-        A('Nautical Nightmares',10), A('The Abyss',15), A('The Tower XXII',30,'tower xxii'), A('i wanna be the guy',30,'iwbtg'),
-        A('delightful climb',30), A('Diamonds For Dashers',60), A('CONVOLUTION',60), A('Null',60),
-        A('ECSTASIS',85), A('Free Solo',85), A('HYPER GRAVITRON',100), A('Jet Lag',100)
+    { id:'dl-platformer', category:'demonlists', prompt:'Name a notable Geometry Dash Platformer Demon.', answers:[
+        A('Nautical Nightmares',10), A('The Abyss',15), A('delightful climb',15), A('Diamonds For Dashers',30),
+        A('CONVOLUTION',30), A('The Tower XXII',30,'tower xxii'), A('Free Solo',60), A('Null',60),
+        A('ECSTASIS',85), A('HYPER GRAVITRON',85), A('Jet Lag',100), A('i wanna be the guy',100,'iwbtg')
     ]},
     { id:'dl-megacollab', category:'demonlists', prompt:'Name an Extreme Demon known as a major collaboration or megacollab.', answers:[
         A('Limbo',10), A('Tidal Wave',15,'tw'), A('Zodiac',15), A('Kyouki',30), A('The Golden',30), A('Abyss of Darkness',60,'aod'), A('Delta Interface',60), A('Silent Clubstep',85,'scs'), A('The Jigsaw',85), A('Element 111 Rg',100)
@@ -57,7 +57,10 @@ export const QUESTIONS = [
         A('Geometry Dash SubZero',30,'subzero','sub zero')
     ]},
     { id:'lv-gauntlet', category:'levels', prompt:'Name a level featured in an official Geometry Dash Gauntlet.', answers:[
-        A('Fire Aura',10), A('Crystal Essence',15), A('Skyward',30), A('The Realistic',30), A('Bausha Vortex',60), A('Dark Drop',60), A('Falling Up',85), A('Shrill Hall',85), A('Scarlet Surge',100), A('Geometrical Dominator',30)
+        A('OuterSpace',10), A('Overture',10), A('Skyward',15), A('First Race',15),
+        A('Magmatic Sanctuary',30), A('Amplification',30), A('Carnation',30), A('GeoBound',60),
+        A('Polihedral',60), A('Great White North',60), A('Frostburn Peak',85), A('PLANET X',85),
+        A('Down Unda',85), A('Change of Scene',100), A('Subdivision Zone',100), A('The Incinerator',100)
     ]},
     { id:'lv-creators', category:'levels', prompt:'Name a recognizable Geometry Dash level creator.', answers:[
         A('FunnyGame',10), A('JonathanGD',10), A('Viprin',15), A('Serponge',30), A('KrmaL',30), A('Spu7nix',60), A('Bli',60), A('Michigun',85), A('Darnoc',85), A('Etzer',100)
@@ -134,8 +137,9 @@ export const QUESTIONS = [
     { id:'kn-triggers', category:'mechanics', prompt:'Name a trigger in the Geometry Dash level editor.', answers:[
         A('Move Trigger',10), A('Rotate Trigger',15), A('Alpha Trigger',30), A('Pulse Trigger',30), A('Toggle Trigger',60), A('Spawn Trigger',60), A('Camera Trigger',85), A('Shader Trigger',85), A('Area Tint Trigger',100), A('Timewarp Trigger',100)
     ]},
-    { id:'kn-speed', category:'mechanics', prompt:'Name a speed portal multiplier in Geometry Dash.', answers:[
-        A('0.5x',10,'half speed'), A('1x',10,'normal speed'), A('2x',15,'double speed'), A('3x',30,'triple speed'), A('4x',30,'quad speed'), A('0.75x',60), A('1.5x',60), A('2.5x',85), A('5x',100), A('0.25x',100)
+    { id:'kn-speed', category:'mechanics', prompt:'Name an official speed portal multiplier in Geometry Dash.', answers:[
+        A('0.5x',10,'half speed','half'), A('1x',10,'normal speed','normal'), A('2x',15,'double speed','double'),
+        A('3x',30,'triple speed','triple'), A('4x',60,'quad speed','quadruple')
     ]},
     { id:'kn-vault', category:'mechanics', prompt:'Name a secret code or secret-room feature in Geometry Dash.', answers:[
         A('The Vault',10), A('Vault of Secrets',15), A('Chamber of Time',30), A('The Wraith',30), A('Glubfub',60), A('Octocube',60,'octocube'), A('Brain Power',85), A('Seven',85), A('Check Steam',100,'checksteam'), A('Cod3breaker',100)
