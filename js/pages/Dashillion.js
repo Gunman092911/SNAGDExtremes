@@ -300,14 +300,15 @@ export default {
         },
         watchDailyLeaderboard() {
             if (this.dailyLeaderboardChannel) supabase.removeChannel(this.dailyLeaderboardChannel);
-            this.dailyLeaderboardChannel = supabase.channel('dashillion-global-leaderboard')
+            const channel = supabase.channel('dashillion-global-leaderboard')
                 .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'snagd_dashillion_runs' }, payload => {
                     const row = payload?.new;
                     if (row?.challenge_key === 'daily:' + this.dailyDate || this.leaderboardScope === 'all-time') {
                         this.loadDailyLeaderboard(this.leaderboardScope);
                     }
-                })
-                .subscribe();
+                });
+            this.dailyLeaderboardChannel = Vue.markRaw(channel);
+            this.dailyLeaderboardChannel.subscribe();
         },
         async loadCommunityRarity() {
             try {
@@ -429,9 +430,10 @@ export default {
         },
         async watchRoom(code) {
             if (this.roomSubscription) supabase.removeChannel(this.roomSubscription);
-            this.roomSubscription = supabase.channel('dashillion-room-' + code)
-                .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'snagd_dashillion_runs', filter: 'room_code=eq.' + code }, () => this.loadRoomScores())
-                .subscribe();
+            const channel = supabase.channel('dashillion-room-' + code)
+                .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'snagd_dashillion_runs', filter: 'room_code=eq.' + code }, () => this.loadRoomScores());
+            this.roomSubscription = Vue.markRaw(channel);
+            this.roomSubscription.subscribe();
             await this.loadRoomScores();
         },
         async joinRoom(code) {
@@ -860,8 +862,8 @@ export default {
                     oscillator.connect(volume); volume.connect(master); oscillator.start();
                     oscillators.push(oscillator);
                 });
-                this.musicContext = context;
-                this.musicOscillators = oscillators;
+                this.musicContext = Vue.markRaw(context);
+                this.musicOscillators = oscillators.map(oscillator => Vue.markRaw(oscillator));
                 this.musicEnabled = true;
             } catch (error) { this.notice = 'Could not start background audio.'; }
         },
