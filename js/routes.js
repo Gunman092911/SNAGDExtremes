@@ -12,7 +12,7 @@ import TimeMachine from './pages/TimeMachine.js?v=snagd-list-script-repair-20261
 import Changelog from './pages/Changelog.js?v=global-player-identities-20261204';
 import Account from './pages/Account.js?v=account-image-editor-20261206';
 import Settings from './pages/Settings.js?v=expanded-settings-final-20261208';
-import Dashillion from './pages/Dashillion.js?v=dashillion-expanded-bank-20261208';
+import Dashillion from './pages/Dashillion.js?v=dashillion-input-fix-20261208';
 
 
 export default [
