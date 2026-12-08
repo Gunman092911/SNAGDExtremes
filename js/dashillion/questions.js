@@ -90,7 +90,7 @@ const BASE_QUESTIONS = [
     { id:'hs-2-2', category:'history', prompt:'Name a feature added in Update 2.2.', answers:[
         A('Platformer Mode',10,'platformer'), A('Swing',15,'swing copter'), A('Camera Controls',30,'camera'), A('Event Trigger',30), A('Shader Trigger',60), A('Area Trigger',60), A('Sound Effect Trigger',85,'sfx trigger'), A('Keyframe System',85,'keyframes'), A('Advanced Follow Trigger',100), A('Timewarp Trigger',100)
     ]},
-    { id:'hs-old-demons', category:'history', prompt:'Name a Demon that was famous in Geometry Dash's early days.', answers:[
+    { id:'hs-old-demons', category:'history', prompt:'Name a Demon that was famous in the early Geometry Dash community.', answers:[
         A('Clubstep',10), A('Theory of Everything 2',10,'toe2','toe 2'), A('Deadlocked',15), A('Demon Park',30), A('The Nightmare',30), A('The Lightning Road',60), A('Demon Mixed',60), A('Silent Clubstep',85), A('Ice Cave',85), A('Extreme Park',100)
     ]},
     { id:'hs-classic-players', category:'history', prompt:'Name a player from the early Geometry Dash community.', answers:[
