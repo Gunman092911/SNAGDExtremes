@@ -799,7 +799,7 @@ main {
 }
 
 main.dark .page-list .list .level.active button {
-    color: #c1b8ff;
+    color: var(--color-primary);
 }
 
 .page-list .list .rank {
