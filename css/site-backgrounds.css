@@ -14,12 +14,26 @@ body {
     min-height: 100vh;
     background: transparent !important;
 }
-#app::before {
+#app {
+    position: relative;
+    z-index: 0;
+    isolation: isolate;
+    min-height: 100vh;
+    background: transparent !important;
+}
+/* This dedicated layer sits behind the app content without negative stacking. */
+#app > .snalist-ambient-background {
     position: fixed;
-    z-index: -2;
+    z-index: 0;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    background: transparent;
+}
+#app > .snalist-ambient-background::before {
+    position: absolute;
     inset: 0;
     content: "";
-    pointer-events: none;
     background-image:
         linear-gradient(var(--snalist-wallpaper-tint, rgba(5,7,12,.42)), var(--snalist-wallpaper-tint, rgba(5,7,12,.42))),
         var(--snalist-wallpaper-image, none),
@@ -27,13 +41,9 @@ body {
     background-position: center, center, center;
     background-size: cover, cover, cover;
     background-repeat: no-repeat;
-    background-attachment: fixed, fixed, fixed;
-    transform: translateZ(0);
 }
-/* Low-contrast geometric motifs sit above the atmosphere but behind content. */
-#app::after {
-    position: fixed;
-    z-index: -1;
+#app > .snalist-ambient-background::after {
+    position: absolute;
     inset: 0;
     content: "";
     pointer-events: none;
@@ -41,18 +51,22 @@ body {
     background-position: center, center;
     background-size: cover, 104px 104px;
     background-repeat: no-repeat, repeat;
-    opacity: .9;
+    opacity: var(--snalist-theme-art-opacity, .9);
     mix-blend-mode: var(--snalist-theme-art-blend, soft-light);
-    transform: translateZ(0);
+}
+#app > :not(.snalist-ambient-background):not(.side-discord-cta) {
+    position: relative;
+    z-index: 1;
 }
 #app > header {
     position: relative;
     z-index: 5;
-    background: linear-gradient(112deg, color-mix(in srgb, var(--snagd-header, #111522) 88%, var(--color-primary) 12%), var(--snagd-header, #111522)) !important;
+    background: var(--snagd-header, #111522) !important;
     border-bottom: 1px solid color-mix(in srgb, var(--snagd-border, #343b4e) 76%, var(--color-primary) 24%);
     box-shadow: 0 10px 34px rgba(0,0,0,.16), inset 0 1px 0 rgba(255,255,255,.035);
     backdrop-filter: blur(16px) saturate(1.12);
 }
+#app > .side-discord-cta { z-index: 20; }
 #app main,
 #app .page-list,
 #app .submission-page,
@@ -68,7 +82,7 @@ body {
 #app .page-leaderboard .player-container,
 #app main.qol-page > .qol-shell,
 #app .submission-panel {
-    background: linear-gradient(145deg, color-mix(in srgb, var(--snagd-panel, #10131c) 96%, var(--color-primary) 4%), var(--snagd-panel, #10131c)) !important;
+    background: linear-gradient(145deg, color-mix(in srgb, var(--snagd-panel, #10131c) 98%, var(--color-primary) 2%), var(--snagd-panel, #10131c)) !important;
     border-color: color-mix(in srgb, var(--snagd-border, #252b3a) 82%, var(--color-primary) 18%);
     box-shadow: 0 18px 52px rgba(0,0,0,.13), inset 0 1px 0 rgba(255,255,255,.035);
     backdrop-filter: blur(14px) saturate(1.14);
@@ -79,7 +93,7 @@ body {
 #app .snalist-settings-card,
 #app .admin-statistics-panel,
 #app .submission-card {
-    background: linear-gradient(135deg, color-mix(in srgb, var(--snagd-panel-soft, #151a25) 92%, var(--color-primary) 8%), var(--snagd-panel-soft, #151a25));
+    background: linear-gradient(135deg, color-mix(in srgb, var(--snagd-panel-soft, #151a25) 96%, var(--color-primary) 4%), var(--snagd-panel-soft, #151a25));
     backdrop-filter: blur(10px) saturate(1.1);
     -webkit-backdrop-filter: blur(10px) saturate(1.1);
 }
@@ -90,12 +104,7 @@ body {
     background-color: transparent;
 }
 @media (max-width: 700px) {
-    #app::before {
-        background-attachment: scroll, scroll, scroll;
-    }
-    #app::after { transform: none; }
+    #app > .snalist-ambient-background::before,
+    #app > .snalist-ambient-background::after { background-attachment: scroll; }
 }
-@media (prefers-reduced-motion: reduce) {
-    #app::before { transform: none; }
-}
-body.snalist-simplified-visuals #app::after { opacity: .12; }
+body.snalist-simplified-visuals #app > .snalist-ambient-background::after { opacity: .12; }
