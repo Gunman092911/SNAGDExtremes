@@ -77,77 +77,95 @@ const THEME_PATTERNS = {
     'the-eschaton': { dark: 'repeating-conic-gradient(from 24deg at 50% 50%,rgba(180,154,255,.06) 0deg 8deg,transparent 8deg 22deg),linear-gradient(135deg,transparent 48%,rgba(73,216,255,.055) 49%,transparent 50%)', light: 'repeating-conic-gradient(from 24deg at 50% 50%,rgba(91,95,191,.045) 0deg 8deg,transparent 8deg 22deg),linear-gradient(135deg,transparent 48%,rgba(73,160,220,.045) 49%,transparent 50%)' }
 };
 
+
 const THEME_ART_CONFIG = {
-    classic: { motif: 'prism', colors: ['#b9a8ff','#7095ff','#f2c3ff'] },
-    inferno: { motif: 'fracture', colors: ['#ff314d','#ff8950','#ffc0c8'] },
-    bloodbath: { motif: 'fracture', colors: ['#ff4a34','#ffad55','#b81725'] },
-    tidal: { motif: 'waves', colors: ['#37dfff','#3d9fff','#c8f8ff'] },
-    limbo: { motif: 'portal', colors: ['#ffb944','#ff4d47','#ffe5a1'] },
-    golden: { motif: 'foliage', colors: ['#b7e34a','#719d35','#df6942'] },
-    'white-space': { motif: 'minimal', colors: ['#a8d7ff','#e3f5ff','#729ed8'] },
-    'change-of-scene': { motif: 'cinematic', colors: ['#ff7951','#67cf91','#55c9ee'] },
-    nhelv: { motif: 'scan', colors: ['#f4f4f7','#f04452','#a7a7b2'] },
-    'black-blizzard': { motif: 'ice', colors: ['#e8f8ff','#55d9ed','#ff9b58'] },
-    rust: { motif: 'metal', colors: ['#d88c5a','#8da6a4','#efc49b'] },
-    clubstep: { motif: 'spikes', colors: ['#f6d54c','#39d9e8','#fff0a0'] },
-    'stereo-madness': { motif: 'grid', colors: ['#72e85d','#53aaff','#8af3ed'] },
-    deadlocked: { motif: 'neon', colors: ['#fb4b84','#9b69ff','#35ddff'] },
-    'the-eschaton': { motif: 'crystal', colors: ['#a78cff','#48d8ff','#ffb25c'] }
+    classic: { colors: ['#b6a4ff','#6ea0ff','#f3c8ff'], motif: 'prism' },
+    inferno: { colors: ['#ff3048','#ff7749','#f8c0c7'], motif: 'hell' },
+    bloodbath: { colors: ['#ff3d34','#ff9b45','#9d1125'], motif: 'gears' },
+    tidal: { colors: ['#30dfff','#167dff','#e6fcff','#ffe18a'], motif: 'waves' },
+    limbo: { colors: ['#ffbd59','#e54154','#7971ff','#ffe3a1'], motif: 'keys' },
+    golden: { colors: ['#b7da48','#638e36','#de7542'], motif: 'jungle' },
+    'white-space': { colors: ['#a8d9ff','#efb8db','#f6fbff'], motif: 'architecture' },
+    'change-of-scene': { colors: ['#f16c49','#64c58b','#62c8ee','#edbb67'], motif: 'cinema' },
+    nhelv: { colors: ['#f4f4f6','#d52e42','#85858f'], motif: 'glitch' },
+    'black-blizzard': { colors: ['#f5fbff','#65dff0','#ff914e'], motif: 'blizzard' },
+    rust: { colors: ['#d18455','#8e9d98','#e5bd91'], motif: 'machinery' },
+    clubstep: { colors: ['#f1d03b','#a8d92e','#49daeb'], motif: 'demon' },
+    'stereo-madness': { colors: ['#3f8aff','#58d9f5','#83f36c'], motif: 'grid' },
+    deadlocked: { colors: ['#ff58bd','#9b68ff','#27e8ed','#9bf05d'], motif: 'arcade' },
+    'the-eschaton': { colors: ['#b49aff','#49d8ff','#ffb34c'], motif: 'crystal' }
 };
 
 function buildThemeArtwork(themeId, dark) {
     const config = THEME_ART_CONFIG[themeId] || THEME_ART_CONFIG.classic;
-    const a = config.colors[0], b = config.colors[1], c = config.colors[2];
-    const motif = config.motif;
-    let geometry = '';
-    if (motif === 'fracture') {
-        geometry = '<path d="M0-104 18-34 86-82 43-8 113 34 31 25 4 112-13 34-105 67-39-5-79-82-8-37Z" fill="' + a + '" fill-opacity=".10" stroke="' + a + '" stroke-width="2"/><path d="M-92-68 -26-18 -8 43 42 5 102 34 M-40-104 -17-34 20-4 8 68 M-108 22 -38 8 0-22 64-10" stroke="' + b + '" stroke-width="2" stroke-linecap="round"/><path d="M-68 78 -25 16 4 30 45-48 81-68" stroke="' + c + '" stroke-width="1.5" stroke-dasharray="3 10"/>';
-    } else if (motif === 'waves') {
-        geometry = '<path d="M-126-38 C-78-99-28 18 20-37S91-82 132-28 M-132 2 C-78-60-28 58 20 3S91-42 132 12 M-132 42 C-78-20-28 98 20 43S91-2 132 52" stroke="' + a + '" stroke-width="2.4"/><path d="M-104-76 C-44-120 42-112 106-62 M-110 83 C-44 40 44 50 110 91" stroke="' + b + '" stroke-width="1.4" stroke-dasharray="5 9"/><circle cx="-76" cy="-72" r="5" fill="' + c + '"/><circle cx="82" cy="68" r="3" fill="' + c + '"/><circle cx="110" cy="-54" r="2.5" fill="' + a + '"/>';
-    } else if (motif === 'portal') {
-        geometry = '<circle r="76" stroke="' + a + '" stroke-width="2.6" stroke-dasharray="230 34 68 34"/><circle r="55" stroke="' + b + '" stroke-width="1.8" stroke-dasharray="7 8"/><circle r="34" stroke="' + c + '" stroke-width="1.2"/><path d="M-88-18 A90 90 0 0 1 33-91 M35 92 A90 90 0 0 1-90 30" stroke="' + a + '" stroke-width="5" stroke-linecap="round"/><path d="M-4-8 V62 M-4 42 H34 M20 42 V59 M-4 62 H13" stroke="' + c + '" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-4" cy="-8" r="12" stroke="' + c + '" stroke-width="5"/>';
-    } else if (motif === 'foliage') {
-        geometry = '<path d="M-104 86 C-65 44-66-16-8-94 M-61 52 C-3 49 29 10 41-30 M-35 3 C-83-18-92-48-87-72 M-9-39 C39-57 71-47 94-83" stroke="' + b + '" stroke-width="3" stroke-linecap="round"/><path d="M-76 21 C-123-2-123-46-88-67 C-61-44-52-4-76 21Z M-12-57 C-42-101-16-125 16-112 C28-83 15-58-12-57Z M28-27 C37-72 81-80 102-51 C91-18 58-8 28-27Z M-38 41 C-19 4 19 8 28 39 C9 68-18 68-38 41Z" fill="' + a + '" fill-opacity=".16" stroke="' + a + '" stroke-width="2"/><circle cx="-76" cy="21" r="3" fill="' + c + '"/><circle cx="28" cy="-27" r="3" fill="' + c + '"/>';
-    } else if (motif === 'minimal') {
-        geometry = '<path d="M0-100 86-50 86 49 0 100-86 49-86-50Z M0-100V0 M-86-50 0 0 86-50 M0 0V100 M-86 49 0 0 86 49" stroke="' + a + '" stroke-width="2"/><path d="M-50-28 -2-57 48-28 48 28 -2 57 -50 28Z" stroke="' + b + '" stroke-width="1.5" stroke-dasharray="4 7"/><circle r="9" fill="' + c + '" fill-opacity=".5"/><path d="M-120 0H-89 M90 0H120 M0-126V-92 M0 94V126" stroke="' + c + '" stroke-width="2"/>';
-    } else if (motif === 'cinematic') {
-        geometry = '<path d="M-130-65 0-12 130-80 69 2 145 80 5 37-112 98-51 12Z" fill="' + a + '" fill-opacity=".12" stroke="' + a + '" stroke-width="2"/><path d="M-125-18 C-50-70 40 65 128 12 M-126 32 C-48-20 39 111 126 62" stroke="' + b + '" stroke-width="2"/><path d="M-95-104 0-58 94-111 M-105 108 0 62 105 105" stroke="' + c + '" stroke-width="1.5" stroke-dasharray="6 8"/><circle cx="0" cy="0" r="22" stroke="' + a + '" stroke-width="2"/>';
-    } else if (motif === 'scan') {
-        geometry = '<path d="M-108-82H70L108-44V82H-70L-108 44Z" stroke="' + a + '" stroke-width="2"/><path d="M-80-52H80 M-80-34H35 M-80-16H95 M-80 2H54 M-80 20H88 M-80 38H14" stroke="' + b + '" stroke-width="2"/><path d="M-110-8H-38L-16 14H82 M20-108V-46L-1-25V84" stroke="' + c + '" stroke-width="3"/><rect x="55" y="-76" width="55" height="7" fill="' + b + '"/><rect x="-105" y="63" width="36" height="7" fill="' + c + '"/>';
-    } else if (motif === 'ice') {
-        geometry = '<path d="M0-112 30-34 97-86 58-6 118 28 36 27 0 112-28 36-111 72-48-4-84-86-9-39Z" fill="' + a + '" fill-opacity=".12" stroke="' + a + '" stroke-width="2"/><path d="M-84-72 -14-21 5 42 42-15 95 45 M-35-100 -10-34 14 4 4 72" stroke="' + b + '" stroke-width="2"/><path d="M-120 0H-56 M58-96 88-58 117-50" stroke="' + c + '" stroke-width="4" stroke-linecap="round"/><circle cx="80" cy="82" r="4" fill="' + c + '"/>';
-    } else if (motif === 'metal') {
-        geometry = '<path d="M-78-44 -26-75 26-75 78-44 78 44 26 75-26 75-78 44Z" stroke="' + a + '" stroke-width="3"/><path d="M-54-30 -18-52 18-52 54-30 54 30 18 52-18 52-54 30Z" stroke="' + b + '" stroke-width="2"/><circle r="23" stroke="' + c + '" stroke-width="7"/><circle cx="-64" cy="-50" r="7" stroke="' + a + '" stroke-width="3"/><circle cx="64" cy="-50" r="7" stroke="' + a + '" stroke-width="3"/><circle cx="-64" cy="50" r="7" stroke="' + a + '" stroke-width="3"/><circle cx="64" cy="50" r="7" stroke="' + a + '" stroke-width="3"/><path d="M-110 0H-87 M88 0H111 M0-100V-78 M0 78V100" stroke="' + c + '" stroke-width="5"/>';
-    } else if (motif === 'spikes') {
-        geometry = '<path d="M-115 68 -76-42 -37 68 2-74 42 68 80-42 116 68" fill="' + a + '" fill-opacity=".12" stroke="' + a + '" stroke-width="3" stroke-linejoin="round"/><path d="M-118-38H-82 M82-38H118 M-40-96H40" stroke="' + c + '" stroke-width="5"/><rect x="-22" y="-18" width="44" height="44" rx="3" transform="rotate(45)" stroke="' + b + '" stroke-width="3"/><circle cx="0" cy="0" r="15" stroke="' + c + '" stroke-width="2"/>';
-    } else if (motif === 'grid') {
-        geometry = '<path d="M-112-66 0-112 112-66 112 66 0 112-112 66Z M-112-66 0 0 112-66 M0-112V0 M-112 66 0 0 112 66 M0 0V112" stroke="' + b + '" stroke-width="2"/><circle r="65" stroke="' + a + '" stroke-width="2.5" stroke-dasharray="12 12"/><circle r="36" stroke="' + c + '" stroke-width="3"/><path d="M-128 0H-76 M76 0H128 M0-128V-76 M0 76V128" stroke="' + a + '" stroke-width="2"/>';
-    } else if (motif === 'neon') {
-        geometry = '<circle r="92" stroke="' + a + '" stroke-width="3" stroke-dasharray="150 32 70 28"/><circle r="62" stroke="' + b + '" stroke-width="2" stroke-dasharray="6 9"/><path d="M-110-72 0-18 110-86 62 8 124 78 6 38-112 94-52 8Z" fill="' + c + '" fill-opacity=".08" stroke="' + c + '" stroke-width="2"/><path d="M-118 0H-78 M78 0H118 M0-118V-78 M0 78V118" stroke="' + b + '" stroke-width="4"/>';
-    } else {
-        geometry = '<path d="M0-112 32-34 110-64 55 0 112 52 30 34 0 112-32 34-110 64-55 0-112-52-30-34Z" fill="' + a + '" fill-opacity=".12" stroke="' + a + '" stroke-width="2"/><path d="M0-112V112 M-110-52 110 52 M-110 64 110-64 M-112 0H112" stroke="' + b + '" stroke-width="1.6"/><circle r="43" stroke="' + c + '" stroke-width="2" stroke-dasharray="7 9"/><circle r="11" fill="' + c + '" fill-opacity=".45"/>';
+    const [a,b,c,d=c] = config.colors;
+    const line = (color, width=2) => 'fill="none" stroke="' + color + '" stroke-width="' + width + '" stroke-linecap="round" stroke-linejoin="round"';
+    const gear = (x,y,r,color) => {
+        const points = [];
+        for (let i=0;i<32;i+=1) {
+            const angle = Math.PI*2*i/32-Math.PI/2, radius = r*(i%4<2?1:.83);
+            points.push((Math.cos(angle)*radius).toFixed(1)+','+(Math.sin(angle)*radius).toFixed(1));
+        }
+        return '<g transform="translate('+x+' '+y+')"><polygon points="'+points.join(' ')+'" fill="'+color+'" fill-opacity=".09" stroke="'+color+'" stroke-width="3"/><circle r="'+(r*.56)+'" '+line(color,2)+'/><circle r="'+(r*.16)+'" fill="'+color+'" fill-opacity=".25" stroke="'+color+'" stroke-width="2"/></g>';
+    };
+    const key = (x,y,s,color,angle=0) => '<g transform="translate('+x+' '+y+') rotate('+angle+') scale('+s+')" '+line(color,6)+'><circle r="12"/><path d="M12 0H59V13H45V25H32V13H12"/></g>';
+    const shard = (x,y,s,color,angle=0) => '<g transform="translate('+x+' '+y+') rotate('+angle+') scale('+s+')"><path d="M0-110 31-28 17 88-28 40-13-38Z" fill="'+color+'" fill-opacity=".15" stroke="'+color+'" stroke-width="2"/><path d="M0-110 0 8 17 88 M-13-38 0 8 31-28" '+line(color,1.4)+'/></g>';
+    let art = '';
+
+    switch (config.motif) {
+        case 'prism':
+            art = '<g opacity=".72"><path d="M-35 300 170 85 375 300 170 515Z M170 85V515 M-35 300H375 M-35 300 170 410 375 300" '+line(a,2)+'/><path d="M110 240 170 180 230 240 170 300Z" fill="'+b+'" fill-opacity=".1" stroke="'+b+'" stroke-width="2"/><path d="M1225 690 1420 485 1615 690 1420 895Z M1420 485V895 M1225 690H1615" '+line(c,2)+'/></g><g opacity=".4"><circle cx="1420" cy="190" r="82" '+line(a,2)+'/><circle cx="1420" cy="190" r="53" '+line(c,1.5)+'/><path d="M0 710 170 615 340 710 M1260 170 1435 80 1600 170" '+line(b,3)+'/></g>';
+            break;
+        case 'hell':
+            art = '<g transform="translate(150 260)" opacity=".62"><path d="M-126-70 -58-42 -28-116 10-52 84-106 71-28 139 4 72 35 84 112 12 62 -36 122 -52 47 -130 40 -76-12Z" fill="'+a+'" fill-opacity=".12" stroke="'+a+'" stroke-width="3"/><path d="M-80-8 -30-28 0-5 38-27 91-5 54 19 15 35-28 28Z" fill="#050306" stroke="'+b+'" stroke-width="2"/><path d="M-48-2 -25-16 -7-1 M20-2 43-16 59-1" '+line(c,5)+'/></g><g opacity=".44"><path d="M0 750 80 660 142 755 205 630 273 755 345 662 414 755 M1180 220 1245 125 1310 220 1378 112 1443 220 1510 120 1580 220" '+line(a,3)+'/><path d="M120 840 210 760 295 850 M1320 850 1405 755 1490 850" '+line(b,2)+'/><circle cx="1410" cy="650" r="120" '+line(a,2)+'/></g>';
+            break;
+        case 'gears':
+            art = gear(170,220,112,a)+gear(1435,760,145,a)+gear(1330,190,58,b)+'<g opacity=".48"><path d="M0 95 125 220 250 95 M1230 980 1370 820 1510 980 M0 500 170 420 330 500 M1280 420 1450 330 1610 420" '+line(b,2)+'/><path d="M60 0 140 95 245 20 M1280 50 1390 130 1510 25" '+line(c,1.4)+'/><circle cx="410" cy="775" r="5" fill="'+c+'"/><circle cx="1110" cy="240" r="4" fill="'+c+'"/></g>';
+            break;
+        case 'waves':
+            art = '<g opacity=".62"><path d="M-70 680 C130 470 255 840 455 610S770 390 970 620 1310 850 1690 520" stroke="'+b+'" stroke-width="92" stroke-opacity=".14" fill="none"/><path d="M-70 680 C130 470 255 840 455 610S770 390 970 620 1310 850 1690 520" '+line(a,5)+'/><path d="M-80 760 C120 560 270 920 485 700S790 500 1000 710 1320 930 1690 635" '+line(c,4)+'/><path d="M-80 825 C130 640 290 985 510 775S810 585 1035 790 1360 1000 1690 735" '+line(b,2)+'/><path d="M900 120 C980 25 1130 25 1210 120 C1130 215 980 215 900 120Z" fill="'+d+'" fill-opacity=".12" stroke="'+c+'" stroke-width="2"/><circle cx="1055" cy="120" r="55" '+line(d,2)+'/></g><g opacity=".48"><path d="M0 130 110 40 220 130 110 220Z M260 300 335 235 410 300 335 365Z M1290 65 1395-20 1500 65 1395 150Z" fill="'+b+'" fill-opacity=".08" stroke="'+b+'" stroke-width="2"/><path d="M-30 510 35 455 100 510 M1510 450 1575 390 1640 450" '+line(c,3)+'/><circle cx="285" cy="115" r="7" fill="'+d+'"/><circle cx="1460" cy="290" r="5" fill="'+c+'"/></g>';
+            break;
+        case 'keys':
+            art = '<g opacity=".55"><circle cx="1290" cy="495" r="190" '+line(b,2)+'/><circle cx="1290" cy="495" r="145" stroke="'+a+'" stroke-width="6" stroke-dasharray="16 18" fill="none"/><circle cx="1290" cy="495" r="92" '+line(d,2)+'/><path d="M1110 495 A180 180 0 0 1 1290 315 M1290 675 A180 180 0 0 1 1470 495" '+line(b,5)+'/><path d="M0 120 160 260 320 120 M0 880 160 740 320 880 M1080 80 1240 210 1400 80" '+line(b,2)+'/></g>'+key(190,190,.92,a,-18)+key(450,690,.7,d,22)+key(1030,190,.78,a,18)+key(1470,835,.75,d,-22)+'<g opacity=".4"><path d="M180 40V120 M180 120 205 145 230 120 255 145 280 120 M470 790 495 815 520 790 545 815 570 790" '+line(b,2)+'/></g>';
+            break;
+        case 'jungle':
+            art = '<g opacity=".56"><path d="M80 0 C130 180 20 280 130 450S80 760 190 1000 M1520 0 C1430 180 1580 300 1460 465S1510 760 1400 1000" '+line(b,5)+'/><path d="M130 245 C-5 165-15 70 55 35 C140 75 185 165 130 245Z M125 485 C0 430-8 330 64 300 C151 340 190 420 125 485Z M151 725 C22 650 20 550 90 535 C177 570 212 650 151 725Z M1465 225 C1590 140 1600 70 1530 32 C1440 70 1400 160 1465 225Z M1450 535 C1570 480 1590 380 1515 350 C1435 390 1400 470 1450 535Z" fill="'+a+'" fill-opacity=".13" stroke="'+a+'" stroke-width="2"/><path d="M70 690H245V1000H70Z M1340 670H1515V1000H1340Z" fill="'+b+'" fill-opacity=".08" stroke="'+b+'" stroke-width="3"/><path d="M70 690 155 625 245 690 M1340 670 1425 605 1515 670" '+line(c,3)+'/></g><g opacity=".4"><path d="M0 345 C110 250 180 310 245 220 M1350 310 C1430 210 1510 260 1600 150 M0 850 C100 760 195 840 285 730 M1310 850 C1420 745 1510 825 1600 720" '+line(b,3)+'/></g>';
+            break;
+        case 'architecture':
+            art = '<g opacity=".52"><path d="M90 125H490V430H90Z M1110 90H1510V395H1110Z M190 600H520V865H190Z M1080 610H1430V900H1080Z" '+line(a,2)+'/><path d="M90 125 290 40 490 125 M1110 90 1310 10 1510 90 M190 600 355 525 520 600 M1080 610 1255 535 1430 610" '+line(b,2)+'/><path d="M290 40V340 M1310 10V320 M355 525V800 M1255 535V830" '+line(c,1.5)+'/><path d="M650 170 800 85 950 170 950 390 800 475 650 390Z M800 85V475 M650 170 800 255 950 170 M650 390 800 255 950 390" '+line(a,2)+'/><circle cx="800" cy="255" r="9" fill="'+b+'" fill-opacity=".65"/></g><g opacity=".36"><path d="M0 520 70 450 140 520 70 590Z M1470 490 1540 420 1610 490 1540 560Z M565 825 620 770 675 825 620 880Z" fill="'+b+'" fill-opacity=".13" stroke="'+b+'" stroke-width="2"/><path d="M580 120H1020 M580 880H1020" '+line(c,1.5)+'/></g>';
+            break;
+        case 'cinema':
+            art = '<g opacity=".48"><path d="M0 80H360V920H0Z M1240 40H1600V960H1240Z" '+line(d,2)+'/><path d="M20 80V920 M80 80V920 M140 80V920 M200 80V920 M260 80V920 M320 80V920 M1260 40V960 M1320 40V960 M1380 40V960 M1440 40V960 M1500 40V960 M1560 40V960" stroke="'+d+'" stroke-width="2" stroke-opacity=".55"/><path d="M460 0 C350 180 420 290 530 370 M1140 0 C1250 180 1180 290 1070 370" '+line(a,5)+'/><path d="M460 0 C580 180 510 290 400 370 M1140 0 C1020 180 1090 290 1200 370" '+line(b,5)+'/><rect x="620" y="270" width="360" height="245" rx="18" fill="'+c+'" fill-opacity=".08" stroke="'+c+'" stroke-width="3"/><path d="M675 325H925V455H675Z M800 515V575 M720 575H880" '+line(c,2)+'/></g><g opacity=".4"><path d="M0 700 360 540 540 700 360 860Z M1060 720 1240 550 1600 720 1240 890Z" fill="'+a+'" fill-opacity=".08" stroke="'+a+'" stroke-width="2"/><circle cx="800" cy="770" r="66" '+line(c,2)+'/><circle cx="800" cy="770" r="39" '+line(d,2)+'/></g>';
+            break;
+        case 'glitch':
+            art = '<g opacity=".58"><path d="M100 170H580L650 240V690H170L100 620Z M940 260H1390L1500 370V820H1050L940 710Z" '+line(a,2)+'/><path d="M145 250H500 M145 285H580 M145 320H415 M145 355H560 M145 390H480 M145 425H535 M985 345H1350 M985 380H1420 M985 415H1300 M985 450H1450 M985 485H1370" stroke="'+a+'" stroke-width="3" stroke-opacity=".55"/><path d="M0 490H390L430 450H700 M850 170V420L810 460V900 M1120 0V160L1160 200H1600" '+line(b,4)+'/><path d="M0 525H340 M1260 220H1600 M280 820H650 M850 640H1180" stroke="'+b+'" stroke-width="9" stroke-opacity=".35"/><path d="M250 480H510 M1040 570H1320" stroke="'+c+'" stroke-width="13" stroke-opacity=".35"/></g><g opacity=".32"><circle cx="800" cy="500" r="250" '+line(a,1.5)+'/><circle cx="800" cy="500" r="190" '+line(c,1.5)+'/><circle cx="800" cy="500" r="130" '+line(a,1.5)+'/></g>';
+            break;
+        case 'blizzard':
+            art = '<g opacity=".64"><path d="M-50 300 65 225 155 315 245 210 340 305 440 190 535 290 630 180 725 280 820 170 920 280 1020 180 1110 280 1210 190 1310 290 1410 200 1510 290 1660 195" stroke="'+a+'" stroke-width="8" fill="none"/><path d="M-50 700 65 775 155 685 245 790 340 695 440 810 535 710 630 825 725 720 820 830 920 720 1020 810 1110 710 1210 800 1310 700 1410 790 1510 700 1660 810" stroke="'+a+'" stroke-width="7" fill="none"/><path d="M-20 500H1620" stroke="'+b+'" stroke-width="3" stroke-dasharray="12 20" opacity=".65"/><path d="M0 130H1600 M0 145 C350 60 520 110 800 155S1280 210 1600 112" stroke="'+c+'" stroke-width="3" fill="none" opacity=".8"/></g><g opacity=".4"><path d="M190 420 270 340 350 420 270 500Z M1250 570 1330 490 1410 570 1330 650Z" fill="'+b+'" fill-opacity=".1" stroke="'+b+'" stroke-width="2"/><circle cx="390" cy="155" r="4" fill="'+c+'"/><circle cx="1110" cy="175" r="3" fill="'+c+'"/></g>';
+            break;
+        case 'machinery':
+            art = gear(180,220,130,a)+gear(1415,775,165,b)+gear(1350,200,62,c)+'<g opacity=".5"><path d="M0 80H310L390 160V340 M1220 0V250L1300 330H1600 M0 850H320L410 760H580 M1010 1000V820L1090 740H1600" '+line(b,3)+'/><path d="M390 160 510 160V245H630 M1090 740 980 740V650H850 M800 0V135 M800 865V1000" '+line(a,2)+'/><rect x="505" y="140" width="130" height="105" fill="'+a+'" fill-opacity=".08" stroke="'+a+'" stroke-width="2"/><rect x="820" y="655" width="150" height="100" fill="'+b+'" fill-opacity=".08" stroke="'+b+'" stroke-width="2"/><circle cx="580" cy="190" r="8" fill="'+c+'"/><circle cx="895" cy="705" r="8" fill="'+c+'"/></g>';
+            break;
+        case 'demon':
+            art = '<g transform="translate(800 475)" opacity=".6"><path d="M-245-80 -340-230 -155-165 -80-260 0-145 80-260 155-165 340-230 245-80 285 110 160 225 0 275-160 225-285 110Z" fill="#050402" fill-opacity=".7" stroke="'+a+'" stroke-width="4"/><path d="M-170-48 -85-105 0-55 85-105 170-48 110 0 0 30-110 0Z" fill="#050402" stroke="'+a+'" stroke-width="3"/><path d="M-150-42 -90-77 -45-35 M45-35 90-77 150-42" '+line(b,10)+'/><path d="M-120 110 -78 75 -40 118 0 78 40 118 78 75 120 110" '+line(a,7)+'/><path d="M-70 128 -50 184 -24 133 0 192 24 133 50 184 70 128" fill="'+a+'" fill-opacity=".35" stroke="'+a+'" stroke-width="3"/></g><g opacity=".38"><path d="M0 160H320 M1280 160H1600 M0 790H360 M1240 790H1600" '+line(b,2)+'/><path d="M120 0 180 120 240 0 M1360 0 1420 120 1480 0" '+line(a,4)+'/><circle cx="230" cy="480" r="72" '+line(c,3)+'/><circle cx="1370" cy="480" r="72" '+line(c,3)+'/></g>';
+            break;
+        case 'grid':
+            art = '<g opacity=".6"><path d="M0 0H1600V1000H0Z M0 250H1600 M0 500H1600 M0 750H1600 M400 0V1000 M800 0V1000 M1200 0V1000" '+line(a,1)+' opacity=".36"/><path d="M-30 800 80 690 190 800 300 690 410 800 M1190 810 1300 700 1410 810 1520 700 1630 810" '+line(c,6)+'/><path d="M170 310 225 205 280 310Z M1320 430 1375 325 1430 430Z M650 850 705 745 760 850Z" fill="#050b19" stroke="'+b+'" stroke-width="4"/><path d="M80 90 120 45 160 90 120 135Z M1430 120 1470 75 1510 120 1470 165Z" fill="'+c+'" fill-opacity=".16" stroke="'+c+'" stroke-width="2"/></g>';
+            break;
+        case 'arcade':
+            art = '<g opacity=".6"><path d="M0 295 C160 190 270 385 430 280S700 180 850 280 1130 390 1280 280 1480 175 1640 285" stroke="'+a+'" stroke-width="12" fill="none"/><path d="M0 360 C160 255 270 450 430 345S700 245 850 345 1130 455 1280 345 1480 240 1640 350" '+line(c,3)+'/><path d="M120 0V650H245V0 M1360 0V650H1485V0" stroke="'+c+'" stroke-width="5" stroke-dasharray="18 12" fill="none"/><path d="M120 250H245 M1360 250H1485" stroke="'+a+'" stroke-width="22" stroke-opacity=".24"/><path d="M0 760 100 660 200 760 300 660 400 760 M1200 770 1300 670 1400 770 1500 670 1600 770" '+line(b,4)+'/><circle cx="510" cy="640" r="45" fill="'+d+'" fill-opacity=".16" stroke="'+d+'" stroke-width="5"/><circle cx="510" cy="640" r="13" fill="'+d+'"/><circle cx="1080" cy="175" r="38" fill="'+d+'" fill-opacity=".16" stroke="'+d+'" stroke-width="5"/><circle cx="1080" cy="175" r="11" fill="'+d+'"/></g>';
+            break;
+        case 'crystal':
+            art = '<g opacity=".58">'+shard(190,330,1.7,a,-18)+shard(1380,360,1.5,a,20)+shard(1270,790,.95,b,-28)+shard(430,820,.78,c,35)+shard(920,150,.8,b,-8)+'<path d="M625 480 800 335 975 480 975 690 800 835 625 690Z M800 335V835 M625 480 800 590 975 480 M625 690 800 590 975 690" '+line(a,2)+'/><circle cx="800" cy="590" r="118" stroke="'+b+'" stroke-width="5" stroke-dasharray="35 13" fill="none"/><circle cx="800" cy="590" r="76" '+line(c,2)+'/><circle cx="800" cy="590" r="31" fill="'+c+'" fill-opacity=".16" stroke="'+c+'" stroke-width="3"/><circle cx="1210" cy="185" r="70" '+line(c,4)+'/><circle cx="1210" cy="185" r="42" '+line(b,2)+'/><circle cx="290" cy="700" r="58" '+line(b,4)+'/></g>';
+            break;
     }
 
-    const anchors = [
-        [145,170,.82,-16], [1455,165,.72,19], [155,835,.78,12],
-        [1440,825,.86,-11], [805,110,.48,9], [805,900,.52,-14], [800,505,.36,5]
-    ];
-    const clusters = anchors.map((point,index) => {
-        const opacity = index === 6 ? '.24' : (index === 4 || index === 5 ? '.43' : '.62');
-        return '<g transform="translate(' + point[0] + ' ' + point[1] + ') rotate(' + point[3] + ') scale(' + point[2] + ')" opacity="' + opacity + '">' + geometry + '</g>';
-    }).join('');
-    const lightOpacity = dark ? '.82' : '.48';
+    const overallOpacity = dark ? '.76' : '.52';
     const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">' +
-        '<defs><linearGradient id="shine" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + a + '" stop-opacity=".5"/><stop offset="1" stop-color="' + c + '" stop-opacity=".08"/></linearGradient></defs>' +
-        '<g fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="' + lightOpacity + '">' +
-        '<path d="M-40 310 C180 170 255 270 380 170 S610 95 690 160 M915 850 C1060 740 1210 880 1390 720 S1580 690 1660 760" stroke="' + b + '" stroke-width="1.6" stroke-dasharray="3 12"/>' +
-        '<path d="M0 510 C220 410 280 590 470 475 M1130 245 C1300 120 1440 300 1640 155" stroke="' + c + '" stroke-width="1.3"/>' +
-        '</g><g>' + clusters + '</g>' +
-        '<g fill="' + c + '" opacity="' + (dark ? '.7' : '.38') + '">' +
-        '<circle cx="350" cy="115" r="3"/><circle cx="515" cy="805" r="2.5"/><circle cx="1190" cy="100" r="3"/><circle cx="1270" cy="935" r="2"/><circle cx="650" cy="320" r="2"/><circle cx="1015" cy="670" r="2.5"/><circle cx="90" cy="550" r="2"/><circle cx="1510" cy="500" r="3"/>' +
-        '</g><g stroke="url(#shine)" stroke-width="2" fill="none" opacity="' + (dark ? '.36' : '.22') + '">' +
-        '<path d="M0 70 180 0 M0 115 280 0 M1600 850 1420 1000 M1600 900 1320 1000 M580 0 680 80 M1020 1000 1130 920"/>' +
-        '</g></svg>';
+        '<defs><linearGradient id="mist" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+a+'" stop-opacity=".25"/><stop offset="1" stop-color="'+c+'" stop-opacity="0"/></linearGradient><radialGradient id="glow"><stop offset="0" stop-color="'+c+'" stop-opacity=".18"/><stop offset="1" stop-color="'+c+'" stop-opacity="0"/></radialGradient></defs>' +
+        '<rect width="1600" height="1000" fill="url(#mist)" opacity=".16"/><ellipse cx="800" cy="500" rx="690" ry="420" fill="url(#glow)"/>' +
+        '<g opacity="'+overallOpacity+'" stroke-linecap="round" stroke-linejoin="round">'+art+'</g>' +
+        '<g fill="'+c+'" opacity="'+(dark?'.52':'.3')+'"><circle cx="350" cy="115" r="3"/><circle cx="515" cy="805" r="2.5"/><circle cx="1190" cy="100" r="3"/><circle cx="1270" cy="935" r="2"/><circle cx="650" cy="320" r="2"/><circle cx="1015" cy="670" r="2.5"/><circle cx="90" cy="550" r="2"/><circle cx="1510" cy="500" r="3"/><circle cx="780" cy="80" r="2"/><circle cx="830" cy="930" r="2"/></g></svg>';
     return 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")';
 }
 
@@ -158,69 +176,23 @@ export const THEME_ARTWORK = Object.fromEntries(
     }])
 );
 
-const THEME_PRESET_IDS = [...THEME_PRESETS.map(theme => theme.id), 'custom'];
 
 const THEME_SCENES = {
-    "classic": {
-        "dark": "radial-gradient(ellipse at 50% 0%,rgba(117,100,238,.30),transparent 35%),radial-gradient(ellipse at 16% 78%,rgba(53,82,190,.18),transparent 42%),linear-gradient(135deg,#070914 0%,#17162b 52%,#080a17 100%)",
-        "light": "radial-gradient(ellipse at 18% 0%,rgba(117,100,238,.17),transparent 36%),linear-gradient(135deg,#f7f6ff,#e8ebfa 55%,#f6f7fc)"
-    },
-    "inferno": {
-        "dark": "radial-gradient(ellipse at 78% 10%,rgba(255,42,62,.44),transparent 27%),radial-gradient(ellipse at 18% 88%,rgba(146,9,32,.34),transparent 36%),linear-gradient(120deg,#050305 0%,#1b070d 46%,#310b16 68%,#070305 100%)",
-        "light": "radial-gradient(ellipse at 78% 8%,rgba(255,79,92,.19),transparent 30%),linear-gradient(135deg,#fff5f5,#f5dfe4 58%,#fff7f6)"
-    },
-    "bloodbath": {
-        "dark": "radial-gradient(ellipse at 18% 18%,rgba(255,67,45,.38),transparent 25%),radial-gradient(ellipse at 88% 80%,rgba(163,22,15,.40),transparent 30%),radial-gradient(ellipse at 51% 52%,rgba(102,8,13,.23),transparent 48%),linear-gradient(145deg,#070304,#24090b 48%,#120607)",
-        "light": "radial-gradient(ellipse at 16% 18%,rgba(255,92,62,.20),transparent 28%),linear-gradient(135deg,#fff5f1,#f5e1dd 55%,#fff7f4)"
-    },
-    "tidal": {
-        "dark": "radial-gradient(ellipse at 50% 100%,rgba(29,216,255,.36),transparent 26%),radial-gradient(ellipse at 20% 16%,rgba(18,112,231,.38),transparent 34%),radial-gradient(ellipse at 82% 42%,rgba(0,201,255,.22),transparent 30%),linear-gradient(180deg,#020916 0%,#06234a 55%,#04172c 100%)",
-        "light": "radial-gradient(ellipse at 50% 100%,rgba(29,190,245,.24),transparent 31%),radial-gradient(ellipse at 18% 12%,rgba(79,170,248,.16),transparent 30%),linear-gradient(180deg,#f9fdff,#dff4ff 60%,#f5fbff)"
-    },
-    "limbo": {
-        "dark": "radial-gradient(ellipse at 52% 82%,rgba(255,48,35,.30),transparent 24%),radial-gradient(ellipse at 15% 13%,rgba(255,177,57,.23),transparent 22%),linear-gradient(145deg,#050304,#21090d 52%,#0b0508)",
-        "light": "radial-gradient(ellipse at 50% 88%,rgba(226,53,49,.16),transparent 28%),linear-gradient(145deg,#fff8f4,#f1e0df 55%,#fff7f3)"
-    },
-    "golden": {
-        "dark": "radial-gradient(ellipse at 48% 22%,rgba(117,154,27,.27),transparent 28%),radial-gradient(ellipse at 82% 82%,rgba(178,214,45,.16),transparent 28%),radial-gradient(ellipse at 16% 70%,rgba(190,53,23,.18),transparent 23%),linear-gradient(155deg,#050903,#16220a 50%,#080b04)",
-        "light": "radial-gradient(ellipse at 50% 18%,rgba(129,164,48,.18),transparent 29%),linear-gradient(145deg,#fbfbed,#e9efd5 56%,#f8f8ed)"
-    },
-    "white-space": {
-        "dark": "radial-gradient(ellipse at 50% 2%,rgba(220,239,255,.24),transparent 35%),radial-gradient(ellipse at 82% 72%,rgba(99,169,240,.20),transparent 28%),linear-gradient(145deg,#071321,#102b43 52%,#081827)",
-        "light": "radial-gradient(ellipse at 40% 8%,rgba(148,199,255,.25),transparent 37%),radial-gradient(ellipse at 85% 76%,rgba(228,240,255,.45),transparent 30%),linear-gradient(145deg,#ffffff,#eaf5ff 58%,#fafdff)"
-    },
-    "change-of-scene": {
-        "dark": "radial-gradient(ellipse at 12% 18%,rgba(223,57,43,.40),transparent 26%),radial-gradient(ellipse at 83% 18%,rgba(45,166,92,.33),transparent 29%),radial-gradient(ellipse at 53% 86%,rgba(246,179,58,.27),transparent 30%),radial-gradient(ellipse at 88% 84%,rgba(33,178,196,.24),transparent 28%),linear-gradient(135deg,#0b1012,#172620 48%,#10172a)",
-        "light": "radial-gradient(ellipse at 8% 15%,rgba(244,99,68,.18),transparent 27%),radial-gradient(ellipse at 85% 20%,rgba(68,190,120,.18),transparent 27%),radial-gradient(ellipse at 50% 90%,rgba(248,186,62,.16),transparent 28%),linear-gradient(135deg,#fff5eb,#e9f6ec 52%,#e9f6fc)"
-    },
-    "nhelv": {
-        "dark": "radial-gradient(ellipse at 50% 50%,rgba(226,43,55,.20),transparent 28%),repeating-radial-gradient(ellipse at 52% 50%,transparent 0 62px,rgba(240,240,245,.035) 64px 67px,transparent 69px 94px),linear-gradient(135deg,#020204,#17171c 52%,#060609)",
-        "light": "radial-gradient(ellipse at 50% 50%,rgba(220,42,52,.09),transparent 30%),linear-gradient(135deg,#f8f8f9,#e8e8ea 52%,#fafafa)"
-    },
-    "black-blizzard": {
-        "dark": "radial-gradient(ellipse at 50% -10%,rgba(255,111,35,.72),transparent 27%),radial-gradient(ellipse at 48% 23%,rgba(245,74,23,.18),transparent 36%),linear-gradient(180deg,#21140f 0%,#09090b 34%,#020304 100%)",
-        "light": "radial-gradient(ellipse at 50% 0%,rgba(255,144,55,.24),transparent 27%),linear-gradient(180deg,#fff0dd 0%,#eef1f2 36%,#f8fafb 100%)"
-    },
-    "rust": {
-        "dark": "radial-gradient(ellipse at 82% 18%,rgba(213,107,53,.32),transparent 29%),radial-gradient(ellipse at 18% 78%,rgba(106,61,39,.32),transparent 34%),linear-gradient(145deg,#080605,#24150f 50%,#0c0806)",
-        "light": "radial-gradient(ellipse at 82% 18%,rgba(212,120,74,.18),transparent 29%),linear-gradient(145deg,#fcf4ec,#ead9ca 55%,#faf3eb)"
-    },
-    "clubstep": {
-        "dark": "radial-gradient(ellipse at 72% 20%,rgba(241,207,59,.30),transparent 27%),radial-gradient(ellipse at 18% 85%,rgba(14,215,192,.18),transparent 28%),linear-gradient(145deg,#080701,#282009 52%,#100d03)",
-        "light": "radial-gradient(ellipse at 72% 18%,rgba(245,205,60,.22),transparent 27%),linear-gradient(145deg,#fffbea,#f2e7bf 55%,#fffbed)"
-    },
-    "stereo-madness": {
-        "dark": "radial-gradient(ellipse at 22% 18%,rgba(45,143,255,.35),transparent 30%),radial-gradient(ellipse at 78% 80%,rgba(111,232,93,.20),transparent 26%),linear-gradient(145deg,#030b1b,#0c2d55 55%,#06162d)",
-        "light": "radial-gradient(ellipse at 20% 12%,rgba(76,154,255,.18),transparent 32%),linear-gradient(145deg,#f4faff,#ddecfa 56%,#f5faff)"
-    },
-    "deadlocked": {
-        "dark": "radial-gradient(ellipse at 12% 15%,rgba(255,36,75,.34),transparent 25%),radial-gradient(ellipse at 84% 23%,rgba(156,54,255,.34),transparent 27%),radial-gradient(ellipse at 65% 88%,rgba(34,211,255,.24),transparent 26%),linear-gradient(145deg,#05040f,#18102e 55%,#070819)",
-        "light": "radial-gradient(ellipse at 12% 16%,rgba(255,55,97,.16),transparent 28%),radial-gradient(ellipse at 86% 22%,rgba(157,83,255,.17),transparent 28%),linear-gradient(145deg,#f8f3ff,#e9e3fa 56%,#f3f8ff)"
-    },
-    "the-eschaton": {
-        "dark": "radial-gradient(ellipse at 50% 16%,rgba(104,97,255,.35),transparent 28%),radial-gradient(ellipse at 80% 76%,rgba(255,172,67,.30),transparent 22%),radial-gradient(ellipse at 12% 86%,rgba(46,198,255,.26),transparent 24%),linear-gradient(145deg,#070817,#1a1a3a 50%,#080a19)",
-        "light": "radial-gradient(ellipse at 50% 15%,rgba(113,113,245,.17),transparent 30%),radial-gradient(ellipse at 80% 80%,rgba(255,175,86,.18),transparent 23%),linear-gradient(145deg,#f8f6ff,#e9e8fc 58%,#f8fbff)"
-    }
+    classic: { dark: 'radial-gradient(ellipse at 50% 0%,rgba(139,121,255,.30),transparent 35%),radial-gradient(ellipse at 16% 78%,rgba(53,108,225,.18),transparent 42%),linear-gradient(135deg,#060816 0%,#17172d 52%,#080a18 100%)', light: 'radial-gradient(ellipse at 18% 0%,rgba(117,100,238,.18),transparent 36%),linear-gradient(135deg,#f8f7ff,#e9ecfb 55%,#f7f8fd)' },
+    inferno: { dark: 'radial-gradient(ellipse at 77% 10%,rgba(255,40,58,.46),transparent 27%),radial-gradient(ellipse at 18% 88%,rgba(150,5,28,.38),transparent 36%),linear-gradient(120deg,#030204 0%,#17050a 46%,#320914 72%,#050204 100%)', light: 'radial-gradient(ellipse at 78% 8%,rgba(255,55,76,.20),transparent 30%),linear-gradient(135deg,#fff5f6,#f4dfe5 58%,#fff8f8)' },
+    bloodbath: { dark: 'radial-gradient(ellipse at 18% 18%,rgba(255,62,43,.42),transparent 25%),radial-gradient(ellipse at 88% 80%,rgba(173,26,15,.42),transparent 30%),radial-gradient(ellipse at 51% 52%,rgba(106,4,13,.27),transparent 48%),linear-gradient(145deg,#050203,#26080a 48%,#100405)', light: 'radial-gradient(ellipse at 16% 18%,rgba(255,92,62,.21),transparent 28%),linear-gradient(135deg,#fff5f1,#f3e0dc 55%,#fff8f5)' },
+    tidal: { dark: 'radial-gradient(ellipse at 52% 100%,rgba(38,223,255,.38),transparent 31%),radial-gradient(ellipse at 15% 10%,rgba(16,113,235,.42),transparent 38%),radial-gradient(ellipse at 90% 28%,rgba(44,192,255,.24),transparent 30%),linear-gradient(180deg,#031329 0%,#064474 46%,#062c4b 73%,#041b31 100%)', light: 'radial-gradient(ellipse at 50% 100%,rgba(29,190,245,.28),transparent 34%),radial-gradient(ellipse at 18% 10%,rgba(79,170,248,.22),transparent 33%),radial-gradient(ellipse at 86% 26%,rgba(255,225,138,.15),transparent 24%),linear-gradient(180deg,#fafdff 0%,#d8f3ff 53%,#eefaff 100%)' },
+    limbo: { dark: 'radial-gradient(ellipse at 52% 80%,rgba(224,45,61,.26),transparent 24%),radial-gradient(ellipse at 15% 13%,rgba(255,189,89,.20),transparent 22%),radial-gradient(ellipse at 85% 20%,rgba(104,92,216,.24),transparent 30%),linear-gradient(145deg,#050611,#15142d 48%,#17090f 76%,#07050d)', light: 'radial-gradient(ellipse at 50% 88%,rgba(226,53,70,.15),transparent 28%),radial-gradient(ellipse at 82% 12%,rgba(255,189,89,.16),transparent 25%),linear-gradient(145deg,#f9f7ff,#eee9f5 55%,#fff5f2)' },
+    golden: { dark: 'radial-gradient(ellipse at 48% 22%,rgba(123,157,38,.30),transparent 28%),radial-gradient(ellipse at 82% 82%,rgba(178,214,45,.16),transparent 28%),radial-gradient(ellipse at 16% 70%,rgba(190,73,23,.17),transparent 23%),linear-gradient(155deg,#040804,#17220a 50%,#070a04)', light: 'radial-gradient(ellipse at 50% 18%,rgba(129,164,48,.17),transparent 29%),radial-gradient(ellipse at 84% 80%,rgba(190,119,58,.10),transparent 25%),linear-gradient(145deg,#fbfbed,#e9efd8 56%,#f8f8ef)' },
+    'white-space': { dark: 'radial-gradient(ellipse at 50% 2%,rgba(220,239,255,.23),transparent 35%),radial-gradient(ellipse at 82% 72%,rgba(99,169,240,.19),transparent 28%),linear-gradient(145deg,#091725,#18334d 52%,#0a1a2a)', light: 'radial-gradient(ellipse at 40% 8%,rgba(148,199,255,.28),transparent 37%),radial-gradient(ellipse at 85% 76%,rgba(239,184,219,.20),transparent 30%),linear-gradient(145deg,#ffffff,#edf7ff 58%,#fdfaff)' },
+    'change-of-scene': { dark: 'radial-gradient(ellipse at 12% 18%,rgba(223,57,43,.38),transparent 26%),radial-gradient(ellipse at 83% 18%,rgba(45,166,92,.30),transparent 29%),radial-gradient(ellipse at 53% 86%,rgba(246,179,58,.24),transparent 30%),radial-gradient(ellipse at 88% 84%,rgba(33,178,196,.22),transparent 28%),linear-gradient(135deg,#090e12,#17251f 48%,#11182a)', light: 'radial-gradient(ellipse at 8% 15%,rgba(244,99,68,.18),transparent 27%),radial-gradient(ellipse at 85% 20%,rgba(68,190,120,.17),transparent 27%),radial-gradient(ellipse at 50% 90%,rgba(248,186,62,.16),transparent 28%),linear-gradient(135deg,#fff5eb,#eaf6ed 52%,#e9f6fc)' },
+    nhelv: { dark: 'radial-gradient(ellipse at 50% 50%,rgba(226,43,55,.18),transparent 28%),repeating-radial-gradient(ellipse at 52% 50%,transparent 0 62px,rgba(240,240,245,.045) 64px 67px,transparent 69px 94px),linear-gradient(135deg,#020204,#17171c 52%,#060609)', light: 'radial-gradient(ellipse at 50% 50%,rgba(220,42,52,.09),transparent 30%),repeating-radial-gradient(ellipse at 52% 50%,transparent 0 62px,rgba(30,30,35,.025) 64px 67px,transparent 69px 94px),linear-gradient(135deg,#f8f8f9,#e8e8ea 52%,#fafafa)' },
+    'black-blizzard': { dark: 'radial-gradient(ellipse at 50% -8%,rgba(255,117,49,.62),transparent 28%),radial-gradient(ellipse at 48% 24%,rgba(236,75,23,.17),transparent 36%),linear-gradient(180deg,#24150f 0%,#0a090a 34%,#020304 100%)', light: 'radial-gradient(ellipse at 50% 0%,rgba(255,144,55,.23),transparent 27%),linear-gradient(180deg,#fff0df 0%,#eef1f2 36%,#fafcfd 100%)' },
+    rust: { dark: 'radial-gradient(ellipse at 82% 18%,rgba(209,132,85,.31),transparent 29%),radial-gradient(ellipse at 18% 78%,rgba(104,74,52,.31),transparent 34%),radial-gradient(ellipse at 48% 52%,rgba(84,102,95,.10),transparent 46%),linear-gradient(145deg,#070605,#25160f 50%,#0b0806)', light: 'radial-gradient(ellipse at 82% 18%,rgba(212,120,74,.18),transparent 29%),linear-gradient(145deg,#fcf4ec,#ead9ca 55%,#faf3eb)' },
+    clubstep: { dark: 'radial-gradient(ellipse at 72% 20%,rgba(241,207,59,.26),transparent 27%),radial-gradient(ellipse at 18% 85%,rgba(14,215,192,.17),transparent 28%),linear-gradient(145deg,#080701,#2a2108 52%,#100d03)', light: 'radial-gradient(ellipse at 72% 18%,rgba(245,205,60,.20),transparent 27%),linear-gradient(145deg,#fffbea,#f2e7bf 55%,#fffbed)' },
+    'stereo-madness': { dark: 'radial-gradient(ellipse at 22% 18%,rgba(45,143,255,.38),transparent 30%),radial-gradient(ellipse at 78% 80%,rgba(88,217,245,.18),transparent 26%),linear-gradient(145deg,#030b1b,#0d2d59 55%,#05162e)', light: 'radial-gradient(ellipse at 20% 12%,rgba(76,154,255,.19),transparent 32%),linear-gradient(145deg,#f4faff,#ddecfa 56%,#f5faff)' },
+    deadlocked: { dark: 'radial-gradient(ellipse at 12% 15%,rgba(255,56,166,.32),transparent 25%),radial-gradient(ellipse at 84% 23%,rgba(156,54,255,.33),transparent 27%),radial-gradient(ellipse at 65% 88%,rgba(34,211,255,.23),transparent 26%),linear-gradient(145deg,#05040f,#1b1031 55%,#09071c)', light: 'radial-gradient(ellipse at 12% 16%,rgba(255,55,151,.15),transparent 28%),radial-gradient(ellipse at 86% 22%,rgba(157,83,255,.16),transparent 28%),linear-gradient(145deg,#f9f3ff,#ebe3fa 56%,#f3f8ff)' },
+    'the-eschaton': { dark: 'radial-gradient(ellipse at 50% 16%,rgba(130,112,255,.34),transparent 28%),radial-gradient(ellipse at 80% 76%,rgba(255,172,67,.27),transparent 22%),radial-gradient(ellipse at 12% 86%,rgba(46,198,255,.24),transparent 24%),linear-gradient(145deg,#070817,#1a1a3d 50%,#080a1b)', light: 'radial-gradient(ellipse at 50% 15%,rgba(113,113,245,.17),transparent 30%),radial-gradient(ellipse at 80% 80%,rgba(255,175,86,.16),transparent 23%),linear-gradient(145deg,#f8f6ff,#e9e8fc 58%,#f8fbff)' }
 };
 
 const BACKGROUND_DATABASE_NAME = 'snalist-browser-preferences';
