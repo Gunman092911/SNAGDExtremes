@@ -604,8 +604,58 @@ header .nav .nav__tab.router-link-active::after { background: var(--color-primar
     font-weight: 750;
 }
 .snalist-background-overlay input[type="range"] {
-    width: 100%;
+    --range-thumb-size: 1rem;
+    appearance: none;
+    -webkit-appearance: none;
+    display: block;
+    box-sizing: border-box;
+    width: calc(100% + var(--range-thumb-size));
+    max-width: none;
+    min-width: 0;
+    height: 1.45rem;
+    margin: 0 calc(var(--range-thumb-size) / -2);
+    padding: 0;
+    border: 0;
+    background: transparent;
     accent-color: var(--color-primary);
+    cursor: pointer;
+    touch-action: pan-y;
+}
+.snalist-background-overlay input[type="range"]::-webkit-slider-runnable-track {
+    width: 100%;
+    height: .32rem;
+    border: 0;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--color-primary) 22%, var(--snagd-control-border));
+}
+.snalist-background-overlay input[type="range"]::-moz-range-track {
+    width: 100%;
+    height: .32rem;
+    border: 0;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--color-primary) 22%, var(--snagd-control-border));
+}
+.snalist-background-overlay input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: var(--range-thumb-size);
+    height: var(--range-thumb-size);
+    margin-top: calc((.32rem - var(--range-thumb-size)) / 2);
+    border: 2px solid var(--color-on-primary);
+    border-radius: 50%;
+    background: var(--color-primary);
+    box-shadow: 0 1px 5px rgba(0,0,0,.28), 0 0 0 2px color-mix(in srgb, var(--color-primary) 24%, transparent);
+}
+.snalist-background-overlay input[type="range"]::-moz-range-thumb {
+    width: calc(var(--range-thumb-size) - 4px);
+    height: calc(var(--range-thumb-size) - 4px);
+    border: 2px solid var(--color-on-primary);
+    border-radius: 50%;
+    background: var(--color-primary);
+    box-shadow: 0 1px 5px rgba(0,0,0,.28), 0 0 0 2px color-mix(in srgb, var(--color-primary) 24%, transparent);
+}
+.snalist-background-overlay input[type="range"]:focus-visible {
+    outline: 2px solid var(--snagd-focus-ring);
+    outline-offset: 3px;
 }
 @media (max-width: 600px) {
     .snalist-background-url-row {
