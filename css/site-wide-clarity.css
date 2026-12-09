@@ -248,3 +248,58 @@ body {
     --surface-muted: var(--snagd-panel-soft);
     --border-color: var(--snagd-border);
 }
+
+
+/* Keep the header legible: panel opacity must never wash out its navigation. */
+#app > header {
+    background: #191d2d !important;
+    color: #f7f8ff !important;
+    border-bottom: 1px solid rgba(255,255,255,.10) !important;
+}
+#app > header.dark {
+    background: #080a11 !important;
+    color: #edf0f8 !important;
+}
+#app > header .logo h2,
+#app > header .logo .logo-primary,
+#app > header .nav .nav__tab,
+#app > header .nav__actions,
+#app > header .nav__actions a,
+#app > header .header-actions,
+#app > header .discord-cta,
+#app > header .site-settings > summary,
+#app > header .theme-trigger {
+    color: #f7f8ff !important;
+}
+#app > header .logo .logo-secondary {
+    color: rgba(247,248,255,.68) !important;
+}
+#app > header .nav .nav__tab {
+    background: transparent;
+}
+#app > header .nav .nav__tab.router-link-active,
+#app > header .nav .nav__tab:hover,
+#app > header .nav__more[open] > summary {
+    color: #ffffff !important;
+    background: rgba(255,255,255,.10) !important;
+}
+#app > header .nav .nav__tab::after {
+    background: var(--color-primary) !important;
+}
+#app > header .theme-trigger,
+#app > header .discord-cta,
+#app > header .site-settings > summary {
+    background: rgba(255,255,255,.075) !important;
+    border-color: rgba(255,255,255,.16) !important;
+}
+#app > header .theme-trigger:hover,
+#app > header .discord-cta:hover,
+#app > header .site-settings > summary:hover,
+#app > header .site-settings[open] > summary {
+    background: rgba(255,255,255,.15) !important;
+}
+#app > header .site-settings__menu,
+#app > header .header-profile-dropdown {
+    background: var(--snagd-panel) !important;
+    color: var(--color-on-background) !important;
+}
