@@ -1,4 +1,4 @@
-import { store, THEME_PRESETS, THEME_ARTWORK } from '../store.js?v=wallpaper-indexeddb-20261209';
+import { store, THEME_PRESETS, THEME_ARTWORK } from '../store.js?v=ui-opacity-precision-20261209';
 import { supabase } from '../supabase.js?v=supabase-singleton-20261205';
 import { fetchPlayerProfiles } from '../content.js?v=pointercrate-points-20261205';
 
@@ -443,8 +443,8 @@ export default {
                         </div>
                         <div class="snalist-background-overlay snalist-ui-opacity-control">
                             <label for="snalist-ui-opacity">UI panel opacity</label>
-                            <input id="snalist-ui-opacity" type="range" min="25" max="100" step="5" :value="uiOpacityDraft" @input="setUiOpacity($event.target.value)">
-                            <small>{{ uiOpacityDraft }}% opacity · Lower values make panels more transparent so your image shows through.</small>
+                            <input id="snalist-ui-opacity" type="range" min="0.1" max="100" step="0.1" :value="uiOpacityDraft" @input="setUiOpacity($event.target.value)">
+                            <small>{{ Number(uiOpacityDraft).toFixed(1) }}% opacity · Lower values make panels more transparent so your image shows through.</small>
                         </div>
                     </div>
 
