@@ -149,8 +149,10 @@ export const store = Vue.reactive({
             '--color-on-background': palette.foreground,
             '--snagd-panel': `color-mix(in srgb, ${palette.panel} 91%, transparent)`,
             '--snagd-panel-soft': `color-mix(in srgb, ${palette.panelSoft} 86%, transparent)`,
-            '--snalist-theme-scene': THEME_SCENES[this.themePreset] || THEME_SCENES.classic,
-            '--snalist-wallpaper-image': this.backgroundImage ? `url(${JSON.stringify(this.backgroundImage).slice(1, -1)})` : 'none',
+            '--snalist-theme-scene': this.dark
+                ? (THEME_SCENES[this.themePreset] || THEME_SCENES.classic)
+                : `radial-gradient(ellipse at 18% 8%, color-mix(in srgb, ${this.accentColor} 14%, transparent), transparent 46%), linear-gradient(135deg, ${palette.background}, ${palette.panelSoft} 54%, ${palette.background})`,
+            '--snalist-wallpaper-image': this.backgroundImage ? `url(${JSON.stringify(this.backgroundImage)})` : 'none',
             '--snalist-wallpaper-tint': this.dark ? `rgba(5, 7, 12, ${this.backgroundOverlay / 100})` : `rgba(248, 250, 255, ${Math.max(0.12, this.backgroundOverlay / 140)})`,
             '--snagd-header': palette.header,
             '--snagd-border': palette.border,
