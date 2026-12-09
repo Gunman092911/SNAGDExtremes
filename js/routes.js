@@ -11,7 +11,7 @@ import Records from './pages/Records.js?v=medal-clips-20261206';
 import TimeMachine from './pages/TimeMachine.js?v=snagd-list-script-repair-20261130';
 import Changelog from './pages/Changelog.js?v=global-player-identities-20261204';
 import Account from './pages/Account.js?v=account-image-editor-20261206';
-import Settings from './pages/Settings.js?v=wallpaper-opacity-20261209';
+import Settings from './pages/Settings.js?v=wallpaper-indexeddb-20261209';
 
 
 export default [
