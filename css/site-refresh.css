@@ -218,7 +218,8 @@ header .nav .nav__actions .nav__icon:hover { background: rgba(255,255,255,.13); 
     border-radius: .7rem;
     background: transparent;
     color: var(--color-on-background);
-    transition: border-color .15s ease, background .15s ease, color .15s ease;
+    box-shadow: var(--snalist-level-row-shadow, 0 3px 9px rgba(0,0,0,.18));
+    transition: border-color .15s ease, background .15s ease, color .15s ease, box-shadow .15s ease;
 }
 .page-list .list .level button:first-child:hover {
     border-color: var(--snagd-border);
