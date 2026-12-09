@@ -11,6 +11,41 @@ export const THEME_PRESETS = [{"id":"classic","name":"SNALIST Classic","inspired
 
 const THEME_PRESET_IDS = [...THEME_PRESETS.map(theme => theme.id), 'custom'];
 
+const THEME_SCENES = {
+    classic: 'radial-gradient(ellipse at 50% 0%, rgba(102,84,217,.20), transparent 42%), linear-gradient(135deg,#080a12,#17162a 52%,#080a12)',
+    inferno: 'radial-gradient(ellipse at 78% 16%,rgba(224,68,84,.34),transparent 34%),radial-gradient(ellipse at 18% 88%,rgba(132,22,39,.34),transparent 38%),linear-gradient(135deg,#080509,#2b0b17 54%,#090509)',
+    bloodbath: 'radial-gradient(ellipse at 18% 20%,rgba(213,43,60,.30),transparent 36%),radial-gradient(ellipse at 88% 90%,rgba(105,8,23,.36),transparent 40%),linear-gradient(145deg,#080507,#26090f 55%,#090507)',
+    tidal: 'radial-gradient(ellipse at 50% -8%,rgba(39,169,232,.36),transparent 42%),repeating-linear-gradient(112deg,transparent 0 12%,rgba(71,190,235,.045) 13%,transparent 15%),linear-gradient(160deg,#04101d,#0a2d47 48%,#04101c)',
+    limbo: 'radial-gradient(ellipse at 50% 0%,rgba(212,173,80,.20),transparent 42%),linear-gradient(145deg,#08090c,#242116 55%,#090a0d)',
+    golden: 'radial-gradient(ellipse at 78% 22%,rgba(229,179,56,.30),transparent 36%),radial-gradient(ellipse at 16% 88%,rgba(150,93,21,.24),transparent 38%),linear-gradient(145deg,#0b0803,#30210a 54%,#0b0803)',
+    "white-space": 'radial-gradient(ellipse at 18% 20%,rgba(157,182,230,.22),transparent 40%),radial-gradient(ellipse at 84% 84%,rgba(198,183,235,.19),transparent 42%),linear-gradient(145deg,#111522,#242d43 55%,#111522)',
+    "change-of-scene": 'radial-gradient(ellipse at 12% 16%,rgba(239,98,190,.30),transparent 38%),radial-gradient(ellipse at 85% 26%,rgba(105,102,231,.30),transparent 40%),radial-gradient(ellipse at 60% 100%,rgba(62,149,230,.24),transparent 42%),linear-gradient(145deg,#0d0a19,#21152f 52%,#0c0b1b)',
+    nhelv: 'radial-gradient(ellipse at 48% 0%,rgba(154,120,216,.28),transparent 40%),linear-gradient(145deg,#08070e,#21182e 52%,#090811)',
+    "black-blizzard": 'radial-gradient(ellipse at 50% 0%,rgba(131,197,237,.24),transparent 40%),repeating-linear-gradient(125deg,transparent 0 17%,rgba(131,197,237,.035) 18%,transparent 20%),linear-gradient(145deg,#070c13,#152b3d 55%,#070c13)',
+    rust: 'radial-gradient(ellipse at 80% 18%,rgba(207,117,68,.28),transparent 38%),linear-gradient(145deg,#0b0806,#2e1d14 55%,#0b0806)',
+    clubstep: 'radial-gradient(ellipse at 76% 20%,rgba(148,100,232,.30),transparent 36%),radial-gradient(ellipse at 16% 88%,rgba(65,36,129,.28),transparent 40%),linear-gradient(145deg,#090611,#21153b 55%,#090611)',
+    "stereo-madness": 'radial-gradient(ellipse at 22% 24%,rgba(39,173,138,.26),transparent 38%),radial-gradient(ellipse at 82% 84%,rgba(53,185,162,.18),transparent 40%),linear-gradient(145deg,#050e0b,#12352a 55%,#050e0b)',
+    deadlocked: 'radial-gradient(ellipse at 15% 25%,rgba(239,82,97,.28),transparent 36%),radial-gradient(ellipse at 86% 76%,rgba(65,105,224,.26),transparent 38%),linear-gradient(145deg,#070914,#19203b 56%,#080915)',
+    "the-eschaton": 'radial-gradient(ellipse at 48% 16%,rgba(191,113,138,.24),transparent 38%),radial-gradient(ellipse at 80% 90%,rgba(98,53,86,.25),transparent 40%),linear-gradient(145deg,#070609,#211620 55%,#08070a)'
+};
+
+function storedBackgroundImage() {
+    try {
+        const value = localStorage.getItem('snalist-background-image') || '';
+        return value.length <= 2600000 ? value : '';
+    } catch {
+        return '';
+    }
+}
+function storedBackgroundOverlay() {
+    try {
+        const value = Number(localStorage.getItem('snalist-background-overlay') || 42);
+        return Number.isFinite(value) ? Math.max(0, Math.min(75, value)) : 42;
+    } catch {
+        return 42;
+    }
+}
+
 function storedBoolean(key, fallback = false) {
     try {
         const value = localStorage.getItem(key);
@@ -79,6 +114,8 @@ export const store = Vue.reactive({
     dark: storedBoolean('dark', false),
     accentColor: storedAccent(),
     themePreset: storedThemePreset(),
+    backgroundImage: storedBackgroundImage(),
+    backgroundOverlay: storedBackgroundOverlay(),
     compactMode: storedBoolean('snalist-compact-mode', false),
     reduceMotion: storedBoolean('snalist-reduce-motion', false),
     fontScale: storedFontScale(),
@@ -110,8 +147,11 @@ export const store = Vue.reactive({
             '--snagd-focus-ring': `color-mix(in srgb, ${this.accentColor} 20%, transparent)`,
             '--color-background': palette.background,
             '--color-on-background': palette.foreground,
-            '--snagd-panel': palette.panel,
-            '--snagd-panel-soft': palette.panelSoft,
+            '--snagd-panel': `color-mix(in srgb, ${palette.panel} 91%, transparent)`,
+            '--snagd-panel-soft': `color-mix(in srgb, ${palette.panelSoft} 86%, transparent)`,
+            '--snalist-theme-scene': THEME_SCENES[this.themePreset] || THEME_SCENES.classic,
+            '--snalist-wallpaper-image': this.backgroundImage ? `url(${JSON.stringify(this.backgroundImage).slice(1, -1)})` : 'none',
+            '--snalist-wallpaper-tint': this.dark ? `rgba(5, 7, 12, ${this.backgroundOverlay / 100})` : `rgba(248, 250, 255, ${Math.max(0.12, this.backgroundOverlay / 140)})`,
             '--snagd-header': palette.header,
             '--snagd-border': palette.border,
             '--snagd-muted': palette.muted,
@@ -145,6 +185,42 @@ export const store = Vue.reactive({
         document.body.classList.add('theme-transitioning');
         window.clearTimeout(this.themeTransitionTimer);
         this.themeTransitionTimer = window.setTimeout(() => document.body.classList.remove('theme-transitioning'), 520);
+        return true;
+    },
+    setBackgroundImage(value) {
+        const next = String(value || '').trim();
+        if (!next) return this.clearBackgroundImage();
+        const isDataImage = /^data:image\/(?:webp|jpeg|png);base64,[a-z0-9+/=]+$/i.test(next) && next.length <= 2600000;
+        let safeUrl = '';
+        if (!isDataImage) {
+            try {
+                const parsed = new URL(next, window.location.href);
+                if (!['http:', 'https:'].includes(parsed.protocol)) return false;
+                safeUrl = parsed.href;
+            } catch {
+                return false;
+            }
+        }
+        const stored = isDataImage ? next : safeUrl;
+        try {
+            localStorage.setItem('snalist-background-image', stored);
+            this.backgroundImage = stored;
+            return true;
+        } catch (error) {
+            console.warn('Could not save the background image on this device:', error.message);
+            return false;
+        }
+    },
+    clearBackgroundImage() {
+        try { localStorage.removeItem('snalist-background-image'); } catch {}
+        this.backgroundImage = '';
+        return true;
+    },
+    setBackgroundOverlay(value) {
+        const next = Number(value);
+        if (!Number.isFinite(next) || next < 0 || next > 75) return false;
+        this.backgroundOverlay = Math.round(next);
+        try { localStorage.setItem('snalist-background-overlay', String(this.backgroundOverlay)); } catch {}
         return true;
     },
     setAccentColor(value) {
@@ -207,6 +283,8 @@ export const store = Vue.reactive({
         try { localStorage.removeItem('snalist-list-filters'); } catch {}
         this.setDark(false);
         this.setThemePreset('classic');
+        this.clearBackgroundImage();
+        this.setBackgroundOverlay(42);
         this.setCompactMode(false);
         this.setReduceMotion(false);
         this.setFontScale(100);
