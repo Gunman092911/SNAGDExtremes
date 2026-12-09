@@ -1,4 +1,4 @@
-import { store } from "../store.js?v=theme-artwork-20261209";
+import { store } from "../store.js?v=wallpaper-opacity-20261209";
 import { supabase } from "../supabase.js?v=supabase-singleton-20261205";
 import { embed, getMedalEmbedUrl } from "../util.js?v=medal-clips-20261206";
 import { score } from "../score.js";
