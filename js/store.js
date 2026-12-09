@@ -196,7 +196,7 @@ export const store = Vue.reactive({
             '--snalist-shadow-raised': this.dark ? '0 16px 40px rgba(255,255,255,.12), 0 4px 12px rgba(255,255,255,.07)' : '0 16px 40px rgba(0,0,0,.15), 0 4px 12px rgba(0,0,0,.08)',
             '--snalist-level-row-shadow': this.dark ? '0 3px 9px rgba(255,255,255,.14), 0 1px 2px rgba(255,255,255,.09)' : '0 3px 9px rgba(0,0,0,.14), 0 1px 2px rgba(0,0,0,.08)',
             '--snalist-wallpaper-tint': this.dark ? `rgba(5, 7, 12, ${this.backgroundOverlay / 100})` : `rgba(248, 250, 255, ${Math.max(0.12, this.backgroundOverlay / 140)})`,
-            '--snagd-header': `color-mix(in srgb, ${palette.header} ${this.uiOpacity}%, transparent)`,
+            '--snagd-header': palette.header,
             '--snagd-border': palette.border,
             '--snagd-muted': palette.muted,
             '--snagd-control-bg': `color-mix(in srgb, ${palette.controlBg} ${this.uiOpacity}%, transparent)`,
