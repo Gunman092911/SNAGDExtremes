@@ -47,9 +47,24 @@ body {
     opacity: var(--snalist-theme-art-opacity, .9);
     mix-blend-mode: var(--snalist-theme-art-blend, soft-light);
 }
-#app > :not(.snalist-ambient-background):not(.side-discord-cta) {
+/* Keep normal page sections above the wallpaper, but let the header sit above
+   the page itself so its account menu can extend over the content. */
+#app > :not(.snalist-ambient-background):not(.side-discord-cta):not(header) {
     position: relative;
     z-index: 1;
+}
+#app > header {
+    position: relative;
+    z-index: 1000 !important;
+    overflow: visible !important;
+}
+#app > header .header-profile-menu {
+    position: relative;
+    z-index: 1001;
+}
+#app > header .header-profile-dropdown {
+    position: absolute;
+    z-index: 1002;
 }
 #app > header {
     position: relative;
