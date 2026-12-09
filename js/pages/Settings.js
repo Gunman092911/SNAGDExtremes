@@ -344,7 +344,7 @@ export default {
                         <div class="snalist-theme-preset-grid">
                             <button v-for="preset in themePresets" :key="preset.id" type="button"
                                 class="snalist-theme-preset" :class="{ active: store.themePreset === preset.id }"
-                                :style="{ '--preset-background': preset.dark.background, '--preset-panel': preset.dark.panel, '--preset-accent': preset.accent, '--preset-border': preset.dark.border, '--preset-art': (THEME_ARTWORK[preset.id] || THEME_ARTWORK.classic).dark }"
+                                :style="{ '--preset-background': preset.dark.background, '--preset-panel': preset.dark.panel, '--preset-accent': preset.accent, '--preset-border': preset.dark.border, '--preset-art': (themeArtwork[preset.id] || themeArtwork.classic).dark }"
                                 :aria-pressed="store.themePreset === preset.id"
                                 @click="applyThemePreset(preset.id)">
                                 <span class="snalist-theme-preset-preview" aria-hidden="true">
