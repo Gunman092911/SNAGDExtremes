@@ -679,3 +679,26 @@ header .nav .nav__tab.router-link-active::after { background: var(--color-primar
 .snalist-ui-opacity-control {
     padding-top: .65rem;
 }
+
+
+/* Let each theme preview show its own scene artwork rather than a generic icon. */
+.snalist-theme-preset {
+    grid-template-columns: 5.1rem minmax(0, 1fr);
+    border-color: color-mix(in srgb, var(--snagd-border) 78%, var(--preset-accent) 22%);
+}
+.snalist-theme-preset-preview {
+    height: 4.25rem;
+    border-color: color-mix(in srgb, var(--preset-border) 65%, var(--preset-accent) 35%);
+    background-image: linear-gradient(145deg, color-mix(in srgb, var(--preset-background) 5%, transparent), color-mix(in srgb, var(--preset-accent) 18%, transparent)), var(--preset-art);
+    background-size: cover;
+    background-position: center;
+}
+.snalist-theme-preset-preview::before,
+.snalist-theme-preset-preview::after,
+.snalist-theme-preset-preview i {
+    display: none;
+}
+.snalist-theme-preset.active {
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--preset-accent) 22%, transparent),
+        0 8px 24px color-mix(in srgb, var(--preset-accent) 12%, transparent);
+}
