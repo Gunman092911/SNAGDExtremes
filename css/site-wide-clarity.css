@@ -1,0 +1,97 @@
+/* Site-wide clarity pass: calmer spacing, readable controls, and clearer hierarchy. */
+:root {
+    --snalist-control-height: 2.8rem;
+}
+body {
+    line-height: 1.55;
+    text-rendering: optimizeLegibility;
+}
+#app main {
+    min-width: 0;
+}
+#app main :is(p, small, label, input, textarea, select, option, td, th, li, summary) {
+    line-height: 1.5;
+}
+#app main :is(input:not([type="checkbox"]):not([type="radio"]):not([type="color"]), select, textarea) {
+    min-height: var(--snalist-control-height);
+    max-width: 100%;
+    border-radius: .65rem;
+}
+#app main textarea {
+    min-height: 6rem;
+    resize: vertical;
+}
+#app main :is(button, .btn, .qol-button, .qol-inline-button) {
+    min-height: 2.55rem;
+    border-radius: .65rem;
+    line-height: 1.25;
+    white-space: normal;
+}
+#app main :is(button, a, input, select, textarea, summary):focus-visible {
+    outline: 3px solid var(--snagd-focus-ring, rgba(102,84,217,.28));
+    outline-offset: 2px;
+}
+#app main :is(.qol-heading, .submission-header, .admin-toolbar) {
+    gap: 1rem;
+}
+#app main :is(.qol-heading p, .submission-intro, .qol-muted, .qol-eyebrow + p) {
+    max-width: 68ch;
+    line-height: 1.65;
+}
+#app main :is(.qol-card, .submission-panel, .qol-panel) {
+    min-width: 0;
+}
+#app main :is(.qol-card, .submission-panel) :is(h1, h2, h3) {
+    line-height: 1.25;
+    text-wrap: balance;
+}
+#app main :is(.form-group, .submission-field, .qol-field) {
+    display: grid;
+    gap: .45rem;
+    min-width: 0;
+}
+#app main :is(label, .field-label) {
+    cursor: pointer;
+}
+#app main :is(input, textarea, select)::placeholder {
+    opacity: .72;
+}
+#app main :is(.error, .submission-error, .qol-error, [role="alert"]) {
+    overflow-wrap: anywhere;
+}
+#app main :is(.success, .submission-success, .qol-notification-banner, [role="status"]) {
+    overflow-wrap: anywhere;
+}
+#app main :is(table, .qol-table) {
+    max-width: 100%;
+}
+#app main :is(.admin-sidebar button, .admin-sidebar a) {
+    min-height: 2.65rem;
+    text-align: left;
+}
+#app main :is(.admin-sidebar-label, .qol-eyebrow, .submission-kicker) {
+    letter-spacing: .045em;
+}
+@media (max-width: 700px) {
+    #app main {
+        padding-inline: max(.75rem, env(safe-area-inset-left));
+    }
+    #app main :is(.qol-heading, .submission-header, .admin-toolbar) {
+        align-items: stretch;
+        flex-direction: column;
+    }
+    #app main :is(button, .btn, .qol-button) {
+        max-width: 100%;
+    }
+    #app main :is(.submission-panel, .qol-card) {
+        padding: 1rem;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    #app *, #app *::before, #app *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+    }
+}
