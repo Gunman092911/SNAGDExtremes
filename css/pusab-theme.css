@@ -496,7 +496,9 @@ body,
 }
 
 
-/* Raise only the snalist.xyz wordmark slightly above the navigation text. */
+/* Place the snalist.xyz wordmark at the top center of the header. */
 #app > header > .logo {
-    top: .25rem;
+    left: 50%;
+    top: 0;
+    transform: translateX(-50%);
 }
