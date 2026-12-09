@@ -16,7 +16,7 @@ body {
 }
 #app::before {
     position: fixed;
-    z-index: -1;
+    z-index: -2;
     inset: 0;
     content: "";
     pointer-events: none;
@@ -28,6 +28,21 @@ body {
     background-size: cover, cover, cover;
     background-repeat: no-repeat;
     background-attachment: fixed, fixed, fixed;
+    transform: translateZ(0);
+}
+/* Low-contrast geometric motifs sit above the atmosphere but behind content. */
+#app::after {
+    position: fixed;
+    z-index: -1;
+    inset: 0;
+    content: "";
+    pointer-events: none;
+    background-image: var(--snalist-theme-pattern, none);
+    background-position: center;
+    background-size: 88px 88px;
+    background-repeat: repeat;
+    opacity: 1;
+    mix-blend-mode: soft-light;
     transform: translateZ(0);
 }
 #app > header {
@@ -73,6 +88,7 @@ body {
     #app::before {
         background-attachment: scroll, scroll, scroll;
     }
+    #app::after { transform: none; }
 }
 @media (prefers-reduced-motion: reduce) {
     #app::before { transform: none; }
