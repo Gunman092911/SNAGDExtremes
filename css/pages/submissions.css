@@ -1079,3 +1079,23 @@
     .admin-leaderboard-name-toolbar .btn { align-self: flex-start; }
     .admin-leaderboard-name-identity { align-items: flex-start; flex-direction: column; gap: .15rem; }
 }
+
+/* Admin quick search */
+.admin-quick-search-input { display:grid; gap:.45rem; max-width:52rem; margin:1rem 0; font-size:.78rem; font-weight:750; }
+.admin-quick-search-input input {
+    box-sizing:border-box; width:100%; min-height:3rem; padding:.7rem .85rem;
+    border:1px solid var(--snagd-control-border,var(--snagd-border)); border-radius:.7rem;
+    background:var(--snagd-control-bg,var(--snagd-panel)); color:var(--color-on-background);
+    font:inherit; font-size:.84rem;
+}
+.admin-quick-search-results { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr)); gap:1rem; align-items:start; }
+.admin-quick-search-group { display:grid; gap:.55rem; min-width:0; padding:1rem; border:1px solid var(--snagd-border); border-radius:.85rem; background:var(--snagd-panel); }
+.admin-quick-search-group h3 { display:flex; justify-content:space-between; align-items:center; gap:.6rem; margin:0 0 .25rem; font-size:.95rem; }
+.admin-quick-search-group h3 span { color:var(--snagd-muted); font-size:.72rem; }
+.admin-quick-search-result { display:flex; justify-content:space-between; align-items:center; gap:.8rem; width:100%; min-width:0; padding:.75rem; border:1px solid var(--snagd-border); border-radius:.65rem; background:var(--snagd-panel-soft); color:var(--color-on-background); text-align:left; cursor:pointer; }
+.admin-quick-search-result:hover { border-color:var(--color-primary); background:var(--snagd-accent-soft); }
+.admin-quick-search-result > span { display:grid; gap:.18rem; min-width:0; }
+.admin-quick-search-result strong { overflow-wrap:anywhere; font-size:.8rem; }
+.admin-quick-search-result small { color:var(--snagd-muted); font-size:.68rem; overflow-wrap:anywhere; }
+.admin-quick-search-result b { flex:none; color:var(--color-primary); font-size:.7rem; }
+@media(max-width:520px) { .admin-quick-search-result { align-items:flex-start; flex-direction:column; } }
