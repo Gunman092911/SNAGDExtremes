@@ -67,8 +67,6 @@ export default {
         this.defaultListCategoryDraft = store.defaultListCategory; this.rememberFiltersDraft = store.rememberListFilters;
         this.showRecordDatesDraft = store.showRecordDates;
         this.backgroundOverlayDraft = store.backgroundOverlay;
-            this.uiOpacityDraft = store.uiOpacity;
-            this.backgroundDragging = false;
         this.uiOpacityDraft = store.uiOpacity;
         try {
             const { data, error } = await supabase.auth.getSession();
@@ -315,6 +313,9 @@ export default {
             this.avatarSizeDraft = store.avatarSize; this.navDensityDraft = store.navDensity;
             this.defaultListCategoryDraft = store.defaultListCategory; this.rememberFiltersDraft = store.rememberListFilters;
             this.showRecordDatesDraft = store.showRecordDates;
+            this.backgroundOverlayDraft = store.backgroundOverlay;
+            this.uiOpacityDraft = store.uiOpacity;
+            this.backgroundDragging = false;
             this.message = 'All settings are back to normal.';
             this.error = '';
         },
