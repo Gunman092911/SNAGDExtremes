@@ -236,3 +236,31 @@ body {
         transition: none !important;
     }
 }
+
+
+/* Legacy color aliases now resolve to the active SNALIST palette. */
+#app {
+    --text-color: var(--color-on-background);
+    --text-primary: var(--color-on-background);
+    --text-secondary: var(--snagd-muted);
+    --text-muted: var(--snagd-muted);
+    --surface: var(--snagd-panel);
+    --surface-muted: var(--snagd-panel-soft);
+    --border-color: var(--snagd-border);
+}
+#app main,
+#app main :where(p, h1, h2, h3, h4, h5, h6, li, td, th, label, legend, summary) {
+    color: inherit;
+}
+#app main :where(.type-label-sm, .type-label-md, .type-label-lg, small, .muted, .text-muted, .subtitle, .description) {
+    color: var(--snagd-muted);
+}
+#app main :where(h1, h2, h3, h4, h5, h6, .level-name, .player-name) {
+    color: var(--color-on-background);
+}
+#app main :where(a:not(.btn):not(.qol-button):not(.qol-inline-button)) {
+    color: var(--color-primary);
+}
+#app main :where(button, .btn, .qol-button, .qol-inline-button) {
+    color: inherit;
+}
