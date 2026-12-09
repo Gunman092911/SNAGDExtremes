@@ -494,3 +494,9 @@ body,
         margin: 0;
     }
 }
+
+
+/* Raise only the snalist.xyz wordmark slightly above the navigation text. */
+#app > header > .logo {
+    top: .25rem;
+}
