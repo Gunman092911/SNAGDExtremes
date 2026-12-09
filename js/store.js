@@ -5,7 +5,7 @@ function surfaces(background, foreground, panel, panelSoft, header, border, mute
 }
 
 const CLASSIC_DARK = surfaces('#07090f', '#edf0f8', '#10131c', '#151a25', '#080a11', '#252b3a', '#a6aec2', '#0d1018', '#282e3d', '#181d29');
-const CLASSIC_LIGHT = surfaces('#f5f6fa', '#202638', '#ffffff', '#f0f2f8', '#191d2d', '#e5e7ef', '#737b8e', '#ffffff', '#dfe2eb', '#f7f7fc');
+const CLASSIC_LIGHT = surfaces('#ffffff', '#202638', '#ffffff', '#f7f8fb', '#191d2d', '#e5e7ef', '#737b8e', '#ffffff', '#dfe2eb', '#f9faff');
 
 
 const BACKGROUND_DATABASE_NAME = 'snalist-browser-preferences';
@@ -191,7 +191,10 @@ export const store = Vue.reactive({
             '--color-on-background': palette.foreground,
             '--snagd-panel': `color-mix(in srgb, ${palette.panel} ${this.uiOpacity}%, transparent)`,
             '--snagd-panel-soft': `color-mix(in srgb, ${palette.panelSoft} ${this.uiOpacity}%, transparent)`,
-            '--snalist-level-row-shadow': this.dark ? '0 3px 9px rgba(255,255,255,.18)' : '0 3px 9px rgba(0,0,0,.20)',
+            '--snalist-shadow-soft': this.dark ? '0 2px 7px rgba(255,255,255,.13), 0 1px 2px rgba(255,255,255,.08)' : '0 2px 7px rgba(0,0,0,.12), 0 1px 2px rgba(0,0,0,.07)',
+            '--snalist-shadow-medium': this.dark ? '0 8px 22px rgba(255,255,255,.10), 0 2px 5px rgba(255,255,255,.06)' : '0 8px 22px rgba(0,0,0,.11), 0 2px 5px rgba(0,0,0,.06)',
+            '--snalist-shadow-raised': this.dark ? '0 16px 40px rgba(255,255,255,.12), 0 4px 12px rgba(255,255,255,.07)' : '0 16px 40px rgba(0,0,0,.15), 0 4px 12px rgba(0,0,0,.08)',
+            '--snalist-level-row-shadow': this.dark ? '0 3px 9px rgba(255,255,255,.14), 0 1px 2px rgba(255,255,255,.09)' : '0 3px 9px rgba(0,0,0,.14), 0 1px 2px rgba(0,0,0,.08)',
             '--snalist-wallpaper-tint': this.dark ? `rgba(5, 7, 12, ${this.backgroundOverlay / 100})` : `rgba(248, 250, 255, ${Math.max(0.12, this.backgroundOverlay / 140)})`,
             '--snagd-header': `color-mix(in srgb, ${palette.header} ${this.uiOpacity}%, transparent)`,
             '--snagd-border': palette.border,
