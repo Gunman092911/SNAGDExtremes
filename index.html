@@ -39,10 +39,10 @@
         <link rel="stylesheet" type="text/css" href="./css/interface-preferences.css?v=expanded-preferences-final2-20261208" />
         <link rel="stylesheet" type="text/css" href="./css/pusab-theme.css?v=snalist-pusab-left-header-20261208" />
         <link rel="stylesheet" type="text/css" href="./css/site-backgrounds.css?v=plain-appearance-row-shadow-20261209" />
-        <link rel="stylesheet" type="text/css" href="./css/site-wide-clarity.css?v=easy-to-use-20261208" />
+        <link rel="stylesheet" type="text/css" href="./css/site-wide-clarity.css?v=classic-list-canvas-shadows-20261209" />
         <script src="https://unpkg.com/vue@3.2.31/dist/vue.global.prod.js"></script>
         <script src="https://unpkg.com/vue-router@4.0.14/dist/vue-router.global.prod.js"></script>
-        <script type="module" src="./js/main.js?v=plain-appearance-row-shadow-20261209"></script>
+        <script type="module" src="./js/main.js?v=classic-list-canvas-shadows-20261209"></script>
     </head>
     <body>
         <div id="app" :style="store.themeStyle">
@@ -50,7 +50,7 @@
             <img v-if="store.backgroundImage" class="snalist-wallpaper-image" :src="store.backgroundImage" alt="" decoding="async"
                 @load="store.setBackgroundImageStatus('loaded')"
                 @error="store.setBackgroundImageStatus('error')">
-            <div class="snalist-wallpaper-shading"></div>
+            <div v-if="store.backgroundImage" class="snalist-wallpaper-shading"></div>
         </div>
         <header :class="{ dark: store.dark }" :style="store.themeStyle">
             <div class="logo" aria-label="snalist.xyz">
