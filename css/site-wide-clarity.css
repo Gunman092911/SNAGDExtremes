@@ -95,3 +95,144 @@ body {
         transition-duration: .01ms !important;
     }
 }
+
+
+/* Classic SNALIST canvas and clean, mode-aware surface shadows. */
+:root {
+    --snalist-shadow-soft: 0 2px 7px rgba(0,0,0,.12), 0 1px 2px rgba(0,0,0,.07);
+    --snalist-shadow-medium: 0 8px 22px rgba(0,0,0,.11), 0 2px 5px rgba(0,0,0,.06);
+    --snalist-shadow-raised: 0 16px 40px rgba(0,0,0,.15), 0 4px 12px rgba(0,0,0,.08);
+    --snalist-level-row-shadow: 0 3px 9px rgba(0,0,0,.14), 0 1px 2px rgba(0,0,0,.08);
+}
+#app,
+#app main {
+    --snagd-shadow: var(--snalist-shadow-medium) !important;
+}
+
+/* No theme wash or gray tint: the page uses the classic solid light/dark canvas. */
+html,
+body {
+    background: var(--color-background) !important;
+}
+#app > .snalist-ambient-background::before {
+    background: var(--color-background, #ffffff) !important;
+}
+#app .page-list {
+    background: var(--color-background) !important;
+}
+#app .page-list .list-container,
+#app .page-list .level-container,
+#app .page-list .meta-container,
+#app .page-leaderboard .board-container,
+#app .page-leaderboard .player-container,
+#app main.qol-page > .qol-shell,
+#app .submission-panel {
+    background: var(--snagd-panel) !important;
+    border-color: var(--snagd-border) !important;
+    box-shadow: var(--snalist-shadow-medium) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+#app .page-list .level-container {
+    background: var(--snagd-panel) !important;
+}
+#app .page-list .level-container .level {
+    background: var(--snagd-panel) !important;
+    box-shadow: var(--snalist-shadow-soft) !important;
+}
+#app .page-list .list-tools,
+#app .page-list .level-container .level .stats li,
+#app .page-list .level-statistics > div,
+#app .page-list .meta > .og,
+#app .page-list .meta > .sidebar-welcome,
+#app .page-list .meta > .editors-heading,
+#app .page-list .meta > .editors,
+#app .page-list .meta > .errors,
+#app .page-list .placement-history,
+#app .snalist-settings-card,
+#app .admin-statistics-panel,
+#app .submission-card {
+    background: var(--snagd-panel-soft) !important;
+    box-shadow: var(--snalist-shadow-soft) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+
+/* A consistent, quieter shadow under each level, including compact mode. */
+#app .page-list .list .level > button:first-child {
+    box-shadow: var(--snalist-level-row-shadow) !important;
+}
+#app .page-list .list .level > button:first-child:hover {
+    box-shadow: var(--snalist-shadow-medium) !important;
+}
+#app .page-list .list .level.active > button:first-child {
+    box-shadow: var(--snalist-shadow-soft) !important;
+}
+#app .page-list .meta .editors li,
+#app .page-list .meta .editors li a,
+#app .page-list .list-profile-avatar,
+#app .page-list .welcome-profile-avatar {
+    box-shadow: var(--snalist-shadow-soft);
+}
+
+/* Carry the same shadow language to the other useful card surfaces. */
+#app .page-leaderboard .board .user button,
+#app .page-leaderboard .player .table tr,
+#app .page-roulette .levels .level,
+#app .page-roulette .sidebar > *,
+#app .submission-request-panel,
+#app .submission-existing-player,
+#app .submission-level-browser,
+#app .record-sort-card,
+#app .admin-stat-card,
+#app .admin-level-card,
+#app .admin-quick-panel,
+#app .admin-player-signup-card,
+#app .admin-toolbar,
+#app .settings-segment,
+#app .account-image-card,
+#app .account-profile-overview,
+#app .account-details-section,
+#app .qol-stat-card,
+#app .qol-account-card,
+#app .qol-profile-hero,
+#app .qol-table-wrap,
+#app .qol-response-form,
+#app .qol-stat-grid article {
+    box-shadow: var(--snalist-shadow-soft) !important;
+}
+#app .page-list .list-tool-actions button,
+#app .page-list .jump-row button,
+#app main .btn:not(:disabled),
+#app main .qol-button:not(:disabled),
+#app .account-file-button,
+#app .account-public-profile-link {
+    box-shadow: var(--snalist-shadow-soft);
+}
+#app .page-list .list-tool-actions button:hover,
+#app .page-list .jump-row button:hover,
+#app main .btn:not(:disabled):hover,
+#app main .qol-button:not(:disabled):hover,
+#app .account-file-button:hover,
+#app .account-public-profile-link:hover {
+    box-shadow: var(--snalist-shadow-medium);
+}
+#app > header {
+    box-shadow: var(--snalist-shadow-medium) !important;
+}
+#app .header-profile-dropdown,
+#app .nav__more[open] .nav__more-menu,
+#app .snagd-avatar-dialog[open] .snagd-avatar-dialog-card,
+#app .side-discord-cta {
+    box-shadow: var(--snalist-shadow-raised) !important;
+}
+#app .theme-switch {
+    box-shadow: var(--snalist-shadow-soft);
+}
+@media (prefers-reduced-motion: reduce) {
+    #app .page-list .list .level > button:first-child,
+    #app .page-list .list-tool-actions button,
+    #app .page-list .jump-row button {
+        transition: none !important;
+    }
+}
