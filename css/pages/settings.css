@@ -408,29 +408,43 @@ header .nav .nav__tab.router-link-active::after { background: var(--color-primar
     background: color-mix(in srgb, var(--preset-accent) 7%, var(--snagd-panel-soft));
 }
 .snalist-theme-preset-preview {
-    display: grid;
-    align-content: center;
-    gap: .28rem;
+    position: relative;
+    isolation: isolate;
+    display: block;
     height: 3.55rem;
     padding: .45rem;
     border: 1px solid var(--preset-border);
     border-radius: .55rem;
-    background: var(--preset-background);
+    background-color: var(--preset-background);
+    background-image: linear-gradient(135deg, color-mix(in srgb, var(--preset-background) 8%, transparent), color-mix(in srgb, var(--preset-accent) 15%, transparent)), var(--preset-art);
+    background-position: center;
+    background-size: cover;
     overflow: hidden;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 5px 14px rgba(0,0,0,.12);
 }
+.snalist-theme-preset-preview::before,
+.snalist-theme-preset-preview::after {
+    position: absolute;
+    z-index: -1;
+    content: "";
+    border: 1px solid color-mix(in srgb, var(--preset-accent) 70%, white 30%);
+    border-radius: 50%;
+    box-shadow: 0 0 12px color-mix(in srgb, var(--preset-accent) 70%, transparent);
+}
+.snalist-theme-preset-preview::before { width: 1.15rem; height: 1.15rem; right: .45rem; top: .35rem; }
+.snalist-theme-preset-preview::after { width: .45rem; height: .45rem; left: .48rem; bottom: .42rem; background: var(--preset-accent); }
 .snalist-theme-preset-preview i {
+    position: absolute;
     display: block;
-    height: .43rem;
+    height: 3px;
     border-radius: 999px;
-    background: var(--preset-panel);
-}
-.snalist-theme-preset-preview i:nth-child(1) {
-    width: 100%;
-    height: .62rem;
     background: var(--preset-accent);
+    box-shadow: 0 0 8px color-mix(in srgb, var(--preset-accent) 78%, transparent);
+    transform-origin: left center;
 }
-.snalist-theme-preset-preview i:nth-child(2) { width: 78%; }
-.snalist-theme-preset-preview i:nth-child(3) { width: 54%; }
+.snalist-theme-preset-preview i:nth-child(1) { width: 62%; top: 34%; left: 12%; transform: rotate(17deg); }
+.snalist-theme-preset-preview i:nth-child(2) { width: 42%; top: 60%; left: 37%; transform: rotate(-27deg); opacity: .82; }
+.snalist-theme-preset-preview i:nth-child(3) { width: 28%; top: 79%; left: 16%; transform: rotate(7deg); opacity: .65; }
 .snalist-theme-preset-copy {
     display: grid;
     min-width: 0;
