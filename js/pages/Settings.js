@@ -1,4 +1,4 @@
-import { store, THEME_PRESETS, THEME_ARTWORK } from '../store.js?v=wallpaper-opacity-20261209';
+import { store, THEME_PRESETS, THEME_ARTWORK } from '../store.js?v=wallpaper-indexeddb-20261209';
 import { supabase } from '../supabase.js?v=supabase-singleton-20261205';
 import { fetchPlayerProfiles } from '../content.js?v=pointercrate-points-20261205';
 
@@ -185,13 +185,13 @@ export default {
                     probe.onerror = () => reject(new Error('That link did not load as an image. Use a direct image URL, not a webpage link.'));
                     probe.src = value;
                 });
-                if (!store.setBackgroundImage(value)) {
+                if (!(await store.setBackgroundImage(value))) {
                     throw new Error('That image link could not be saved. Check the link and try again.');
                 }
                 this.backgroundUrlDraft = '';
                 this.message = 'Your background image has been saved on this device.';
             } catch (error) {
-                this.backgroundError = error.message || 'Could not use that image link.';
+                this.backgroundError = error.message || 'Could not use that image link. Check that the URL points directly to an image.';
             } finally {
                 this.backgroundBusy = false;
             }
@@ -249,7 +249,7 @@ export default {
                 if (!optimized || optimized.length > 2300000) {
                     throw new Error('This image could not be compressed enough to save. Try a smaller image.');
                 }
-                if (!store.setBackgroundImage(optimized)) {
+                if (!(await store.setBackgroundImage(optimized))) {
                     throw new Error('The browser could not save the image. Clear some site storage or try a smaller image.');
                 }
                 this.backgroundError = '';
@@ -426,9 +426,14 @@ export default {
                         <p v-if="backgroundError" class="qol-error" role="alert">{{ backgroundError }}</p>
                         <div v-if="store.backgroundImage" class="snalist-background-current">
                             <div class="snalist-background-current-preview">
-                                <img :src="store.backgroundImage" alt="Current website background preview" @error="backgroundError = 'This image link could not be loaded. Try a different image link.'">
-                                <span>Background image is on</span>
+                                <img :src="store.backgroundImage" alt="Current website background preview"
+                                    @load="store.setBackgroundImageStatus('loaded')"
+                                    @error="store.setBackgroundImageStatus('error')">
+                                <span v-if="store.backgroundImageStatus === 'loaded'">Background image is active</span>
+                                <span v-else-if="store.backgroundImageStatus === 'error'">Image failed to load</span>
+                                <span v-else>Loading background image…</span>
                             </div>
+                            <p v-if="store.backgroundImageStatus === 'error'" class="qol-error" role="alert">The saved image could not be displayed. Try uploading it again or use a direct HTTPS image link.</p>
                             <button type="button" class="qol-button qol-button-subtle" @click="clearBackgroundImage">Remove background image</button>
                         </div>
                         <div class="snalist-background-overlay">
