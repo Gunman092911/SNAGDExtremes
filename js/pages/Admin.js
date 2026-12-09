@@ -23,6 +23,7 @@ export default {
                         <aside class="admin-sidebar" aria-label="Admin sections">
                             <div class="admin-sidebar-label">WORKSPACE</div>
                             <button type="button" :class="{ active: activeAdminTab === 'overview' }" @click="activeAdminTab = 'overview'"><span>⌂</span> Overview</button>
+                            <button type="button" :class="{ active: activeAdminTab === 'quick-search' }" @click="activeAdminTab = 'quick-search'; loadLeaderboardNames()"><span>⌕</span> Quick search</button>
                             <button type="button" :class="{ active: activeAdminTab === 'statistics' }" @click="activeAdminTab = 'statistics'; loadStatistics()"><span>▥</span> Statistics</button>
                             <button type="button" :class="{ active: activeAdminTab === 'levels' }" @click="activeAdminTab = 'levels'"><span>▤</span> Levels <em>{{ orderedLevels.length }}</em></button>
                             <button type="button" :class="{ active: activeAdminTab === 'leaderboard' }" @click="activeAdminTab = 'leaderboard'; loadLeaderboardNames()"><span>♙</span> Leaderboard names <em>{{ leaderboardNameRows.length }}</em></button>
@@ -30,11 +31,34 @@ export default {
                             <button type="button" :class="{ active: activeAdminTab === 'submissions' }" @click="activeAdminTab = 'submissions'"><span>◷</span> Submissions <em v-if="submissions.length">{{ submissions.length }}</em></button>
                             <button type="button" :class="{ active: activeAdminTab === 'requests' }" @click="activeAdminTab = 'requests'"><span>＋</span> Level requests <em v-if="levelRequests.length">{{ levelRequests.length }}</em></button>
                             <button v-if="isOwner" type="button" :class="{ active: activeAdminTab === 'discord-access' }" @click="activeAdminTab = 'discord-access'; loadDiscordStaff()"><span>♧</span> Discord access <em>{{ discordStaffRows.length }}</em></button>
-                            <div class="admin-sidebar-label admin-sidebar-account-label">ACCOUNT</div>
-                            <button type="button" :class="{ active: activeAdminTab === 'profile' }" @click="activeAdminTab = 'profile'"><span>◎</span> My Profile</button>
                             <div class="admin-sidebar-footer"><span class="admin-status-dot"></span> Staff access active</div>
                         </aside>
                         <div class="admin-content">
+                            <section v-if="activeAdminTab === 'quick-search'" class="admin-section admin-quick-search">
+                                <div class="admin-page-heading"><div><span class="admin-eyebrow">FIND SOMETHING</span><h2>Quick search</h2><p class="submission-intro">Search levels and players from one place. Pick a result to open its management page.</p></div></div>
+                                <label class="admin-quick-search-input">Search levels or players
+                                    <input v-model.trim="adminQuickSearch" type="search" placeholder="Type a level name, creator, verifier, or player..." autocomplete="off">
+                                </label>
+                                <div v-if="!adminQuickSearch.trim()" class="submission-intro">Start typing to find a level or player.</div>
+                                <div v-else class="admin-quick-search-results">
+                                    <section class="admin-quick-search-group">
+                                        <h3>Levels <span>{{ quickSearchLevels.length }}</span></h3>
+                                        <button v-for="level in quickSearchLevels" :key="level.path" type="button" class="admin-quick-search-result" @click="openQuickSearchLevel(level)">
+                                            <span><strong>{{ level.name }}</strong><small>#{{ level.position || orderedLevels.indexOf(level) + 1 }} · {{ level.creator || level.creators || 'Creator not listed' }}</small></span><b>Manage →</b>
+                                        </button>
+                                        <p v-if="!quickSearchLevels.length" class="submission-intro">No matching levels.</p>
+                                    </section>
+                                    <section class="admin-quick-search-group">
+                                        <h3>Players <span>{{ quickSearchPlayers.length }}</span></h3>
+                                        <button v-for="player in quickSearchPlayers" :key="player.key" type="button" class="admin-quick-search-result" @click="openQuickSearchPlayer(player)">
+                                            <span><strong>{{ player.displayName || player.username }}</strong><small>#{{ player.rank }} · {{ player.username }}</small></span><b>Edit name →</b>
+                                        </button>
+                                        <p v-if="leaderboardNamesLoading" class="submission-intro">Loading players...</p>
+                                        <p v-else-if="!quickSearchPlayers.length" class="submission-intro">No matching players.</p>
+                                    </section>
+                                </div>
+                            </section>
+
                             <section v-if="activeAdminTab === 'overview'" class="admin-section admin-overview">
                                 <div class="admin-page-heading"><div><span class="admin-eyebrow">WORKSPACE OVERVIEW</span><h2>Welcome back</h2><p class="submission-intro">Here's what's happening across the SNAGD list.</p></div><span class="admin-live-indicator"><i></i> LIVE WORKSPACE</span></div>
                                 <div class="admin-stat-grid">
@@ -193,29 +217,6 @@ export default {
                                 </div>
                             </article>
                         </div>
-                    </section>
-                    <section v-if="activeAdminTab === 'profile'" class="admin-section site-profile-settings">
-                        <h2>My Profile</h2>
-                        <p class="submission-intro">Your personal SNAGD identity. These details are separate from the official list profile and only affect your account.</p>
-                        <div class="site-profile-heading">
-                            <div><label class="site-profile-url-label">Display name
-                                <input v-model.trim="personalNameDraft" maxlength="32" placeholder="Your display name">
-                            </label></div>
-                            <img v-if="personalAvatarDraft" :src="personalAvatarDraft" class="site-profile-preview" alt="Your profile picture preview" @error="personalAvatarPreviewError = true" @load="personalAvatarPreviewError = false">
-                            <div v-else class="site-profile-preview site-profile-preview-empty">{{ (personalNameDraft || user.user_metadata.global_name || user.user_metadata.name || user.email || 'D').charAt(0).toUpperCase() }}</div>
-                        </div>
-                        <label class="site-profile-url-label">Country
-                            <select v-model="personalCountryDraft">
-                                <option value="">No country selected</option>
-                                <option v-for="country in countries" :key="country.code" :value="country.code">{{ country.name }}</option>
-                            </select>
-                        </label>
-                        <label class="site-profile-url-label">Profile picture URL
-                            <input v-model.trim="personalAvatarDraft" type="url" maxlength="1000" placeholder="https://example.com/your-avatar.png">
-                        </label>
-                        <p class="submission-footnote">Use a direct, publicly accessible image URL. Square images work best.</p>
-                        <p v-if="personalAvatarPreviewError" class="submission-error">That image could not be previewed. Check the direct image URL.</p>
-                        <button class="btn" type="button" @click="savePersonalProfile" :disabled="busy">Save My Profile</button>
                     </section>
                     <p v-if="error" class="submission-error">{{ error }}</p>
                     <p v-if="message" class="submission-success">{{ message }}</p>
@@ -416,7 +417,7 @@ export default {
     `,
     data: () => ({
         store,
-        user: null, submissions: [], levelRequests: [], levels: [], orderedLevels: [], activeAdminTab: 'levels',
+        user: null, submissions: [], levelRequests: [], levels: [], orderedLevels: [], activeAdminTab: 'levels', adminQuickSearch: '',
         isOwner: false, discordStaffRows: [], newDiscordId: '', newDiscordRole: 'staff',
         playerSignups: [],
         levelsLoading: false, levelLoadError: '',
@@ -494,6 +495,21 @@ export default {
         recordsForSelectedLevel() {
             const level = this.orderedLevels.find(item => item.path === this.selectedRecordLevel);
             return level ? level.records : [];
+        },
+        quickSearchLevels() {
+            const query = String(this.adminQuickSearch || '').trim().toLowerCase();
+            if (!query) return [];
+            return (this.orderedLevels || []).filter(level =>
+                [level.name, level.creator, level.creators, level.verifier, level.publisher, level.id]
+                    .filter(Boolean).join(' ').toLowerCase().includes(query)
+            ).slice(0, 12);
+        },
+        quickSearchPlayers() {
+            const query = String(this.adminQuickSearch || '').trim().toLowerCase();
+            if (!query) return [];
+            return (this.leaderboardNameRows || []).filter(player =>
+                [player.username, player.displayName].filter(Boolean).join(' ').toLowerCase().includes(query)
+            ).slice(0, 12);
         },
         filteredLeaderboardNameRows() {
             const query = String(this.leaderboardNameSearch || '').toLowerCase();
@@ -590,6 +606,15 @@ export default {
     },
     methods: {
         countryFlagUrl, countryName,
+        openQuickSearchLevel(level) {
+            this.activeAdminTab = 'levels';
+            this.toggleLevelSettings(level);
+        },
+        openQuickSearchPlayer(player) {
+            this.activeAdminTab = 'leaderboard';
+            this.leaderboardNameSearch = player.username;
+        },
+
         formatStatisticsNumber(value) {
             if (value === null || value === undefined || value === '') return '—';
             const number = Number(value);
