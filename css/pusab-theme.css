@@ -494,3 +494,78 @@ body,
         margin: 0;
     }
 }
+
+
+/* Centered brand header: give the logo its own row so it never crowds navigation. */
+#app > header {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) !important;
+    grid-template-rows: auto auto !important;
+    align-items: center;
+    row-gap: .35rem;
+    min-height: 0;
+    padding: .65rem clamp(.8rem, 2vw, 1.6rem) .35rem;
+}
+#app > header > .logo {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    justify-self: center !important;
+    align-self: center;
+    margin: 0 !important;
+    text-align: center;
+}
+#app > header > .logo h2 {
+    margin: 0;
+    text-align: center;
+    font-size: clamp(1.2rem, 1.8vw, 1.55rem);
+    line-height: 1.15;
+    white-space: nowrap;
+}
+#app > header > .nav {
+    grid-column: 1 / -1 !important;
+    grid-row: 2 !important;
+    justify-self: center;
+    width: 100%;
+    min-width: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .1rem .35rem;
+    padding: 0 0 .1rem;
+}
+#app > header > .header-actions {
+    grid-column: 3 !important;
+    grid-row: 1 !important;
+    justify-self: end !important;
+    align-self: center;
+    margin: 0;
+}
+@media (max-width: 600px) {
+    #app > header {
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) !important;
+        row-gap: .25rem;
+        padding: .5rem .55rem .25rem;
+    }
+    #app > header > .logo h2 {
+        font-size: clamp(1rem, 4vw, 1.25rem);
+    }
+    #app > header > .nav {
+        justify-content: center;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+        padding-inline: .1rem;
+    }
+    #app > header > .nav::-webkit-scrollbar { display: none; }
+    #app > header > .nav .nav__tab {
+        flex: 0 0 auto;
+        padding-inline: .42rem;
+        font-size: clamp(.58rem, 2.5vw, .68rem);
+    }
+    #app > header > .header-actions {
+        gap: .25rem;
+        min-width: 0;
+    }
+    #app > header .theme-switch { padding-inline: .35rem; }
+}
