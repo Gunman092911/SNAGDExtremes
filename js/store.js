@@ -73,6 +73,88 @@ const THEME_PATTERNS = {
         "light": "repeating-conic-gradient(from 24deg at 50% 50%,rgba(91,95,191,.04) 0deg 9deg,transparent 9deg 24deg)"
     }
 };
+
+const THEME_ART_CONFIG = {
+    classic: { motif: 'prism', colors: ['#b9a8ff','#7095ff','#f2c3ff'] },
+    inferno: { motif: 'fracture', colors: ['#ff314d','#ff8950','#ffc0c8'] },
+    bloodbath: { motif: 'fracture', colors: ['#ff4a34','#ffad55','#b81725'] },
+    tidal: { motif: 'waves', colors: ['#37dfff','#3d9fff','#c8f8ff'] },
+    limbo: { motif: 'portal', colors: ['#ffb944','#ff4d47','#ffe5a1'] },
+    golden: { motif: 'foliage', colors: ['#b7e34a','#719d35','#df6942'] },
+    'white-space': { motif: 'minimal', colors: ['#a8d7ff','#e3f5ff','#729ed8'] },
+    'change-of-scene': { motif: 'cinematic', colors: ['#ff7951','#67cf91','#55c9ee'] },
+    nhelv: { motif: 'scan', colors: ['#f4f4f7','#f04452','#a7a7b2'] },
+    'black-blizzard': { motif: 'ice', colors: ['#e8f8ff','#55d9ed','#ff9b58'] },
+    rust: { motif: 'metal', colors: ['#d88c5a','#8da6a4','#efc49b'] },
+    clubstep: { motif: 'spikes', colors: ['#f6d54c','#39d9e8','#fff0a0'] },
+    'stereo-madness': { motif: 'grid', colors: ['#72e85d','#53aaff','#8af3ed'] },
+    deadlocked: { motif: 'neon', colors: ['#fb4b84','#9b69ff','#35ddff'] },
+    'the-eschaton': { motif: 'crystal', colors: ['#a78cff','#48d8ff','#ffb25c'] }
+};
+
+function buildThemeArtwork(themeId, dark) {
+    const config = THEME_ART_CONFIG[themeId] || THEME_ART_CONFIG.classic;
+    const a = config.colors[0], b = config.colors[1], c = config.colors[2];
+    const motif = config.motif;
+    let geometry = '';
+    if (motif === 'fracture') {
+        geometry = '<path d="M0-104 18-34 86-82 43-8 113 34 31 25 4 112-13 34-105 67-39-5-79-82-8-37Z" fill="' + a + '" fill-opacity=".10" stroke="' + a + '" stroke-width="2"/><path d="M-92-68 -26-18 -8 43 42 5 102 34 M-40-104 -17-34 20-4 8 68 M-108 22 -38 8 0-22 64-10" stroke="' + b + '" stroke-width="2" stroke-linecap="round"/><path d="M-68 78 -25 16 4 30 45-48 81-68" stroke="' + c + '" stroke-width="1.5" stroke-dasharray="3 10"/>';
+    } else if (motif === 'waves') {
+        geometry = '<path d="M-126-38 C-78-99-28 18 20-37S91-82 132-28 M-132 2 C-78-60-28 58 20 3S91-42 132 12 M-132 42 C-78-20-28 98 20 43S91-2 132 52" stroke="' + a + '" stroke-width="2.4"/><path d="M-104-76 C-44-120 42-112 106-62 M-110 83 C-44 40 44 50 110 91" stroke="' + b + '" stroke-width="1.4" stroke-dasharray="5 9"/><circle cx="-76" cy="-72" r="5" fill="' + c + '"/><circle cx="82" cy="68" r="3" fill="' + c + '"/><circle cx="110" cy="-54" r="2.5" fill="' + a + '"/>';
+    } else if (motif === 'portal') {
+        geometry = '<circle r="76" stroke="' + a + '" stroke-width="2.6" stroke-dasharray="230 34 68 34"/><circle r="55" stroke="' + b + '" stroke-width="1.8" stroke-dasharray="7 8"/><circle r="34" stroke="' + c + '" stroke-width="1.2"/><path d="M-88-18 A90 90 0 0 1 33-91 M35 92 A90 90 0 0 1-90 30" stroke="' + a + '" stroke-width="5" stroke-linecap="round"/><path d="M-4-8 V62 M-4 42 H34 M20 42 V59 M-4 62 H13" stroke="' + c + '" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-4" cy="-8" r="12" stroke="' + c + '" stroke-width="5"/>';
+    } else if (motif === 'foliage') {
+        geometry = '<path d="M-104 86 C-65 44-66-16-8-94 M-61 52 C-3 49 29 10 41-30 M-35 3 C-83-18-92-48-87-72 M-9-39 C39-57 71-47 94-83" stroke="' + b + '" stroke-width="3" stroke-linecap="round"/><path d="M-76 21 C-123-2-123-46-88-67 C-61-44-52-4-76 21Z M-12-57 C-42-101-16-125 16-112 C28-83 15-58-12-57Z M28-27 C37-72 81-80 102-51 C91-18 58-8 28-27Z M-38 41 C-19 4 19 8 28 39 C9 68-18 68-38 41Z" fill="' + a + '" fill-opacity=".16" stroke="' + a + '" stroke-width="2"/><circle cx="-76" cy="21" r="3" fill="' + c + '"/><circle cx="28" cy="-27" r="3" fill="' + c + '"/>';
+    } else if (motif === 'minimal') {
+        geometry = '<path d="M0-100 86-50 86 49 0 100-86 49-86-50Z M0-100V0 M-86-50 0 0 86-50 M0 0V100 M-86 49 0 0 86 49" stroke="' + a + '" stroke-width="2"/><path d="M-50-28 -2-57 48-28 48 28 -2 57 -50 28Z" stroke="' + b + '" stroke-width="1.5" stroke-dasharray="4 7"/><circle r="9" fill="' + c + '" fill-opacity=".5"/><path d="M-120 0H-89 M90 0H120 M0-126V-92 M0 94V126" stroke="' + c + '" stroke-width="2"/>';
+    } else if (motif === 'cinematic') {
+        geometry = '<path d="M-130-65 0-12 130-80 69 2 145 80 5 37-112 98-51 12Z" fill="' + a + '" fill-opacity=".12" stroke="' + a + '" stroke-width="2"/><path d="M-125-18 C-50-70 40 65 128 12 M-126 32 C-48-20 39 111 126 62" stroke="' + b + '" stroke-width="2"/><path d="M-95-104 0-58 94-111 M-105 108 0 62 105 105" stroke="' + c + '" stroke-width="1.5" stroke-dasharray="6 8"/><circle cx="0" cy="0" r="22" stroke="' + a + '" stroke-width="2"/>';
+    } else if (motif === 'scan') {
+        geometry = '<path d="M-108-82H70L108-44V82H-70L-108 44Z" stroke="' + a + '" stroke-width="2"/><path d="M-80-52H80 M-80-34H35 M-80-16H95 M-80 2H54 M-80 20H88 M-80 38H14" stroke="' + b + '" stroke-width="2"/><path d="M-110-8H-38L-16 14H82 M20-108V-46L-1-25V84" stroke="' + c + '" stroke-width="3"/><rect x="55" y="-76" width="55" height="7" fill="' + b + '"/><rect x="-105" y="63" width="36" height="7" fill="' + c + '"/>';
+    } else if (motif === 'ice') {
+        geometry = '<path d="M0-112 30-34 97-86 58-6 118 28 36 27 0 112-28 36-111 72-48-4-84-86-9-39Z" fill="' + a + '" fill-opacity=".12" stroke="' + a + '" stroke-width="2"/><path d="M-84-72 -14-21 5 42 42-15 95 45 M-35-100 -10-34 14 4 4 72" stroke="' + b + '" stroke-width="2"/><path d="M-120 0H-56 M58-96 88-58 117-50" stroke="' + c + '" stroke-width="4" stroke-linecap="round"/><circle cx="80" cy="82" r="4" fill="' + c + '"/>';
+    } else if (motif === 'metal') {
+        geometry = '<path d="M-78-44 -26-75 26-75 78-44 78 44 26 75-26 75-78 44Z" stroke="' + a + '" stroke-width="3"/><path d="M-54-30 -18-52 18-52 54-30 54 30 18 52-18 52-54 30Z" stroke="' + b + '" stroke-width="2"/><circle r="23" stroke="' + c + '" stroke-width="7"/><circle cx="-64" cy="-50" r="7" stroke="' + a + '" stroke-width="3"/><circle cx="64" cy="-50" r="7" stroke="' + a + '" stroke-width="3"/><circle cx="-64" cy="50" r="7" stroke="' + a + '" stroke-width="3"/><circle cx="64" cy="50" r="7" stroke="' + a + '" stroke-width="3"/><path d="M-110 0H-87 M88 0H111 M0-100V-78 M0 78V100" stroke="' + c + '" stroke-width="5"/>';
+    } else if (motif === 'spikes') {
+        geometry = '<path d="M-115 68 -76-42 -37 68 2-74 42 68 80-42 116 68" fill="' + a + '" fill-opacity=".12" stroke="' + a + '" stroke-width="3" stroke-linejoin="round"/><path d="M-118-38H-82 M82-38H118 M-40-96H40" stroke="' + c + '" stroke-width="5"/><rect x="-22" y="-18" width="44" height="44" rx="3" transform="rotate(45)" stroke="' + b + '" stroke-width="3"/><circle cx="0" cy="0" r="15" stroke="' + c + '" stroke-width="2"/>';
+    } else if (motif === 'grid') {
+        geometry = '<path d="M-112-66 0-112 112-66 112 66 0 112-112 66Z M-112-66 0 0 112-66 M0-112V0 M-112 66 0 0 112 66 M0 0V112" stroke="' + b + '" stroke-width="2"/><circle r="65" stroke="' + a + '" stroke-width="2.5" stroke-dasharray="12 12"/><circle r="36" stroke="' + c + '" stroke-width="3"/><path d="M-128 0H-76 M76 0H128 M0-128V-76 M0 76V128" stroke="' + a + '" stroke-width="2"/>';
+    } else if (motif === 'neon') {
+        geometry = '<circle r="92" stroke="' + a + '" stroke-width="3" stroke-dasharray="150 32 70 28"/><circle r="62" stroke="' + b + '" stroke-width="2" stroke-dasharray="6 9"/><path d="M-110-72 0-18 110-86 62 8 124 78 6 38-112 94-52 8Z" fill="' + c + '" fill-opacity=".08" stroke="' + c + '" stroke-width="2"/><path d="M-118 0H-78 M78 0H118 M0-118V-78 M0 78V118" stroke="' + b + '" stroke-width="4"/>';
+    } else {
+        geometry = '<path d="M0-112 32-34 110-64 55 0 112 52 30 34 0 112-32 34-110 64-55 0-112-52-30-34Z" fill="' + a + '" fill-opacity=".12" stroke="' + a + '" stroke-width="2"/><path d="M0-112V112 M-110-52 110 52 M-110 64 110-64 M-112 0H112" stroke="' + b + '" stroke-width="1.6"/><circle r="43" stroke="' + c + '" stroke-width="2" stroke-dasharray="7 9"/><circle r="11" fill="' + c + '" fill-opacity=".45"/>';
+    }
+
+    const anchors = [
+        [145,170,.82,-16], [1455,165,.72,19], [155,835,.78,12],
+        [1440,825,.86,-11], [805,110,.48,9], [805,900,.52,-14], [800,505,.36,5]
+    ];
+    const clusters = anchors.map((point,index) => {
+        const opacity = index === 6 ? '.24' : (index === 4 || index === 5 ? '.43' : '.62');
+        return '<g transform="translate(' + point[0] + ' ' + point[1] + ') rotate(' + point[3] + ') scale(' + point[2] + ')" opacity="' + opacity + '">' + geometry + '</g>';
+    }).join('');
+    const lightOpacity = dark ? '.82' : '.48';
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">' +
+        '<defs><linearGradient id="shine" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + a + '" stop-opacity=".5"/><stop offset="1" stop-color="' + c + '" stop-opacity=".08"/></linearGradient></defs>' +
+        '<g fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="' + lightOpacity + '">' +
+        '<path d="M-40 310 C180 170 255 270 380 170 S610 95 690 160 M915 850 C1060 740 1210 880 1390 720 S1580 690 1660 760" stroke="' + b + '" stroke-width="1.6" stroke-dasharray="3 12"/>' +
+        '<path d="M0 510 C220 410 280 590 470 475 M1130 245 C1300 120 1440 300 1640 155" stroke="' + c + '" stroke-width="1.3"/>' +
+        '</g><g>' + clusters + '</g>' +
+        '<g fill="' + c + '" opacity="' + (dark ? '.7' : '.38') + '">' +
+        '<circle cx="350" cy="115" r="3"/><circle cx="515" cy="805" r="2.5"/><circle cx="1190" cy="100" r="3"/><circle cx="1270" cy="935" r="2"/><circle cx="650" cy="320" r="2"/><circle cx="1015" cy="670" r="2.5"/><circle cx="90" cy="550" r="2"/><circle cx="1510" cy="500" r="3"/>' +
+        '</g><g stroke="url(#shine)" stroke-width="2" fill="none" opacity="' + (dark ? '.36' : '.22') + '">' +
+        '<path d="M0 70 180 0 M0 115 280 0 M1600 850 1420 1000 M1600 900 1320 1000 M580 0 680 80 M1020 1000 1130 920"/>' +
+        '</g></svg>';
+    return 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")';
+}
+
+export const THEME_ARTWORK = Object.fromEntries(
+    Object.keys(THEME_ART_CONFIG).map(id => [id, {
+        dark: buildThemeArtwork(id, true),
+        light: buildThemeArtwork(id, false),
+    }])
+);
+
 const THEME_PRESET_IDS = [...THEME_PRESETS.map(theme => theme.id), 'custom'];
 
 const THEME_SCENES = {
@@ -256,10 +338,12 @@ export const store = Vue.reactive({
             '--snagd-focus-ring': `color-mix(in srgb, ${this.accentColor} 20%, transparent)`,
             '--color-background': palette.background,
             '--color-on-background': palette.foreground,
-            '--snagd-panel': `color-mix(in srgb, ${palette.panel} 91%, transparent)`,
-            '--snagd-panel-soft': `color-mix(in srgb, ${palette.panelSoft} 86%, transparent)`,
+            '--snagd-panel': `color-mix(in srgb, ${palette.panel} 84%, transparent)`,
+            '--snagd-panel-soft': `color-mix(in srgb, ${palette.panelSoft} 76%, transparent)`,
             '--snalist-theme-scene': (THEME_SCENES[this.themePreset] || THEME_SCENES.classic)[this.dark ? 'dark' : 'light'],
             '--snalist-theme-pattern': (THEME_PATTERNS[this.themePreset] || THEME_PATTERNS.classic)[this.dark ? 'dark' : 'light'],
+            '--snalist-theme-art': (THEME_ARTWORK[this.themePreset] || THEME_ARTWORK.classic)[this.dark ? 'dark' : 'light'],
+            '--snalist-theme-art-blend': this.dark ? 'screen' : 'multiply',
             '--snalist-wallpaper-image': this.backgroundImage ? `url(${JSON.stringify(this.backgroundImage)})` : 'none',
             '--snalist-wallpaper-tint': this.dark ? `rgba(5, 7, 12, ${this.backgroundOverlay / 100})` : `rgba(248, 250, 255, ${Math.max(0.12, this.backgroundOverlay / 140)})`,
             '--snagd-header': palette.header,
