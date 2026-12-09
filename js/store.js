@@ -220,6 +220,62 @@ const THEME_SCENES = {
     }
 };
 
+const BACKGROUND_DATABASE_NAME = 'snalist-browser-preferences';
+const BACKGROUND_DATABASE_VERSION = 1;
+const BACKGROUND_OBJECT_STORE = 'assets';
+
+function openBackgroundDatabase() {
+    if (!('indexedDB' in window)) return Promise.reject(new Error('IndexedDB is not available in this browser.'));
+    return new Promise((resolve, reject) => {
+        const request = window.indexedDB.open(BACKGROUND_DATABASE_NAME, BACKGROUND_DATABASE_VERSION);
+        request.onupgradeneeded = () => {
+            const db = request.result;
+            if (!db.objectStoreNames.contains(BACKGROUND_OBJECT_STORE)) {
+                db.createObjectStore(BACKGROUND_OBJECT_STORE);
+            }
+        };
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error || new Error('Could not open browser image storage.'));
+        request.onblocked = () => reject(new Error('Browser image storage is blocked by another tab.'));
+    });
+}
+
+async function readBackgroundFromDatabase() {
+    const db = await openBackgroundDatabase();
+    return new Promise((resolve, reject) => {
+        const transaction = db.transaction(BACKGROUND_OBJECT_STORE, 'readonly');
+        const request = transaction.objectStore(BACKGROUND_OBJECT_STORE).get('page-background');
+        let value = '';
+        request.onsuccess = () => { value = typeof request.result === 'string' ? request.result : ''; };
+        request.onerror = () => reject(request.error || new Error('Could not read the saved background image.'));
+        transaction.oncomplete = () => { db.close(); resolve(value); };
+        transaction.onerror = () => { db.close(); reject(transaction.error || new Error('Could not read the saved background image.')); };
+        transaction.onabort = () => { db.close(); reject(transaction.error || new Error('Background image storage was interrupted.')); };
+    });
+}
+
+async function writeBackgroundToDatabase(value) {
+    const db = await openBackgroundDatabase();
+    return new Promise((resolve, reject) => {
+        const transaction = db.transaction(BACKGROUND_OBJECT_STORE, 'readwrite');
+        transaction.objectStore(BACKGROUND_OBJECT_STORE).put(value, 'page-background');
+        transaction.oncomplete = () => { db.close(); resolve(true); };
+        transaction.onerror = () => { db.close(); reject(transaction.error || new Error('Could not save the background image.')); };
+        transaction.onabort = () => { db.close(); reject(transaction.error || new Error('Background image saving was interrupted.')); };
+    });
+}
+
+async function deleteBackgroundFromDatabase() {
+    const db = await openBackgroundDatabase();
+    return new Promise((resolve, reject) => {
+        const transaction = db.transaction(BACKGROUND_OBJECT_STORE, 'readwrite');
+        transaction.objectStore(BACKGROUND_OBJECT_STORE).delete('page-background');
+        transaction.oncomplete = () => { db.close(); resolve(true); };
+        transaction.onerror = () => { db.close(); reject(transaction.error || new Error('Could not remove the saved background image.')); };
+        transaction.onabort = () => { db.close(); reject(transaction.error || new Error('Background image removal was interrupted.')); };
+    });
+}
+
 function storedBackgroundImage() {
     try {
         const value = localStorage.getItem('snalist-background-image') || '';
@@ -314,6 +370,7 @@ export const store = Vue.reactive({
     accentColor: storedAccent(),
     themePreset: storedThemePreset(),
     backgroundImage: storedBackgroundImage(),
+    backgroundImageStatus: storedBackgroundImage() ? 'loading' : 'idle',
     backgroundOverlay: storedBackgroundOverlay(),
     uiOpacity: storedUiOpacity(),
     compactMode: storedBoolean('snalist-compact-mode', false),
@@ -354,7 +411,6 @@ export const store = Vue.reactive({
             '--snalist-theme-art': (THEME_ARTWORK[this.themePreset] || THEME_ARTWORK.classic)[this.dark ? 'dark' : 'light'],
             '--snalist-theme-art-blend': this.dark ? 'screen' : 'multiply',
             '--snalist-theme-art-opacity': this.backgroundImage ? '.22' : '.9',
-            '--snalist-wallpaper-image': this.backgroundImage ? `url(${JSON.stringify(this.backgroundImage)})` : 'none',
             '--snalist-wallpaper-tint': this.dark ? `rgba(5, 7, 12, ${this.backgroundOverlay / 100})` : `rgba(248, 250, 255, ${Math.max(0.12, this.backgroundOverlay / 140)})`,
             '--snagd-header': `color-mix(in srgb, ${palette.header} ${Math.max(58, this.uiOpacity)}%, transparent)`,
             '--snagd-border': palette.border,
@@ -391,16 +447,45 @@ export const store = Vue.reactive({
         this.themeTransitionTimer = window.setTimeout(() => document.body.classList.remove('theme-transitioning'), 520);
         return true;
     },
-    setBackgroundImage(value) {
+    async hydrateBackgroundImage() {
+        const legacyImage = this.backgroundImage;
+        try {
+            const savedImage = await readBackgroundFromDatabase();
+            if (this.backgroundImage !== legacyImage) return;
+            if (savedImage) {
+                this.backgroundImage = savedImage;
+                this.backgroundImageStatus = 'loading';
+                try { localStorage.removeItem('snalist-background-image'); } catch {}
+                return;
+            }
+            if (legacyImage) {
+                try {
+                    await writeBackgroundToDatabase(legacyImage);
+                    try { localStorage.removeItem('snalist-background-image'); } catch {}
+                } catch (error) {
+                    console.warn('Keeping the older locally saved background because IndexedDB is unavailable:', error.message);
+                }
+            }
+        } catch (error) {
+            console.warn('Could not load the saved wallpaper from IndexedDB:', error.message);
+        }
+    },
+    setBackgroundImageStatus(status) {
+        if (!['idle', 'loading', 'loaded', 'error'].includes(status)) return;
+        this.backgroundImageStatus = status;
+    },
+    async setBackgroundImage(value) {
         const next = String(value || '').trim();
-        if (!next) return this.clearBackgroundImage();
-        const isDataImage = /^data:image\/(?:webp|jpeg|png);base64,[a-z0-9+/=]+$/i.test(next) && next.length <= 2400000;
+        if (!next) {
+            this.clearBackgroundImage();
+            return true;
+        }
+        const isDataImage = /^data:image\/(?:webp|jpeg|png|avif);base64,[a-z0-9+/=]+$/i.test(next) && next.length <= 18000000;
         let safeUrl = '';
         if (!isDataImage) {
             try {
                 const parsed = new URL(next, window.location.href);
-                const securePage = window.location.protocol === 'https:';
-                if (parsed.protocol !== 'https:' && !(parsed.protocol === 'http:' && !securePage)) return false;
+                if (parsed.protocol !== 'https:') return false;
                 safeUrl = parsed.href;
             } catch {
                 return false;
@@ -408,17 +493,34 @@ export const store = Vue.reactive({
         }
         const stored = isDataImage ? next : safeUrl;
         try {
-            localStorage.setItem('snalist-background-image', stored);
+            await writeBackgroundToDatabase(stored);
+            try { localStorage.removeItem('snalist-background-image'); } catch {}
             this.backgroundImage = stored;
+            this.backgroundImageStatus = 'loading';
             return true;
         } catch (error) {
-            console.warn('Could not save the background image on this device:', error.message);
-            return false;
+            // Keep compatibility with browsers where IndexedDB is blocked, but only
+            // fall back to localStorage for small image payloads or normal HTTPS URLs.
+            if (stored.length > 1800000) {
+                console.warn('Could not save this wallpaper in browser storage:', error.message);
+                return false;
+            }
+            try {
+                localStorage.setItem('snalist-background-image', stored);
+                this.backgroundImage = stored;
+                this.backgroundImageStatus = 'loading';
+                return true;
+            } catch (fallbackError) {
+                console.warn('Could not save this background image on this device:', fallbackError.message);
+                return false;
+            }
         }
     },
     clearBackgroundImage() {
         try { localStorage.removeItem('snalist-background-image'); } catch {}
         this.backgroundImage = '';
+        this.backgroundImageStatus = 'idle';
+        deleteBackgroundFromDatabase().catch(error => console.warn('Could not remove the saved wallpaper:', error.message));
         return true;
     },
     setBackgroundOverlay(value) {
@@ -516,6 +618,8 @@ export const store = Vue.reactive({
         this.setShowRecordDates(true);
     },
 });
+
+store.hydrateBackgroundImage();
 
 if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', syncPreferenceClasses, { once: true });
