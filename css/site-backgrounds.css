@@ -37,18 +37,21 @@ body {
     inset: 0;
     content: "";
     pointer-events: none;
-    background-image: var(--snalist-theme-pattern, none);
-    background-position: center;
-    background-size: 88px 88px;
-    background-repeat: repeat;
-    opacity: 1;
-    mix-blend-mode: soft-light;
+    background-image: var(--snalist-theme-art, none), var(--snalist-theme-pattern, none);
+    background-position: center, center;
+    background-size: cover, 104px 104px;
+    background-repeat: no-repeat, repeat;
+    opacity: .9;
+    mix-blend-mode: var(--snalist-theme-art-blend, soft-light);
     transform: translateZ(0);
 }
 #app > header {
     position: relative;
     z-index: 5;
-    background: var(--snagd-header, #111522) !important;
+    background: linear-gradient(112deg, color-mix(in srgb, var(--snagd-header, #111522) 88%, var(--color-primary) 12%), var(--snagd-header, #111522)) !important;
+    border-bottom: 1px solid color-mix(in srgb, var(--snagd-border, #343b4e) 76%, var(--color-primary) 24%);
+    box-shadow: 0 10px 34px rgba(0,0,0,.16), inset 0 1px 0 rgba(255,255,255,.035);
+    backdrop-filter: blur(16px) saturate(1.12);
 }
 #app main,
 #app .page-list,
@@ -65,18 +68,20 @@ body {
 #app .page-leaderboard .player-container,
 #app main.qol-page > .qol-shell,
 #app .submission-panel {
-    background: var(--snagd-panel, rgba(16,19,28,.91)) !important;
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
+    background: linear-gradient(145deg, color-mix(in srgb, var(--snagd-panel, #10131c) 96%, var(--color-primary) 4%), var(--snagd-panel, #10131c)) !important;
+    border-color: color-mix(in srgb, var(--snagd-border, #252b3a) 82%, var(--color-primary) 18%);
+    box-shadow: 0 18px 52px rgba(0,0,0,.13), inset 0 1px 0 rgba(255,255,255,.035);
+    backdrop-filter: blur(14px) saturate(1.14);
+    -webkit-backdrop-filter: blur(14px) saturate(1.14);
 }
 #app .page-list .list-tools,
 #app .page-list .level-container .level .stats li,
 #app .snalist-settings-card,
 #app .admin-statistics-panel,
 #app .submission-card {
-    background: var(--snagd-panel-soft, rgba(21,26,37,.86));
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
+    background: linear-gradient(135deg, color-mix(in srgb, var(--snagd-panel-soft, #151a25) 92%, var(--color-primary) 8%), var(--snagd-panel-soft, #151a25));
+    backdrop-filter: blur(10px) saturate(1.1);
+    -webkit-backdrop-filter: blur(10px) saturate(1.1);
 }
 #app .page-list .level-container .level {
     background: transparent;
@@ -93,3 +98,4 @@ body {
 @media (prefers-reduced-motion: reduce) {
     #app::before { transform: none; }
 }
+body.snalist-simplified-visuals #app::after { opacity: .12; }
