@@ -121,3 +121,55 @@ body {
     #app > .snalist-ambient-background::after { background-attachment: scroll; }
 }
 body.snalist-simplified-visuals #app > .snalist-ambient-background::after { opacity: .12; }
+
+
+/* Every preset carries its own light, scene-led surface treatment. */
+#app .page-list .list-container,
+#app .page-list .level-container,
+#app .page-list .meta-container,
+#app .page-leaderboard .board-container,
+#app .page-leaderboard .player-container,
+#app main.qol-page > .qol-shell,
+#app .submission-panel {
+    border-color: var(--snalist-theme-edge, var(--snagd-border));
+    box-shadow: var(--snagd-shadow, 0 18px 52px rgba(0,0,0,.13)),
+        0 0 0 1px color-mix(in srgb, var(--color-primary) 7%, transparent),
+        inset 0 1px 0 rgba(255,255,255,.045);
+}
+#app .page-list .list-tools,
+#app .page-list .level-container .level .stats li,
+#app .snalist-settings-card,
+#app .admin-statistics-panel,
+#app .submission-card {
+    border-color: color-mix(in srgb, var(--snagd-border) 76%, var(--color-primary) 24%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.035);
+}
+#app > header {
+    box-shadow: 0 10px 34px rgba(0,0,0,.18),
+        0 1px 0 color-mix(in srgb, var(--color-primary) 22%, transparent),
+        inset 0 1px 0 rgba(255,255,255,.045);
+}
+#app > header .nav .nav__tab.router-link-active::after {
+    background: var(--color-primary);
+    box-shadow: 0 0 13px var(--snalist-theme-glow, transparent);
+}
+#app > header .nav .nav__tab.router-link-active {
+    text-shadow: 0 0 16px var(--snalist-theme-glow, transparent);
+}
+#app .page-list .list .level.active button:first-child {
+    box-shadow: inset 3px 0 0 var(--color-primary), 0 0 20px var(--snalist-theme-glow, transparent);
+}
+#app .page-list .list .level button:first-child:hover {
+    border-color: color-mix(in srgb, var(--color-primary) 38%, var(--snagd-border));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-primary) 12%, transparent);
+}
+#app button:focus-visible,
+#app a:focus-visible,
+#app input:focus-visible,
+#app select:focus-visible,
+#app textarea:focus-visible {
+    outline-color: var(--color-primary);
+}
+body.snalist-simplified-visuals #app > .snalist-ambient-background::after {
+    opacity: .12;
+}
