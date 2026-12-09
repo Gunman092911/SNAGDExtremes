@@ -294,8 +294,9 @@ function storedBackgroundOverlay() {
 }
 function storedUiOpacity() {
     try {
-        const value = Number(localStorage.getItem('snalist-ui-opacity') || 88);
-        return Number.isFinite(value) ? Math.max(25, Math.min(100, value)) : 88;
+        const raw = localStorage.getItem('snalist-ui-opacity');
+        const value = Number(raw === null ? 88 : raw);
+        return Number.isFinite(value) ? Math.round(Math.max(0.1, Math.min(100, value)) * 10) / 10 : 88;
     } catch {
         return 88;
     }
@@ -405,19 +406,19 @@ export const store = Vue.reactive({
             '--color-background': palette.background,
             '--color-on-background': palette.foreground,
             '--snagd-panel': `color-mix(in srgb, ${palette.panel} ${this.uiOpacity}%, transparent)`,
-            '--snagd-panel-soft': `color-mix(in srgb, ${palette.panelSoft} ${Math.max(18, this.uiOpacity - 8)}%, transparent)`,
+            '--snagd-panel-soft': `color-mix(in srgb, ${palette.panelSoft} ${this.uiOpacity}%, transparent)`,
             '--snalist-theme-scene': (THEME_SCENES[this.themePreset] || THEME_SCENES.classic)[this.dark ? 'dark' : 'light'],
             '--snalist-theme-pattern': (THEME_PATTERNS[this.themePreset] || THEME_PATTERNS.classic)[this.dark ? 'dark' : 'light'],
             '--snalist-theme-art': (THEME_ARTWORK[this.themePreset] || THEME_ARTWORK.classic)[this.dark ? 'dark' : 'light'],
             '--snalist-theme-art-blend': this.dark ? 'screen' : 'multiply',
             '--snalist-theme-art-opacity': this.backgroundImage ? '.22' : '.9',
             '--snalist-wallpaper-tint': this.dark ? `rgba(5, 7, 12, ${this.backgroundOverlay / 100})` : `rgba(248, 250, 255, ${Math.max(0.12, this.backgroundOverlay / 140)})`,
-            '--snagd-header': `color-mix(in srgb, ${palette.header} ${Math.max(58, this.uiOpacity)}%, transparent)`,
+            '--snagd-header': `color-mix(in srgb, ${palette.header} ${this.uiOpacity}%, transparent)`,
             '--snagd-border': palette.border,
             '--snagd-muted': palette.muted,
-            '--snagd-control-bg': `color-mix(in srgb, ${palette.controlBg} ${Math.max(38, this.uiOpacity + 7)}%, transparent)`,
+            '--snagd-control-bg': `color-mix(in srgb, ${palette.controlBg} ${this.uiOpacity}%, transparent)`,
             '--snagd-control-border': palette.controlBorder,
-            '--snagd-control-hover': `color-mix(in srgb, ${palette.controlHover} ${Math.max(38, this.uiOpacity + 9)}%, transparent)`,
+            '--snagd-control-hover': `color-mix(in srgb, ${palette.controlHover} ${this.uiOpacity}%, transparent)`,
             'color-scheme': this.dark ? 'dark' : 'light',
         };
     },
@@ -532,9 +533,9 @@ export const store = Vue.reactive({
     },
     setUiOpacity(value) {
         const next = Number(value);
-        if (!Number.isFinite(next) || next < 25 || next > 100) return false;
-        this.uiOpacity = Math.round(next);
-        try { localStorage.setItem('snalist-ui-opacity', String(this.uiOpacity)); } catch {}
+        if (!Number.isFinite(next) || next < 0.1 || next > 100) return false;
+        this.uiOpacity = Math.round(next * 10) / 10;
+        try { localStorage.setItem('snalist-ui-opacity', this.uiOpacity.toFixed(1)); } catch {}
         return true;
     },
     setAccentColor(value) {
