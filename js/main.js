@@ -1,5 +1,5 @@
 import { store } from './store.js?v=gd-level-fidelity-20261209';
-import routes from './routes.js?v=gd-theme-backgrounds-20261208';
+import routes from './routes.js?v=gd-level-fidelity-20261209';
 import { supabase, authRecoveryReady } from './supabase.js?v=supabase-singleton-20261205';
 import PlayerIdentity from './components/PlayerIdentity.js?v=discord-dialog-avatar-20261205';
 
