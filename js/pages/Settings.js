@@ -35,6 +35,10 @@ export default {
         defaultListCategoryDraft: store.defaultListCategory, rememberFiltersDraft: store.rememberListFilters,
         showRecordDatesDraft: store.showRecordDates,
         themePresets: THEME_PRESETS,
+        backgroundUrlDraft: '',
+        backgroundOverlayDraft: store.backgroundOverlay,
+        backgroundBusy: false,
+        backgroundError: '',
         colorPresets: [
             { name: 'Violet', value: '#6654d9' },
             { name: 'Blue', value: '#3978e8' },
@@ -140,6 +144,82 @@ export default {
             this.accentDraft = store.accentColor;
             this.error = '';
             this.message = 'Theme changed. Your choice is saved on this device.';
+        },
+        setBackgroundOverlay(value) {
+            this.backgroundOverlayDraft = Number(value);
+            store.setBackgroundOverlay(this.backgroundOverlayDraft);
+        },
+        clearBackgroundImage() {
+            store.clearBackgroundImage();
+            this.backgroundUrlDraft = '';
+            this.backgroundError = '';
+        },
+        applyBackgroundUrl() {
+            const value = String(this.backgroundUrlDraft || '').trim();
+            if (!/^https?:\/\//i.test(value)) {
+                this.backgroundError = 'Paste a full image link that starts with https:// or http://.';
+                return;
+            }
+            if (!store.setBackgroundImage(value)) {
+                this.backgroundError = 'That image link could not be saved. Check the link and try again.';
+                return;
+            }
+            this.backgroundError = '';
+            this.backgroundUrlDraft = '';
+            this.message = 'Your background image has been saved on this device.';
+        },
+        async uploadBackgroundImage(event) {
+            const input = event?.target;
+            const file = input?.files?.[0];
+            if (input) input.value = '';
+            if (!file) return;
+            this.backgroundError = '';
+            if (!file.type || !file.type.startsWith('image/')) {
+                this.backgroundError = 'Choose an image file such as JPG, PNG, or WEBP.';
+                return;
+            }
+            if (file.size > 15 * 1024 * 1024) {
+                this.backgroundError = 'That file is over 15 MB. Choose a smaller image.';
+                return;
+            }
+            this.backgroundBusy = true;
+            try {
+                const source = await new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onload = () => resolve(String(reader.result || ''));
+                    reader.onerror = () => reject(new Error('The image file could not be read.'));
+                    reader.readAsDataURL(file);
+                });
+                const image = await new Promise((resolve, reject) => {
+                    const preview = new Image();
+                    preview.onload = () => resolve(preview);
+                    preview.onerror = () => reject(new Error('The image could not be opened.'));
+                    preview.src = source;
+                });
+                const width = image.naturalWidth || image.width;
+                const height = image.naturalHeight || image.height;
+                const scale = Math.min(1, 1920 / Math.max(width, height));
+                const canvas = document.createElement('canvas');
+                canvas.width = Math.max(1, Math.round(width * scale));
+                canvas.height = Math.max(1, Math.round(height * scale));
+                const context = canvas.getContext('2d', { alpha: false });
+                if (!context) throw new Error('Your browser could not prepare that image.');
+                context.fillStyle = '#10131c';
+                context.fillRect(0, 0, canvas.width, canvas.height);
+                context.drawImage(image, 0, 0, canvas.width, canvas.height);
+                let optimized = canvas.toDataURL('image/webp', 0.78);
+                if (!optimized.startsWith('data:image/webp')) optimized = canvas.toDataURL('image/jpeg', 0.76);
+                if (optimized.length > 2500000) optimized = canvas.toDataURL('image/jpeg', 0.58);
+                if (!store.setBackgroundImage(optimized)) {
+                    throw new Error('The image is still too large to save. Try a smaller image.');
+                }
+                this.backgroundError = '';
+                this.message = 'Your background image has been saved on this device.';
+            } catch (error) {
+                this.backgroundError = error.message || 'Could not use that image.';
+            } finally {
+                this.backgroundBusy = false;
+            }
         },
         setCompact(value) {
             this.compactDraft = Boolean(value);
@@ -278,6 +358,37 @@ export default {
                             </button>
                         </div>
                         <p v-if="store.themePreset === 'custom'" class="snalist-theme-custom-note">Custom colors are active. Choose a preset above to switch back to a complete theme.</p>
+                    </div>
+
+                    <div class="snalist-background-tools">
+                        <div class="snalist-settings-control-copy">
+                            <strong>Page background image</strong>
+                            <small>Use your own picture behind the whole website. It is saved only in this browser, not uploaded to SNALIST's servers.</small>
+                        </div>
+                        <label class="snalist-background-upload">
+                            <span>{{ backgroundBusy ? 'Preparing image…' : 'Choose an image from your device' }}</span>
+                            <small>JPG, PNG, or WEBP · up to 15 MB before automatic compression</small>
+                            <input type="file" accept="image/*" :disabled="backgroundBusy" @change="uploadBackgroundImage">
+                        </label>
+                        <div class="snalist-background-url-row">
+                            <label>Or paste an image link
+                                <input v-model.trim="backgroundUrlDraft" type="url" placeholder="https://example.com/background.jpg" @keyup.enter="applyBackgroundUrl">
+                            </label>
+                            <button type="button" class="qol-button" @click="applyBackgroundUrl" :disabled="!backgroundUrlDraft.trim()">Use image link</button>
+                        </div>
+                        <p v-if="backgroundError" class="qol-error" role="alert">{{ backgroundError }}</p>
+                        <div v-if="store.backgroundImage" class="snalist-background-current">
+                            <div class="snalist-background-current-preview">
+                                <img :src="store.backgroundImage" alt="Current website background preview" @error="backgroundError = 'This image link could not be loaded. Try a different image link.'">
+                                <span>Background image is on</span>
+                            </div>
+                            <button type="button" class="qol-button qol-button-subtle" @click="clearBackgroundImage">Remove background image</button>
+                        </div>
+                        <div class="snalist-background-overlay">
+                            <label for="snalist-background-overlay">Background shading</label>
+                            <input id="snalist-background-overlay" type="range" min="0" max="75" step="5" :value="backgroundOverlayDraft" @input="setBackgroundOverlay($event.target.value)">
+                            <small>{{ backgroundOverlayDraft }}% shading · More shading makes text easier to read.</small>
+                        </div>
                     </div>
 
                     <div class="snalist-settings-accent">
