@@ -1,4 +1,4 @@
-import { store, THEME_PRESETS } from '../store.js?v=gd-level-fidelity-20261209';
+import { store, THEME_PRESETS, THEME_ARTWORK } from '../store.js?v=theme-artwork-20261209';
 import { supabase } from '../supabase.js?v=supabase-singleton-20261205';
 import { fetchPlayerProfiles } from '../content.js?v=pointercrate-points-20261205';
 
@@ -35,6 +35,7 @@ export default {
         defaultListCategoryDraft: store.defaultListCategory, rememberFiltersDraft: store.rememberListFilters,
         showRecordDatesDraft: store.showRecordDates,
         themePresets: THEME_PRESETS,
+        themeArtwork: THEME_ARTWORK,
         backgroundUrlDraft: '',
         backgroundOverlayDraft: store.backgroundOverlay,
         backgroundBusy: false,
@@ -338,12 +339,12 @@ export default {
                     <div class="snalist-theme-presets">
                         <div class="snalist-settings-control-copy">
                             <strong>Theme presets</strong>
-                            <small>Choose a complete color style inspired by famous Geometry Dash levels and a few less familiar picks. The colors change across the whole website.</small>
+                            <small>Choose a complete level-inspired look, with its own scattered artwork, glowing details, and color treatment across the website.</small>
                         </div>
                         <div class="snalist-theme-preset-grid">
                             <button v-for="preset in themePresets" :key="preset.id" type="button"
                                 class="snalist-theme-preset" :class="{ active: store.themePreset === preset.id }"
-                                :style="{ '--preset-background': preset.dark.background, '--preset-panel': preset.dark.panel, '--preset-accent': preset.accent, '--preset-border': preset.dark.border }"
+                                :style="{ '--preset-background': preset.dark.background, '--preset-panel': preset.dark.panel, '--preset-accent': preset.accent, '--preset-border': preset.dark.border, '--preset-art': (THEME_ARTWORK[preset.id] || THEME_ARTWORK.classic).dark }"
                                 :aria-pressed="store.themePreset === preset.id"
                                 @click="applyThemePreset(preset.id)">
                                 <span class="snalist-theme-preset-preview" aria-hidden="true">
