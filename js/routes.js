@@ -1,6 +1,6 @@
 import List from './pages/List.js?v=classic-list-canvas-shadows-20261209';
 import Leaderboard from './pages/Leaderboard.js?v=pointercrate-points-20261205';
-import Roulette from './pages/Roulette.js?v=snagd-list-script-repair-20261130';
+import Roulette from './pages/Roulette.js?v=text-theme-colors-20261209';
 import Submit from './pages/Submit.js?v=aredl-rules-sections-20261206b';
 import Admin from './pages/Admin.js?v=classic-list-canvas-shadows-20261209';
 import ResetPassword from './pages/ResetPassword.js?v=snagd-list-script-repair-20261130';
