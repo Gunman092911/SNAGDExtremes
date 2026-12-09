@@ -1,4 +1,4 @@
-import { store, THEME_PRESETS } from '../store.js?v=gd-theme-backgrounds-20261208';
+import { store, THEME_PRESETS } from '../store.js?v=gd-level-fidelity-20261209';
 import { supabase } from '../supabase.js?v=supabase-singleton-20261205';
 import { fetchPlayerProfiles } from '../content.js?v=pointercrate-points-20261205';
 
