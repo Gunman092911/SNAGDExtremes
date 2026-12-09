@@ -1,4 +1,4 @@
-import { store } from '../store.js?v=classic-list-canvas-shadows-20261209';
+import { store } from '../store.js?v=header-contrast-fix-20261209';
 import { supabase } from '../supabase.js?v=supabase-singleton-20261205';
 import { fetchPlayerProfiles } from '../content.js?v=pointercrate-points-20261205';
 
