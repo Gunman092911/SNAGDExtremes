@@ -1,4 +1,4 @@
-import { store } from '../store.js?v=expanded-preferences-final-20261208';
+import { store, THEME_PRESETS } from '../store.js?v=gd-theme-presets-20261208';
 import { supabase } from '../supabase.js?v=supabase-singleton-20261205';
 import { fetchPlayerProfiles } from '../content.js?v=pointercrate-points-20261205';
 
@@ -34,6 +34,7 @@ export default {
         avatarSizeDraft: store.avatarSize, navDensityDraft: store.navDensity,
         defaultListCategoryDraft: store.defaultListCategory, rememberFiltersDraft: store.rememberListFilters,
         showRecordDatesDraft: store.showRecordDates,
+        themePresets: THEME_PRESETS,
         colorPresets: [
             { name: 'Violet', value: '#6654d9' },
             { name: 'Blue', value: '#3978e8' },
@@ -133,6 +134,12 @@ export default {
         setAccent(value) {
             this.accentDraft = value;
             store.setAccentColor(value);
+        },
+        applyThemePreset(id) {
+            if (!store.setThemePreset(id)) return;
+            this.accentDraft = store.accentColor;
+            this.error = '';
+            this.message = 'Theme changed. Your choice is saved on this device.';
         },
         setCompact(value) {
             this.compactDraft = Boolean(value);
@@ -246,6 +253,31 @@ export default {
                             <button type="button" :class="{ active: !store.dark }" @click="store.setDark(false)">Light</button>
                             <button type="button" :class="{ active: store.dark }" @click="store.setDark(true)">Dark</button>
                         </div>
+                    </div>
+
+                    <div class="snalist-theme-presets">
+                        <div class="snalist-settings-control-copy">
+                            <strong>Theme presets</strong>
+                            <small>Choose a complete color style inspired by famous Geometry Dash levels and a few less familiar picks. The colors change across the whole website.</small>
+                        </div>
+                        <div class="snalist-theme-preset-grid">
+                            <button v-for="preset in themePresets" :key="preset.id" type="button"
+                                class="snalist-theme-preset" :class="{ active: store.themePreset === preset.id }"
+                                :style="{ '--preset-background': preset.dark.background, '--preset-panel': preset.dark.panel, '--preset-accent': preset.accent, '--preset-border': preset.dark.border }"
+                                :aria-pressed="store.themePreset === preset.id"
+                                @click="applyThemePreset(preset.id)">
+                                <span class="snalist-theme-preset-preview" aria-hidden="true">
+                                    <i></i><i></i><i></i>
+                                </span>
+                                <span class="snalist-theme-preset-copy">
+                                    <strong>{{ preset.name }}</strong>
+                                    <small>{{ preset.inspiredBy }}</small>
+                                    <span>{{ preset.description }}</span>
+                                </span>
+                                <span class="snalist-theme-preset-status">{{ store.themePreset === preset.id ? 'Selected' : 'Use theme' }}</span>
+                            </button>
+                        </div>
+                        <p v-if="store.themePreset === 'custom'" class="snalist-theme-custom-note">Custom colors are active. Choose a preset above to switch back to a complete theme.</p>
                     </div>
 
                     <div class="snalist-settings-accent">
