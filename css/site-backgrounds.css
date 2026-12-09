@@ -25,18 +25,33 @@ body {
 }
 #app > .snalist-ambient-background::before {
     position: absolute;
+    z-index: 0;
     inset: 0;
     content: "";
-    background-image:
-        linear-gradient(var(--snalist-wallpaper-tint, rgba(5,7,12,.42)), var(--snalist-wallpaper-tint, rgba(5,7,12,.42))),
-        var(--snalist-wallpaper-image, none),
-        var(--snalist-theme-scene, linear-gradient(135deg, #090b14, #19172a));
-    background-position: center, center, center;
-    background-size: cover, cover, cover;
-    background-repeat: no-repeat;
+    background: var(--snalist-theme-scene, linear-gradient(135deg, #090b14, #19172a));
+}
+#app > .snalist-ambient-background .snalist-wallpaper-image {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center center;
+    border: 0;
+    pointer-events: none;
+}
+#app > .snalist-ambient-background .snalist-wallpaper-shading {
+    position: absolute;
+    z-index: 2;
+    inset: 0;
+    background: var(--snalist-wallpaper-tint, rgba(5,7,12,.42));
+    pointer-events: none;
 }
 #app > .snalist-ambient-background::after {
     position: absolute;
+    z-index: 3;
     inset: 0;
     content: "";
     pointer-events: none;
@@ -57,23 +72,13 @@ body {
     position: relative;
     z-index: 1000 !important;
     overflow: visible !important;
-}
-#app > header .header-profile-menu {
-    position: relative;
-    z-index: 1001;
-}
-#app > header .header-profile-dropdown {
-    position: absolute;
-    z-index: 1002;
-}
-#app > header {
-    position: relative;
-    z-index: 5;
     background: var(--snagd-header, #111522) !important;
     border-bottom: 1px solid color-mix(in srgb, var(--snagd-border, #343b4e) 76%, var(--color-primary) 24%);
     box-shadow: 0 10px 34px rgba(0,0,0,.16), inset 0 1px 0 rgba(255,255,255,.035);
     backdrop-filter: blur(16px) saturate(1.12);
 }
+#app > header .header-profile-menu { position: relative; z-index: 1001; }
+#app > header .header-profile-dropdown { position: absolute; z-index: 1002; }
 #app > .side-discord-cta { z-index: 20; }
 #app main,
 #app .page-list,
