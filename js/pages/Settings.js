@@ -99,7 +99,7 @@ export default {
             if (!this.user || this.busy) return;
             const name = String(this.usernameDraft || '').trim();
             if (!name || name.length > NAME_LIMIT) {
-                this.error = 'Your public username must be between 1 and 32 characters.';
+                this.error = 'Your name must be between 1 and 32 letters or numbers.';
                 this.message = '';
                 return;
             }
@@ -123,7 +123,7 @@ export default {
                 if (error) throw error;
                 this.profile = { ...current, ...payload };
                 await fetchPlayerProfiles(true);
-                this.message = 'Your public username has been updated across SNALIST.';
+                this.message = 'Your name has been changed everywhere on SNALIST.';
             } catch (error) {
                 this.error = error.message || 'Could not save your username.';
             } finally {
@@ -186,7 +186,7 @@ export default {
             this.avatarSizeDraft = store.avatarSize; this.navDensityDraft = store.navDensity;
             this.defaultListCategoryDraft = store.defaultListCategory; this.rememberFiltersDraft = store.rememberListFilters;
             this.showRecordDatesDraft = store.showRecordDates;
-            this.message = 'All settings restored to their defaults.';
+            this.message = 'All settings are back to normal.';
             this.error = '';
         },
     },
@@ -197,7 +197,7 @@ export default {
                     <div>
                         <span class="qol-eyebrow">PERSONALIZE SNALIST</span>
                         <h1>Settings</h1>
-                        <p>Manage your public name and make the site feel like yours. Your settings are saved automatically in this browser.</p>
+                        <p>Change how SNALIST looks and works. Your choices are saved on this device.</p>
                     </div>
                 </div>
 
@@ -206,7 +206,7 @@ export default {
 
                 <section class="snalist-settings-card">
                     <div class="snalist-settings-card-heading">
-                        <div><span class="qol-eyebrow">PROFILE</span><h2>Public username</h2><p>Choose the name people see beside your records and on your player profile.</p></div>
+                        <div><span class="qol-eyebrow">PROFILE</span><h2>Your name on SNALIST</h2><p>This is the name other players see next to your records and on your profile.</p></div>
                         <span class="snalist-settings-icon" aria-hidden="true">＠</span>
                     </div>
                     <p v-if="loading" class="qol-muted">Loading account...</p>
@@ -223,39 +223,39 @@ export default {
                             <span>Linked leaderboard identity</span>
                             <strong>{{ profile?.leaderboard_username || 'Not linked to a leaderboard player' }}</strong>
                         </div>
-                        <p class="snalist-settings-note">Your public username is a display name. Your approved leaderboard identity stays linked so existing records are not reassigned accidentally. Ask staff to change that underlying identity.</p>
+                        <p class="snalist-settings-note">This changes the name people see. It does not change who owns your old records. Ask a staff member if your leaderboard account needs to be changed.</p>
                     </template>
                     <div v-else class="snalist-settings-signin">
-                        <p>Sign in with Discord to change your public username. You can still customize the site's appearance without signing in.</p>
+                        <p>Sign in with Discord to change your name. You can change how the website looks without signing in.</p>
                         <button class="qol-button" type="button" @click="loginWithDiscord" :disabled="loginBusy">{{ loginBusy ? 'Connecting…' : 'Continue with Discord' }}</button>
                     </div>
                     <div class="snalist-settings-footer-link">
-                        <router-link to="/account">Manage profile picture, banner, country, and bio ↗</router-link>
+                        <router-link to="/account">Change your profile picture, banner, country, or bio ↗</router-link>
                     </div>
                 </section>
 
                 <section class="snalist-settings-card">
                     <div class="snalist-settings-card-heading">
-                        <div><span class="qol-eyebrow">APPEARANCE</span><h2>Website theme</h2><p>Choose your base theme and customize SNALIST's accent color.</p></div>
+                        <div><span class="qol-eyebrow">APPEARANCE</span><h2>Website colors</h2><p>Pick light or dark mode and choose a highlight color.</p></div>
                         <span class="snalist-settings-icon" aria-hidden="true">◐</span>
                     </div>
 
                     <div class="snalist-settings-control">
-                        <div class="snalist-settings-control-copy"><strong>Color mode</strong><small>Switch between the light and dark interfaces.</small></div>
-                        <div class="snalist-settings-segment" role="group" aria-label="Color mode">
+                        <div class="snalist-settings-control-copy"><strong>Light or dark mode</strong><small>Choose the version that is easiest for you to see.</small></div>
+                        <div class="snalist-settings-segment" role="group" aria-label="Light or dark mode">
                             <button type="button" :class="{ active: !store.dark }" @click="store.setDark(false)">Light</button>
                             <button type="button" :class="{ active: store.dark }" @click="store.setDark(true)">Dark</button>
                         </div>
                     </div>
 
                     <div class="snalist-settings-accent">
-                        <div class="snalist-settings-control-copy"><strong>Accent color</strong><small>Used for buttons, links, highlights, focus rings, and active states.</small></div>
+                        <div class="snalist-settings-control-copy"><strong>Highlight color</strong><small>This color appears on buttons, links, and selected items.</small></div>
                         <div class="snalist-settings-color-row">
                             <label class="snalist-color-picker">
                                 <input type="color" :value="accentDraft" @input="setAccent($event.target.value)" aria-label="Choose accent color">
                                 <span>{{ accentDraft.toUpperCase() }}</span>
                             </label>
-                            <div class="snalist-settings-swatches" aria-label="Accent color presets">
+                            <div class="snalist-settings-swatches" aria-label="Highlight color presets">
                                 <button v-for="preset in colorPresets" :key="preset.value" type="button" :title="preset.name" :aria-label="preset.name + ' accent color'" :class="{ active: accentDraft.toLowerCase() === preset.value }" :style="{ '--swatch-color': preset.value }" @click="setAccent(preset.value)"></button>
                             </div>
                         </div>
@@ -273,21 +273,21 @@ export default {
 
                 <section class="snalist-settings-card">
                     <div class="snalist-settings-card-heading">
-                        <div><span class="qol-eyebrow">PREFERENCES</span><h2>Interface</h2><p>Control density, readability, tables, and visual details across every tab.</p></div>
+                        <div><span class="qol-eyebrow">PREFERENCES</span><h2>How the website looks</h2><p>Change spacing, text size, and what you see on every page.</p></div>
                         <span class="snalist-settings-icon" aria-hidden="true">☷</span>
                     </div>
                     <label class="snalist-settings-toggle">
-                        <span><strong>Compact layout</strong><small>Tighten page margins, cards, controls, list rows, tables, and panels across every tab.</small></span>
+                        <span><strong>Smaller spacing</strong><small>Fit more things on the screen by making spaces smaller.</small></span>
                         <input type="checkbox" :checked="compactDraft" @change="setCompact($event.target.checked)">
                         <i aria-hidden="true"></i>
                     </label>
                     <label class="snalist-settings-toggle">
-                        <span><strong>Reduce animations</strong><small>Turn off most movement and transitions throughout SNALIST.</small></span>
+                        <span><strong>Fewer animations</strong><small>Use less movement when changing pages or opening things.</small></span>
                         <input type="checkbox" :checked="reduceMotionDraft" @change="setReducedMotion($event.target.checked)">
                         <i aria-hidden="true"></i>
                     </label>
                     <div class="snalist-settings-control snalist-settings-font-control">
-                        <div class="snalist-settings-control-copy"><strong>Text size</strong><small>Scale the site's text and spacing together for easier reading.</small></div>
+                        <div class="snalist-settings-control-copy"><strong>Text size</strong><small>Make words smaller or bigger.</small></div>
                         <select :value="fontScaleDraft" @change="setFontScale($event.target.value)" aria-label="Website text size">
                             <option :value="90">Small</option>
                             <option :value="100">Default</option>
@@ -295,45 +295,45 @@ export default {
                         </select>
                     </div>
                     <label class="snalist-settings-toggle">
-                        <span><strong>Full-width content</strong><small>Use more of the available screen width on profiles, records, and staff tools.</small></span>
+                        <span><strong>Wider pages</strong><small>Make pages use more of your screen.</small></span>
                         <input type="checkbox" :checked="wideLayoutDraft" @change="setWideLayout($event.target.checked)">
                         <i aria-hidden="true"></i>
                     </label>
                     <label class="snalist-settings-toggle">
-                        <span><strong>Sticky table headers</strong><small>Keep column names visible while scrolling long tables.</small></span>
+                        <span><strong>Keep table titles visible</strong><small>Keep the table's top row on screen while you scroll.</small></span>
                         <input type="checkbox" :checked="stickyHeadersDraft" @change="setStickyHeaders($event.target.checked)">
                         <i aria-hidden="true"></i>
                     </label>
                     <label class="snalist-settings-toggle">
-                        <span><strong>Hide profile pictures</strong><small>Hide player avatars throughout SNALIST to make dense lists easier to scan.</small></span>
+                        <span><strong>Hide profile pictures</strong><small>Remove player pictures from lists and tables.</small></span>
                         <input type="checkbox" :checked="hideAvatarsDraft" @change="setHideAvatars($event.target.checked)">
                         <i aria-hidden="true"></i>
                     </label>
                     <label class="snalist-settings-toggle">
-                        <span><strong>Simplified visuals</strong><small>Remove decorative shadows and background effects while keeping the normal layout and colors.</small></span>
+                        <span><strong>Fewer decorations</strong><small>Remove extra shadows and background effects.</small></span>
                         <input type="checkbox" :checked="simplifiedVisualsDraft" @change="setSimplifiedVisuals($event.target.checked)">
                         <i aria-hidden="true"></i>
                     </label>
                 </section>
 
                 <section class="snalist-settings-card">
-                    <div class="snalist-settings-card-heading"><div><span class="qol-eyebrow">PERSONALIZATION</span><h2>More interface options</h2><p>Fine-tune the shape, contrast, navigation, and profile details.</p></div><span class="snalist-settings-icon" aria-hidden="true">✦</span></div>
-                    <div class="snalist-settings-control"><div class="snalist-settings-control-copy"><strong>Corner roundness</strong><small>Adjust cards, buttons, and controls across the site.</small></div><select :value="cornerRoundnessDraft" @change="setCornerRoundness($event.target.value)" aria-label="Corner roundness"><option :value="4">Sharp</option><option :value="8">Rounded</option><option :value="14">Extra rounded</option></select></div>
-                    <label class="snalist-settings-toggle"><span><strong>High contrast</strong><small>Increase border and text contrast for improved readability.</small></span><input type="checkbox" :checked="highContrastDraft" @change="setHighContrast($event.target.checked)"><i aria-hidden="true"></i></label>
-                    <div class="snalist-settings-control"><div class="snalist-settings-control-copy"><strong>Avatar size</strong><small>Change player picture size throughout the site.</small></div><select :value="avatarSizeDraft" @change="setAvatarSize($event.target.value)" aria-label="Avatar size"><option value="small">Small</option><option value="normal">Normal</option><option value="large">Large</option></select></div>
-                    <div class="snalist-settings-control"><div class="snalist-settings-control-copy"><strong>Navigation density</strong><small>Use the normal navigation or a more compact header.</small></div><select :value="navDensityDraft" @change="setNavDensity($event.target.value)" aria-label="Navigation density"><option value="normal">Normal</option><option value="compact">Compact</option></select></div>
-                    <label class="snalist-settings-toggle"><span><strong>Show country flags</strong><small>Display player country flags beside names.</small></span><input type="checkbox" :checked="showFlagsDraft" @change="setShowFlags($event.target.checked)"><i aria-hidden="true"></i></label>
-                    <label class="snalist-settings-toggle"><span><strong>Show leaderboard points</strong><small>Show or hide point totals in the leaderboard.</small></span><input type="checkbox" :checked="showPointsDraft" @change="setShowPoints($event.target.checked)"><i aria-hidden="true"></i></label>
-                    <label class="snalist-settings-toggle"><span><strong>Show record submission dates</strong><small>Hide submission dates in level record tables.</small></span><input type="checkbox" :checked="showRecordDatesDraft" @change="setShowRecordDates($event.target.checked)"><i aria-hidden="true"></i></label>
+                    <div class="snalist-settings-card-heading"><div><span class="qol-eyebrow">PERSONALIZATION</span><h2>More display choices</h2><p>Change corners, menus, and player pictures.</p></div><span class="snalist-settings-icon" aria-hidden="true">✦</span></div>
+                    <div class="snalist-settings-control"><div class="snalist-settings-control-copy"><strong>Rounded corners</strong><small>Choose how round buttons and boxes should look.</small></div><select :value="cornerRoundnessDraft" @change="setCornerRoundness($event.target.value)" aria-label="Rounded corners"><option :value="4">Sharp</option><option :value="8">Rounded</option><option :value="14">Extra rounded</option></select></div>
+                    <label class="snalist-settings-toggle"><span><strong>Easier-to-see colors</strong><small>Make text and outlines stand out more.</small></span><input type="checkbox" :checked="highContrastDraft" @change="setHighContrast($event.target.checked)"><i aria-hidden="true"></i></label>
+                    <div class="snalist-settings-control"><div class="snalist-settings-control-copy"><strong>Profile picture size</strong><small>Make player pictures smaller or bigger.</small></div><select :value="avatarSizeDraft" @change="setAvatarSize($event.target.value)" aria-label="Profile picture size"><option value="small">Small</option><option value="normal">Normal</option><option value="large">Large</option></select></div>
+                    <div class="snalist-settings-control"><div class="snalist-settings-control-copy"><strong>Menu spacing</strong><small>Choose normal or smaller menu spacing.</small></div><select :value="navDensityDraft" @change="setNavDensity($event.target.value)" aria-label="Menu spacing"><option value="normal">Normal</option><option value="compact">Compact</option></select></div>
+                    <label class="snalist-settings-toggle"><span><strong>Show country flags</strong><small>Show a small flag next to player names.</small></span><input type="checkbox" :checked="showFlagsDraft" @change="setShowFlags($event.target.checked)"><i aria-hidden="true"></i></label>
+                    <label class="snalist-settings-toggle"><span><strong>Show leaderboard points</strong><small>Show or hide each player's points.</small></span><input type="checkbox" :checked="showPointsDraft" @change="setShowPoints($event.target.checked)"><i aria-hidden="true"></i></label>
+                    <label class="snalist-settings-toggle"><span><strong>Show record dates</strong><small>Show or hide when records were sent in.</small></span><input type="checkbox" :checked="showRecordDatesDraft" @change="setShowRecordDates($event.target.checked)"><i aria-hidden="true"></i></label>
                 </section>
                 <section class="snalist-settings-card">
-                    <div class="snalist-settings-card-heading"><div><span class="qol-eyebrow">LIST & DATA</span><h2>Browsing preferences</h2><p>Choose how the list opens and whether your filters are remembered.</p></div><span class="snalist-settings-icon" aria-hidden="true">⌕</span></div>
-                    <div class="snalist-settings-control"><div class="snalist-settings-control-copy"><strong>Default list category</strong><small>Choose which placements are shown when opening the list.</small></div><select :value="defaultListCategoryDraft" @change="setDefaultListCategory($event.target.value)" aria-label="Default list category"><option value="all">All placements</option><option value="main">Main · #1–75</option><option value="legacy">Legacy · #76+</option></select></div>
-                    <label class="snalist-settings-toggle"><span><strong>Remember list filters</strong><small>Keep your last placement, ranking, victory, and search filters between visits.</small></span><input type="checkbox" :checked="rememberFiltersDraft" @change="setRememberFilters($event.target.checked)"><i aria-hidden="true"></i></label>
+                    <div class="snalist-settings-card-heading"><div><span class="qol-eyebrow">LIST & DATA</span><h2>List preferences</h2><p>Choose what appears first and whether your search filters are saved.</p></div><span class="snalist-settings-icon" aria-hidden="true">⌕</span></div>
+                    <div class="snalist-settings-control"><div class="snalist-settings-control-copy"><strong>Show this list first</strong><small>Choose which levels you see when you open the list.</small></div><select :value="defaultListCategoryDraft" @change="setDefaultListCategory($event.target.value)" aria-label="Show this list first"><option value="all">All placements</option><option value="main">Main · #1–75</option><option value="legacy">Legacy · #76+</option></select></div>
+                    <label class="snalist-settings-toggle"><span><strong>Remember my filters</strong><small>Keep your search and filter choices next time you visit.</small></span><input type="checkbox" :checked="rememberFiltersDraft" @change="setRememberFilters($event.target.checked)"><i aria-hidden="true"></i></label>
                 </section>
                 <div class="snalist-settings-bottom-actions">
-                    <span>Appearance settings are stored locally on this device.</span>
-                    <button type="button" class="qol-button qol-button-subtle" @click="resetAppearance">Reset all settings</button>
+                    <span>These choices are saved only on this device.</span>
+                    <button type="button" class="qol-button qol-button-subtle" @click="resetAppearance">Reset settings</button>
                 </div>
             </section>
         </main>
