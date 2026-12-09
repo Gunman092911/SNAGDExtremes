@@ -471,3 +471,132 @@ header .nav .nav__tab.router-link-active::after { background: var(--color-primar
         grid-template-columns: 1fr;
     }
 }
+
+/* Controls for choosing and tuning personal website wallpapers. */
+.snalist-background-tools {
+    display: grid;
+    gap: .8rem;
+    padding: 1rem;
+    border: 1px solid var(--snagd-border);
+    border-radius: .85rem;
+    background: var(--snagd-panel-soft);
+}
+.snalist-background-upload {
+    position: relative;
+    display: grid;
+    justify-items: start;
+    gap: .25rem;
+    padding: 1rem;
+    border: 1px dashed var(--snagd-control-border);
+    border-radius: .75rem;
+    background: var(--snagd-control-bg);
+    color: var(--color-on-background);
+    cursor: pointer;
+}
+.snalist-background-upload:hover {
+    border-color: var(--color-primary);
+    background: var(--snagd-accent-soft);
+}
+.snalist-background-upload > span {
+    color: var(--color-primary);
+    font-size: .8rem;
+    font-weight: 750;
+}
+.snalist-background-upload > small,
+.snalist-background-overlay > small {
+    color: var(--snagd-muted);
+    font-size: .68rem;
+    line-height: 1.45;
+}
+.snalist-background-upload input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    opacity: 0;
+    pointer-events: none;
+}
+.snalist-background-url-row {
+    display: flex;
+    align-items: end;
+    gap: .65rem;
+}
+.snalist-background-url-row label {
+    display: grid;
+    flex: 1 1 auto;
+    gap: .35rem;
+    min-width: 0;
+    color: var(--color-on-background);
+    font-size: .75rem;
+    font-weight: 700;
+}
+.snalist-background-url-row input {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    min-height: 2.65rem;
+    padding: .6rem .75rem;
+    border: 1px solid var(--snagd-control-border);
+    border-radius: .6rem;
+    background: var(--snagd-control-bg);
+    color: var(--color-on-background);
+    font: inherit;
+    font-size: .75rem;
+}
+.snalist-background-url-row .qol-button {
+    flex: none;
+    min-height: 2.65rem;
+}
+.snalist-background-current {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .8rem;
+    flex-wrap: wrap;
+}
+.snalist-background-current-preview {
+    position: relative;
+    width: min(100%, 16rem);
+    height: 5.5rem;
+    overflow: hidden;
+    border: 1px solid var(--snagd-border);
+    border-radius: .65rem;
+    background: var(--snagd-panel);
+}
+.snalist-background-current-preview img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.snalist-background-current-preview span {
+    position: absolute;
+    inset: auto 0 0;
+    padding: .32rem .5rem;
+    background: rgba(5,7,12,.72);
+    color: white;
+    font-size: .65rem;
+    font-weight: 700;
+}
+.snalist-background-overlay {
+    display: grid;
+    gap: .4rem;
+    padding-top: .35rem;
+    border-top: 1px solid var(--snagd-border);
+}
+.snalist-background-overlay label {
+    color: var(--color-on-background);
+    font-size: .75rem;
+    font-weight: 750;
+}
+.snalist-background-overlay input[type="range"] {
+    width: 100%;
+    accent-color: var(--color-primary);
+}
+@media (max-width: 600px) {
+    .snalist-background-url-row {
+        align-items: stretch;
+        flex-direction: column;
+    }
+    .snalist-background-url-row .qol-button { width: 100%; }
+}
