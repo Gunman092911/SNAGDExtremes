@@ -1,4 +1,4 @@
-import { store } from "../store.js?v=expanded-preferences-final-20261208";
+import { store } from "../store.js?v=gd-theme-presets-20261208";
 import { supabase } from "../supabase.js?v=supabase-singleton-20261205";
 import { embed, getMedalEmbedUrl } from "../util.js?v=medal-clips-20261206";
 import { score } from "../score.js";
