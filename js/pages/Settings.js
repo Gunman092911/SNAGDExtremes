@@ -1,4 +1,4 @@
-import { store, THEME_PRESETS, THEME_ARTWORK } from '../store.js?v=ui-opacity-precision-20261209';
+import { store, THEME_PRESETS, THEME_ARTWORK } from '../store.js?v=level-accurate-themes-20261209';
 import { supabase } from '../supabase.js?v=supabase-singleton-20261205';
 import { fetchPlayerProfiles } from '../content.js?v=pointercrate-points-20261205';
 
