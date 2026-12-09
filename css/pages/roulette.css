@@ -66,7 +66,8 @@
 }
 .page-roulette .levels .level .actions {
     grid-column: 1 / span 2;
-    background-color: #1b314f;
+    background-color: var(--snagd-panel-soft);
+    border-top: 1px solid var(--snagd-border);
     margin: 0;
     padding: 1rem;
     display: flex;
@@ -76,12 +77,13 @@
     border: none;
     border-radius: 0.5rem;
     padding: 0.7rem;
-    background-color: #475a7b;
+    background-color: var(--snagd-control-bg);
+    border: 1px solid var(--snagd-control-border);
     flex: 1;
-    color: white;
+    color: var(--color-on-background);
 }
 .page-roulette .levels .level .actions input[type="number"]::placeholder {
-    color: #7487aa;
+    color: var(--snagd-muted);
 }
 .page-roulette .levels .results {
     display: flex;
@@ -110,8 +112,8 @@
 }
 .page-roulette .toast {
     display: flex;
-    background-color: #d50000;
-    color: white;
+    background-color: var(--color-error);
+    color: var(--color-on-error);
     padding: 1rem;
     border-radius: 0.5rem;
 }
@@ -130,3 +132,21 @@
     }
 }
 
+
+
+/* Roulette text and controls follow the active SNALIST appearance. */
+.page-roulette .roulette-description {
+    color: var(--snagd-muted);
+}
+.page-roulette .roulette-progress-complete {
+    color: var(--color-primary);
+    font-weight: 750;
+}
+.page-roulette .roulette-progress-remaining {
+    color: var(--color-error);
+    font-weight: 750;
+}
+.page-roulette .levels .level .actions .roulette-give-up {
+    background: var(--color-error);
+    color: var(--color-on-error);
+}
