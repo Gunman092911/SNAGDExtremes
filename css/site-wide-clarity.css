@@ -303,3 +303,97 @@ body {
     background: var(--snagd-panel) !important;
     color: var(--color-on-background) !important;
 }
+
+
+
+/* Consistent light/dark surfaces across every tab.
+   Critical workspaces stay opaque so wallpaper and panel-opacity settings cannot
+   make navigation, leaderboard data, or management controls unreadable. */
+#app.snalist-light-mode {
+    color-scheme: light;
+}
+#app.snalist-dark-mode {
+    color-scheme: dark;
+}
+#app .page-list .list-container,
+#app .page-list .level-container,
+#app .page-list .meta-container,
+#app .page-leaderboard .board-container,
+#app .page-leaderboard .player-container,
+#app main.qol-page > .qol-shell,
+#app .submission-panel {
+    background: var(--snagd-panel-solid) !important;
+    border-color: var(--snagd-border-solid) !important;
+    color: var(--color-on-background);
+    box-shadow: var(--snalist-shadow-medium) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+#app .page-list .list-tools,
+#app .page-list .level-container .level,
+#app .page-list .level-container .level .stats li,
+#app .page-list .level-statistics > div,
+#app .page-list .meta > .og,
+#app .page-list .meta > .sidebar-welcome,
+#app .page-list .meta > .editors-heading,
+#app .page-list .meta > .editors,
+#app .page-list .meta > .errors,
+#app .page-list .placement-history,
+#app .snalist-settings-card,
+#app .admin-statistics-panel,
+#app .submission-card,
+#app .page-leaderboard .player .table tr {
+    background: var(--snagd-panel-soft-solid) !important;
+    border-color: var(--snagd-border-solid);
+    color: var(--color-on-background);
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+#app .page-leaderboard .board .rank,
+#app .page-leaderboard .board .total,
+#app .page-leaderboard .player .table .rank p,
+#app .page-leaderboard .player .table .score p {
+    color: var(--snagd-muted-solid) !important;
+}
+#app .page-leaderboard .board .user .leaderboard-player-identity-cell {
+    background: var(--snagd-panel-soft-solid) !important;
+    border: 1px solid var(--snagd-border-solid) !important;
+    color: var(--color-on-background) !important;
+    box-shadow: var(--snalist-shadow-soft);
+}
+#app .page-leaderboard .board .user .leaderboard-player-identity-cell:hover {
+    background: var(--snagd-control-hover-solid) !important;
+    border-color: var(--color-primary) !important;
+}
+#app .page-leaderboard .board .user.active .leaderboard-player-identity-cell {
+    background: var(--color-primary) !important;
+    border-color: var(--color-primary) !important;
+    color: var(--color-on-primary) !important;
+}
+#app .page-leaderboard .board .user.active .leaderboard-player-identity-cell :is(a, span, strong) {
+    color: var(--color-on-primary) !important;
+}
+#app .page-leaderboard .player .table tr {
+    border: 1px solid var(--snagd-border-solid) !important;
+    box-shadow: var(--snalist-shadow-soft);
+}
+#app .page-leaderboard .player .table .level a {
+    color: var(--color-primary) !important;
+}
+#app :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+    background-color: var(--snagd-control-bg-solid);
+    color: var(--color-on-background);
+}
+#app :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea):hover {
+    background-color: var(--snagd-control-hover-solid);
+}
+#app.snalist-dark-mode .page-leaderboard .board .user .leaderboard-player-identity-cell,
+#app.snalist-dark-mode .page-leaderboard .player .table tr {
+    box-shadow: var(--snalist-shadow-soft);
+}
+@media (max-width: 900px) {
+    #app .page-leaderboard .board-container,
+    #app .page-leaderboard .player-container {
+        min-width: 0;
+    }
+}

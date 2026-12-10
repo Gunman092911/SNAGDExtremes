@@ -1,8 +1,8 @@
-import List from './pages/List.js?v=header-contrast-fix-20261209';
+import List from './pages/List.js?v=theme-mode-cohesion-20261209';
 import Leaderboard from './pages/Leaderboard.js?v=pointercrate-points-20261205';
 import Roulette from './pages/Roulette.js?v=text-theme-colors-20261209';
 import Submit from './pages/Submit.js?v=aredl-rules-sections-20261206b';
-import Admin from './pages/Admin.js?v=header-contrast-fix-20261209';
+import Admin from './pages/Admin.js?v=theme-mode-cohesion-20261209';
 import ResetPassword from './pages/ResetPassword.js?v=snagd-list-script-repair-20261130';
 import Players from './pages/Players.js?v=global-player-identities-20261204b';
 import Player from './pages/Player.js?v=medal-clips-20261206';
@@ -11,7 +11,7 @@ import Records from './pages/Records.js?v=medal-clips-20261206';
 import TimeMachine from './pages/TimeMachine.js?v=snagd-list-script-repair-20261130';
 import Changelog from './pages/Changelog.js?v=global-player-identities-20261204';
 import Account from './pages/Account.js?v=account-image-editor-20261206';
-import Settings from './pages/Settings.js?v=header-contrast-fix-20261209';
+import Settings from './pages/Settings.js?v=theme-mode-cohesion-20261209';
 
 
 export default [

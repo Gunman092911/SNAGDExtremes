@@ -1,5 +1,5 @@
 import { supabase } from '../supabase.js?v=supabase-singleton-20261205';
-import { store } from '../store.js?v=header-contrast-fix-20261209';
+import { store } from '../store.js?v=theme-mode-cohesion-20261209';
 import { fetchList, fetchLeaderboard, fetchPlayerProfiles, LOCKED_PLACEMENT_KEYS, LOCKED_PLACEMENT_POSITIONS, isPlacementLockedPath } from '../content.js?v=pointercrate-points-20261205b';
 import { COUNTRIES, countryFlagUrl, countryName } from '../countries.js?v=country-ownership-display-fix-20261203';
 
