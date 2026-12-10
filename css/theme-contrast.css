@@ -321,3 +321,31 @@ html, body { background:var(--color-background,#f6f7fb)!important; color:var(--c
 @media (prefers-reduced-motion: reduce) {
     #app .page-list .list td.level > button:first-child { transition: none; }
 }
+
+
+/* Explicit brand contrast: keep the SNALIST wordmark visible on both header surfaces. */
+#app.snalist-light-mode > header > .logo .logo-primary,
+#app.snalist-light-mode > header .logo h2 .logo-primary {
+    display: inline-block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    color: #202638 !important;
+    -webkit-text-fill-color: #202638 !important;
+    text-shadow: none !important;
+    background: none !important;
+}
+#app.snalist-dark-mode > header > .logo .logo-primary,
+#app.snalist-dark-mode > header .logo h2 .logo-primary {
+    display: inline-block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    color: #edf0f8 !important;
+    -webkit-text-fill-color: #edf0f8 !important;
+    text-shadow: none !important;
+    background: none !important;
+}
+#app > header > .logo,
+#app > header > .logo h2 {
+    visibility: visible !important;
+    opacity: 1 !important;
+}
