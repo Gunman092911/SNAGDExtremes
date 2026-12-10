@@ -51,7 +51,9 @@ export default {
                         <label>External ranking<select v-model="rankingFilter"><option value="all">All levels</option><option value="ranked">Ranked on AREDL or IDL</option><option value="aredl">AREDL ranked</option><option value="idl">IDL ranked</option><option value="unranked">Unranked on both</option></select></label>
                         <label>Victors<select v-model="victoryFilter"><option value="all">All levels</option><option value="with">Has a victor</option><option value="without">No victors yet</option></select></label>
                     </div>
-                    <div v-if="recentlyViewedLevels.length" class="list-recently-viewed">
+                    <details v-if="recentlyViewedLevels.length || recentChanges.length" class="list-recent-activity">
+                        <summary>Recent activity</summary>
+<div v-if="recentlyViewedLevels.length" class="list-recently-viewed">
                         <span>Recently viewed</span>
                         <button v-for="item in recentlyViewedLevels" :key="item.path" type="button" @click="setSelected(item.index)">{{ item.name }}</button>
                     </div>
@@ -60,6 +62,7 @@ export default {
                         <router-link v-for="item in recentChanges.slice(0,3)" :key="item.id" :to="'/level/' + item.level_key">{{ item.level_name }} · {{ item.event_type === 'added' ? 'added' : item.event_type === 'removed' ? 'removed' : 'moved' }}</router-link>
                         <router-link to="/changelog">All updates <svg class="external-link-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3H3v10h10v-3M8 2h6v6m0-6L7 9"/></svg></router-link>
                     </div>
+                    </details>
                 </section>
                 <table class="list" v-if="list">
                     <tr v-for="item in visibleList" :key="item.level?.path || item.index">

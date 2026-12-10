@@ -334,11 +334,11 @@ export default {
                 <p v-if="error" class="qol-error" role="alert">{{ error }}</p>
                 <p v-if="message" class="qol-notification-banner" role="status">{{ message }}</p>
 
-                <section class="snalist-settings-card">
-                    <div class="snalist-settings-card-heading">
-                        <div><span class="qol-eyebrow">PROFILE</span><h2>Your name on SNALIST</h2><p>This is the name other players see next to your records and on your profile.</p></div>
+                <details class="snalist-settings-group snalist-settings-card">
+                    <summary class="snalist-settings-card-heading">
+                        <div><span class="qol-eyebrow">PROFILE</span><h2>Profile & username</h2><p>This is the name other players see next to your records and on your profile.</p></div>
                         <span class="snalist-settings-icon" aria-hidden="true">＠</span>
-                    </div>
+                    </summary>
                     <p v-if="loading" class="qol-muted">Loading account...</p>
                     <template v-else-if="user">
                         <form class="snalist-settings-username-form" @submit.prevent="saveUsername">
@@ -362,13 +362,13 @@ export default {
                     <div class="snalist-settings-footer-link">
                         <router-link to="/account">Change your profile picture, banner, country, or bio ↗</router-link>
                     </div>
-                </section>
+                </details>
 
-                <section class="snalist-settings-card">
-                    <div class="snalist-settings-card-heading">
-                        <div><span class="qol-eyebrow">APPEARANCE</span><h2>Website colors</h2><p>Pick light or dark mode and choose a highlight color.</p></div>
+                <details class="snalist-settings-group snalist-settings-card" open>
+                    <summary class="snalist-settings-card-heading">
+                        <div><span class="qol-eyebrow">APPEARANCE</span><h2>Theme & background</h2><p>Pick light or dark mode and choose a highlight color.</p></div>
                         <span class="snalist-settings-icon" aria-hidden="true">◐</span>
-                    </div>
+                    </summary>
 
                     <div class="snalist-settings-control">
                         <div class="snalist-settings-control-copy"><strong>Color theme</strong><small>Choose light, dark, or follow your device automatically.</small></div><select :value="store.themeMode" @change="setThemeMode($event.target.value)" aria-label="Color theme"><option value="light">Light</option><option value="dark">Dark</option><option value="system">System</option></select>
@@ -432,21 +432,14 @@ export default {
                         </div>
                     </div>
 
-                    <div class="snalist-settings-preview">
-                        <span>Preview</span>
-                        <div class="snalist-settings-preview-actions">
-                            <button type="button" class="snalist-preview-primary">Primary button</button>
-                            <a href="#/settings">Accent link</a>
-                            <span class="snalist-preview-dot"></span>
-                        </div>
-                    </div>
-                </section>
+                    
+                </details>
 
-                <section class="snalist-settings-card">
-                    <div class="snalist-settings-card-heading">
-                        <div><span class="qol-eyebrow">PREFERENCES</span><h2>How the website looks</h2><p>Change spacing, text size, and what you see on every page.</p></div>
+                <details class="snalist-settings-group snalist-settings-card">
+                    <summary class="snalist-settings-card-heading">
+                        <div><span class="qol-eyebrow">PREFERENCES</span><h2>Layout & motion</h2><p>Change spacing, text size, and what you see on every page.</p></div>
                         <span class="snalist-settings-icon" aria-hidden="true">☷</span>
-                    </div>
+                    </summary>
                     <label class="snalist-settings-toggle">
                         <span><strong>Smaller spacing</strong><small>Fit more things on the screen by making spaces smaller.</small></span>
                         <input type="checkbox" :checked="compactDraft" @change="setCompact($event.target.checked)">
@@ -485,10 +478,10 @@ export default {
                         <input type="checkbox" :checked="simplifiedVisualsDraft" @change="setSimplifiedVisuals($event.target.checked)">
                         <i aria-hidden="true"></i>
                     </label>
-                </section>
+                </details>
 
-                <section class="snalist-settings-card">
-                    <div class="snalist-settings-card-heading"><div><span class="qol-eyebrow">PERSONALIZATION</span><h2>More display choices</h2><p>Change corners, menus, and player pictures.</p></div><span class="snalist-settings-icon" aria-hidden="true">✦</span></div>
+                <details class="snalist-settings-group snalist-settings-card">
+                    <summary class="snalist-settings-card-heading"><div><span class="qol-eyebrow">PERSONALIZATION</span><h2>Display options</h2><p>Change corners, menus, and player pictures.</p></div><span class="snalist-settings-icon" aria-hidden="true">✦</span></summary>
                     <div class="snalist-settings-control"><div class="snalist-settings-control-copy"><strong>Rounded corners</strong><small>Choose how round buttons and boxes should look.</small></div><select :value="cornerRoundnessDraft" @change="setCornerRoundness($event.target.value)" aria-label="Rounded corners"><option :value="4">Sharp</option><option :value="8">Rounded</option><option :value="14">Extra rounded</option></select></div>
                     <label class="snalist-settings-toggle"><span><strong>Easier-to-see colors</strong><small>Make text and outlines stand out more.</small></span><input type="checkbox" :checked="highContrastDraft" @change="setHighContrast($event.target.checked)"><i aria-hidden="true"></i></label>
                     <div class="snalist-settings-control"><div class="snalist-settings-control-copy"><strong>Profile picture size</strong><small>Make player pictures smaller or bigger.</small></div><select :value="avatarSizeDraft" @change="setAvatarSize($event.target.value)" aria-label="Profile picture size"><option value="small">Small</option><option value="normal">Normal</option><option value="large">Large</option></select></div>
@@ -496,13 +489,14 @@ export default {
                     <label class="snalist-settings-toggle"><span><strong>Show country flags</strong><small>Show a small flag next to player names.</small></span><input type="checkbox" :checked="showFlagsDraft" @change="setShowFlags($event.target.checked)"><i aria-hidden="true"></i></label>
                     <label class="snalist-settings-toggle"><span><strong>Show leaderboard points</strong><small>Show or hide each player's points.</small></span><input type="checkbox" :checked="showPointsDraft" @change="setShowPoints($event.target.checked)"><i aria-hidden="true"></i></label>
                     <label class="snalist-settings-toggle"><span><strong>Show record dates</strong><small>Show or hide when records were sent in.</small></span><input type="checkbox" :checked="showRecordDatesDraft" @change="setShowRecordDates($event.target.checked)"><i aria-hidden="true"></i></label>
-                </section>
-                <section class="snalist-settings-card">
-                    <div class="snalist-settings-card-heading"><div><span class="qol-eyebrow">LIST & DATA</span><h2>List preferences</h2><p>Choose what appears first and whether your search filters are saved.</p></div><span class="snalist-settings-icon" aria-hidden="true">⌕</span></div>
+                </details>
+                <details class="snalist-settings-group snalist-settings-card">
+                    <summary class="snalist-settings-card-heading"><div><span class="qol-eyebrow">LIST & DATA</span><h2>List preferences</h2><p>Choose what appears first and whether your search filters are saved.</p></div><span class="snalist-settings-icon" aria-hidden="true">⌕</span></summary>
                     <div class="snalist-settings-control"><div class="snalist-settings-control-copy"><strong>Show this list first</strong><small>Choose which levels you see when you open the list.</small></div><select :value="defaultListCategoryDraft" @change="setDefaultListCategory($event.target.value)" aria-label="Show this list first"><option value="all">All placements</option><option value="main">Main · #1–75</option><option value="legacy">Legacy · #76+</option></select></div>
                     <label class="snalist-settings-toggle"><span><strong>Remember my filters</strong><small>Keep your search and filter choices next time you visit.</small></span><input type="checkbox" :checked="rememberFiltersDraft" @change="setRememberFilters($event.target.checked)"><i aria-hidden="true"></i></label>
-                </section>
-                <section class="snalist-settings-card snalist-settings-data-tools"><div class="snalist-settings-card-heading"><div><span class="qol-eyebrow">DATA & PRIVACY</span><h2>Storage and backups</h2><p>Inspect browser storage and manage local preferences without touching account data.</p></div></div><div class="snalist-settings-storage-grid"><div><small>Local settings and filters</small><strong>{{ storageEstimate ? formatBytes(storageEstimate.localBytes) : 'Checking…' }}</strong></div><div><small>Browser site storage</small><strong>{{ storageEstimate && storageEstimate.usage !== null ? formatBytes(storageEstimate.usage) : 'Not available' }}</strong></div><div><small>Available quota</small><strong>{{ storageEstimate && storageEstimate.quota ? formatBytes(storageEstimate.quota) : 'Not reported' }}</strong></div></div><div class="snalist-settings-data-actions"><button type="button" class="qol-button qol-button-subtle" @click="refreshStorageEstimate" :disabled="storageBusy">Refresh estimate</button><button type="button" class="qol-button qol-button-subtle" @click="clearSavedFilters">Clear saved filters</button><button type="button" class="qol-button qol-button-subtle" @click="clearLocalDrafts">Clear local drafts</button></div><div class="snalist-settings-data-actions"><button type="button" class="qol-button" @click="exportSettings">Export settings JSON</button><label class="qol-button qol-button-subtle snalist-settings-import-label">Import settings JSON<input type="file" accept="application/json,.json" @change="importSettings" :disabled="importBusy" hidden></label></div><p class="qol-muted">Backups exclude passwords, sessions, profile data, records, and wallpaper image data.</p></section><section class="snalist-settings-card"><div class="snalist-settings-card-heading"><div><span class="qol-eyebrow">BEHAVIOR</span><h2>Site preferences</h2></div></div><label class="snalist-settings-toggle"><span><strong>Notifications</strong></span><input type="checkbox" :checked="store.notificationsEnabled" @change="store.setNotificationsEnabled($event.target.checked)"><i></i></label><label class="snalist-settings-toggle"><span><strong>Toast messages</strong></span><input type="checkbox" :checked="store.toastNotifications" @change="store.setToastNotifications($event.target.checked)"><i></i></label><label class="snalist-settings-toggle"><span><strong>Keyboard shortcuts</strong></span><input type="checkbox" :checked="store.keyboardShortcutsEnabled" @change="store.setKeyboardShortcutsEnabled($event.target.checked)"><i></i></label><label class="snalist-settings-toggle"><span><strong>Confirm destructive actions</strong></span><input type="checkbox" :checked="store.confirmDestructiveActions" @change="store.setConfirmDestructiveActions($event.target.checked)"><i></i></label><p class="qol-muted">SNALIST does not currently register global shortcut combinations.</p></section><div class="snalist-settings-bottom-actions"><span>These choices are saved on this device. Resetting settings keeps your wallpaper.</span><button type="button" class="qol-button qol-button-subtle" @click="resetAppearance">Reset settings</button></div>
+                </details>
+                <details class="snalist-settings-group snalist-settings-card snalist-settings-data-tools"><summary class="snalist-settings-card-heading"><div><span class="qol-eyebrow">DATA & PRIVACY</span><h2>Data & backups</h2><p>Inspect browser storage and manage local preferences without touching account data.</p></div></summary><div class="snalist-settings-storage-grid"><div><small>Local settings and filters</small><strong>{{ storageEstimate ? formatBytes(storageEstimate.localBytes) : 'Checking…' }}</strong></div><div><small>Browser site storage</small><strong>{{ storageEstimate && storageEstimate.usage !== null ? formatBytes(storageEstimate.usage) : 'Not available' }}</strong></div><div><small>Available quota</small><strong>{{ storageEstimate && storageEstimate.quota ? formatBytes(storageEstimate.quota) : 'Not reported' }}</strong></div></div><div class="snalist-settings-data-actions"><button type="button" class="qol-button qol-button-subtle" @click="refreshStorageEstimate" :disabled="storageBusy">Refresh estimate</button><button type="button" class="qol-button qol-button-subtle" @click="clearSavedFilters">Clear saved filters</button><button type="button" class="qol-button qol-button-subtle" @click="clearLocalDrafts">Clear local drafts</button></div><div class="snalist-settings-data-actions"><button type="button" class="qol-button" @click="exportSettings">Export settings JSON</button><label class="qol-button qol-button-subtle snalist-settings-import-label">Import settings JSON<input type="file" accept="application/json,.json" @change="importSettings" :disabled="importBusy" hidden></label></div><p class="qol-muted">Backups exclude passwords, sessions, profile data, records, and wallpaper image data.</p>
+<div class="snalist-settings-bottom-actions"><span>These choices are saved on this device. Resetting settings keeps your wallpaper.</span><button type="button" class="qol-button qol-button-subtle" @click="resetAppearance">Reset settings</button></div></details><details class="snalist-settings-group snalist-settings-card"><summary class="snalist-settings-card-heading"><div><span class="qol-eyebrow">BEHAVIOR</span><h2>Notifications & behavior</h2></div></summary><label class="snalist-settings-toggle"><span><strong>Notifications</strong></span><input type="checkbox" :checked="store.notificationsEnabled" @change="store.setNotificationsEnabled($event.target.checked)"><i></i></label><label class="snalist-settings-toggle"><span><strong>Toast messages</strong></span><input type="checkbox" :checked="store.toastNotifications" @change="store.setToastNotifications($event.target.checked)"><i></i></label><label class="snalist-settings-toggle"><span><strong>Keyboard shortcuts</strong></span><input type="checkbox" :checked="store.keyboardShortcutsEnabled" @change="store.setKeyboardShortcutsEnabled($event.target.checked)"><i></i></label><label class="snalist-settings-toggle"><span><strong>Confirm destructive actions</strong></span><input type="checkbox" :checked="store.confirmDestructiveActions" @change="store.setConfirmDestructiveActions($event.target.checked)"><i></i></label><p class="qol-muted">SNALIST does not currently register global shortcut combinations.</p></details>
             </section>
         </main>
     `,
