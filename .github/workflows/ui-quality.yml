@@ -1,0 +1,35 @@
+name: UI quality checks
+
+on:
+  pull_request:
+    branches:
+      - preview/github-pages
+    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate UI and static assets
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript, CSS, routes and local assets
+        run: node scripts/validate-ui.mjs
+      - name: Explain preview deployment
+        if: github.event_name == 'pull_request'
+        run: |
+          {
+            echo '### Visual preview'
+            echo ''
+            echo 'When Cloudflare Pages Git integration and preview deployments are enabled, Cloudflare publishes a PR-specific preview and updates it with each new commit.'
+            echo ''
+            echo 'Use the Cloudflare Pages deployment check or PR comment for the preview URL. This workflow validates the repository; it does not publish production or require Cloudflare credentials.'
+          } >> "$GITHUB_STEP_SUMMARY"
