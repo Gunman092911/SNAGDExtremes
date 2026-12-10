@@ -1,0 +1,85 @@
+/* SNALIST shared UI tokens and component rules. Loaded after legacy page styles. */
+:root {
+  --ui-canvas:var(--color-background,#fff); --ui-surface:var(--snagd-panel-solid,var(--snagd-panel,#fff));
+  --ui-surface-muted:var(--snagd-panel-soft-solid,var(--snagd-panel-soft,#f7f8fb));
+  --ui-border:var(--snagd-border-solid,var(--snagd-border,#e5e7ef)); --ui-text:var(--color-on-background,#202638);
+  --ui-text-muted:var(--snagd-muted-solid,var(--snagd-muted,#737b8e)); --ui-accent:var(--color-primary,#6654d9);
+  --ui-accent-contrast:var(--color-on-primary,#fff); --ui-focus:var(--snagd-focus-ring,rgba(102,84,217,.24));
+  --ui-danger:var(--color-error,#c43d50); --ui-success:#27865c; --ui-warning:#d97732;
+  --ui-space-1:4px; --ui-space-2:8px; --ui-space-3:12px; --ui-space-4:16px;
+  --ui-space-5:24px; --ui-space-6:32px; --ui-space-7:40px; --ui-space-8:48px;
+  --ui-font-sans:var(--font-family,"Lexend Deca",sans-serif);
+  --ui-font-size-xs:.72rem; --ui-font-size-sm:.82rem; --ui-font-size-md:.94rem; --ui-font-size-lg:1.08rem;
+  --ui-line-body:1.55; --ui-line-heading:1.22;
+  --ui-radius-sm:6px; --ui-radius-control:9px; --ui-radius-card:12px; --ui-radius-panel:16px;
+  --ui-control-height:42px;
+  --ui-shadow-1:var(--snalist-shadow-soft,0 2px 7px rgba(0,0,0,.10));
+  --ui-shadow-2:var(--snalist-shadow-medium,0 8px 22px rgba(0,0,0,.10));
+  --ui-shadow-3:var(--snalist-shadow-raised,0 16px 40px rgba(0,0,0,.14));
+  --ui-z-dropdown:100; --ui-z-sticky:200; --ui-z-overlay:900; --ui-z-toast:1000;
+}
+#app { color:var(--ui-text); font-family:var(--ui-font-sans); }
+#app main :is(.qol-shell,.qol-card,.qol-panel,.submission-panel,.submission-card,
+.snalist-settings-card,.admin-statistics-panel,.admin-quick-panel,.admin-toolbar,
+.admin-level-card,.admin-player-signup-card,.account-image-card,.account-profile-overview,
+.account-details-section,.record-sort-card,.qol-table-wrap,.qol-response-form,
+.qol-stat-card,.qol-account-card) { border-color:var(--ui-border); border-radius:var(--ui-radius-card); }
+#app main :is(.qol-heading,.admin-page-heading,.snalist-settings-card-heading) { gap:var(--ui-space-4); }
+#app main :is(h1,h2,h3,h4) { line-height:var(--ui-line-heading); text-wrap:balance; }
+#app main :is(p,li,small,label) { line-height:var(--ui-line-body); }
+#app main :is(.qol-muted,.qol-heading p,.submission-intro,.snalist-settings-control-copy small) { color:var(--ui-text-muted); }
+#app main :is(.btn,.qol-button,.qol-inline-button,.account-file-button,.account-public-profile-link) {
+  min-height:var(--ui-control-height); border-radius:var(--ui-radius-control);
+  font-family:var(--ui-font-sans); font-weight:650; line-height:1.25;
+  transition:color 140ms ease,background-color 140ms ease,border-color 140ms ease,box-shadow 140ms ease;
+}
+#app main .qol-inline-button { min-height:34px; border-radius:var(--ui-radius-sm); }
+#app main :is(input[type="text"],input[type="search"],input[type="url"],input[type="email"],
+input[type="password"],input[type="number"],select,textarea) {
+  max-width:100%; border-color:var(--ui-border); border-radius:var(--ui-radius-control);
+  color:var(--ui-text); font-family:var(--ui-font-sans);
+}
+#app main :is(input,select,textarea):focus-visible { outline:3px solid var(--ui-focus); outline-offset:2px; border-color:var(--ui-accent); }
+#app main :is(input,textarea)::placeholder { color:var(--ui-text-muted); opacity:.78; }
+#app main :is(button,input,select,textarea):disabled { cursor:not-allowed; }
+#app main :is(.qol-error,.submission-error,[role="alert"]) { overflow-wrap:anywhere; border-radius:var(--ui-radius-control); }
+#app main :is(.qol-notification-banner,.submission-success,[role="status"]) { overflow-wrap:anywhere; border-radius:var(--ui-radius-control); }
+#app main .page-list-loading {
+  display:flex; min-height:min(56vh,34rem); flex-direction:column; align-items:center; justify-content:center;
+  gap:var(--ui-space-3); padding:var(--ui-space-6); color:var(--ui-text-muted); text-align:center;
+}
+#app main .page-list-loading .spinner { min-height:0; flex:0 0 auto; }
+#app main .page-list-loading > p { font-size:var(--ui-font-size-sm); font-weight:600; }
+#app main.page-list .no-level-results {
+  margin:var(--ui-space-3); padding:var(--ui-space-5); border:1px dashed var(--ui-border);
+  border-radius:var(--ui-radius-card); background:var(--ui-surface-muted); color:var(--ui-text-muted);
+  line-height:var(--ui-line-body);
+}
+#app img { max-width:100%; }
+#app :is(.snagd-player-identity-avatar,.header-profile-avatar,.qol-profile-avatar,
+.snagd-profile-avatar-wrap .qol-profile-avatar,.list-profile-avatar,.welcome-profile-avatar) {
+  aspect-ratio:1 / 1; flex-shrink:0;
+}
+#app .snagd-player-identity-avatar { contain:layout paint; }
+#app .snagd-player-identity-avatar__image { display:block; width:100%; height:100%; aspect-ratio:1 / 1; object-fit:cover; }
+#app :is(.snagd-profile-banner,.snagd-banner-preview) {
+  width:100%; height:auto; min-height:112px; max-height:190px; aspect-ratio:3 / 1; overflow:hidden;
+}
+#app .snagd-profile-banner img,#app .snagd-banner-preview img,#app .account-banner-preview img {
+  display:block; width:100%; height:100%; object-fit:cover;
+}
+#app .account-banner-preview { width:100%; aspect-ratio:3 / 1; overflow:hidden; }
+#app .country-flag-image { width:1.15rem; height:.78rem; flex:0 0 auto; aspect-ratio:3 / 2; object-fit:cover; vertical-align:middle; }
+#app iframe.video,#app .record-video-expanded iframe,#app .snagd-profile-records iframe {
+  display:block; width:100%; max-width:100%; height:auto; aspect-ratio:16 / 9;
+  border:0; border-radius:var(--ui-radius-card); background:#080a11;
+}
+@media(max-width:760px) {
+  #app main :is(.qol-shell,.submission-panel) { min-width:0; }
+  #app main :is(.qol-heading,.admin-page-heading) { align-items:flex-start; }
+  #app main :is(.snalist-settings-control,.snalist-settings-accent) { gap:var(--ui-space-3); }
+  #app main :is(.qol-stat-grid,.snalist-settings-storage-grid,.admin-config-grid) { grid-template-columns:minmax(0,1fr); }
+}
+@media(prefers-reduced-motion:reduce) {
+  #app main :is(.btn,.qol-button,.qol-inline-button,.account-file-button) { transition:none!important; transform:none!important; }
+}

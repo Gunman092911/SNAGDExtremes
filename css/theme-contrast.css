@@ -1,0 +1,130 @@
+/* Shared light/dark contrast rules. All colors come from the active store palette. */
+#app {
+    color: var(--color-on-background);
+}
+
+#app > header {
+    color: var(--snagd-header-text, var(--color-on-background)) !important;
+    background: var(--snagd-header, #ffffff) !important;
+    border-bottom-color: var(--snagd-border-solid, var(--snagd-border)) !important;
+}
+
+#app > header .logo-primary {
+    color: var(--color-primary) !important;
+}
+
+#app > header .nav .nav__tab {
+    color: var(--snagd-header-text, var(--color-on-background)) !important;
+}
+
+#app > header .nav .nav__tab:hover,
+#app > header .nav .nav__tab.router-link-active {
+    color: var(--color-primary) !important;
+    border-color: var(--color-primary) !important;
+}
+
+#app > header .nav .nav__tab.router-link-active::after {
+    background: var(--color-primary) !important;
+}
+
+#app > header .theme-switch {
+    border: 1px solid var(--snagd-border-solid, var(--snagd-border)) !important;
+    background: var(--snagd-panel-soft-solid, var(--snagd-panel-soft)) !important;
+    color: var(--snagd-header-text, var(--color-on-background)) !important;
+}
+
+#app > header .theme-switch:hover {
+    border-color: var(--color-primary) !important;
+    background: var(--snagd-control-hover-solid, var(--snagd-control-hover)) !important;
+    color: var(--snagd-header-text, var(--color-on-background)) !important;
+}
+
+#app > header .theme-switch__label {
+    white-space: nowrap;
+}
+
+#app > header .header-profile-avatar {
+    border-color: var(--snagd-border-solid, var(--snagd-border));
+    box-shadow: 0 0 0 1px var(--snagd-border-solid, var(--snagd-border));
+}
+
+#app > header .header-profile-avatar svg,
+#app > header .header-profile-chevron {
+    stroke: var(--snagd-header-text, var(--color-on-background));
+}
+
+#app main {
+    color: var(--color-on-background);
+}
+
+#app main :is(.qol-shell, .qol-card, .qol-panel, .submission-panel, .submission-card,
+.snalist-settings-card, .admin-statistics-panel, .admin-quick-panel, .admin-toolbar,
+.admin-level-card, .admin-player-signup-card, .account-image-card, .account-profile-overview,
+.account-details-section, .record-sort-card, .qol-table-wrap, .qol-response-form,
+.qol-stat-card, .qol-account-card) {
+    color: var(--color-on-background);
+    border-color: var(--snagd-border);
+}
+
+#app main :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+    color: var(--color-on-background) !important;
+    background: var(--snagd-control-bg-solid, var(--snagd-control-bg)) !important;
+    border-color: var(--snagd-control-border) !important;
+    color-scheme: inherit;
+}
+
+#app main :is(input, select, textarea)::placeholder {
+    color: var(--snagd-muted) !important;
+    opacity: 1;
+}
+
+#app main :is(input[type="checkbox"], input[type="radio"]) {
+    accent-color: var(--color-primary);
+    color-scheme: inherit;
+}
+
+#app main :is(input, select, textarea):focus-visible {
+    outline: 3px solid var(--snagd-focus-ring);
+    outline-offset: 2px;
+    border-color: var(--color-primary) !important;
+}
+
+#app main.page-roulette {
+    color: var(--color-on-background) !important;
+}
+
+#app main.page-roulette .sidebar,
+#app main.page-roulette .levels .level {
+    color: var(--color-on-background) !important;
+}
+
+#app main.page-roulette .levels .level {
+    background: var(--color-background-hover) !important;
+    border: 1px solid var(--snagd-border);
+}
+
+#app main.page-roulette .levels .level .actions {
+    background: var(--snagd-panel-soft-solid, var(--snagd-panel-soft)) !important;
+    color: var(--color-on-background) !important;
+    border-top-color: var(--snagd-border) !important;
+}
+
+#app main.page-roulette .levels .level .actions input[type="number"] {
+    color: var(--color-on-background) !important;
+    background: var(--snagd-control-bg-solid, var(--snagd-control-bg)) !important;
+    border-color: var(--snagd-control-border) !important;
+}
+
+#app main.page-roulette .levels .level .actions input[type="number"]::placeholder {
+    color: var(--snagd-muted) !important;
+}
+
+#app main.page-roulette .sidebar input[type="checkbox"] {
+    accent-color: var(--color-primary);
+}
+@media (prefers-reduced-motion: reduce) {
+    #app > header .theme-switch,
+    #app > header .theme-switch__icon {
+        transition: none !important;
+    }
+}

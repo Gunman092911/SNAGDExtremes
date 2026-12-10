@@ -29,8 +29,9 @@ const roleIconMap = {
 export default {
     components: { Spinner, LevelAuthors },
     template: `
-        <main v-if="loading">
+        <main v-if="loading" class="page-list-loading" role="status" aria-live="polite" aria-busy="true">
             <Spinner></Spinner>
+            <p>Loading SNALIST levels…</p>
         </main>
         <main v-else class="page-list">
             <div class="list-container">
@@ -76,7 +77,7 @@ export default {
                         </td>
                     </tr>
                 </table>
-                <p v-if="list && visibleList.length === 0" class="no-level-results">No levels match your search or filters.</p>
+                <p v-if="list && visibleList.length === 0" class="no-level-results" role="status" aria-live="polite">No levels match your search or filters. Try clearing a filter or changing your search.</p>
             </div>
             <div class="level-container" :style="levelBackgroundStyle">
                 <div class="level-background-image" aria-hidden="true"></div>
@@ -168,7 +169,7 @@ export default {
             </div>
             <div class="meta-container">
                 <div class="meta">
-                    <div class="errors" v-show="errors.length > 0">
+                    <div class="errors" v-show="errors.length > 0" role="alert" aria-live="assertive">
                         <p class="error" v-for="error of errors">{{ error }}</p>
                     </div>
                     <div class="og">
