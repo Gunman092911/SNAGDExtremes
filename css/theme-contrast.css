@@ -128,3 +128,18 @@
         transition: none !important;
     }
 }
+
+
+/* Final theme authority: override legacy fixed navy/white header styles. */
+html, body { background:var(--color-background,#f6f7fb)!important; color:var(--color-on-background,#202638); }
+#app { min-height:100vh; background:var(--color-background,#f6f7fb)!important; color:var(--color-on-background,#202638)!important; }
+#app > .snalist-ambient-background, #app > .snalist-ambient-background::before { background:var(--color-background,#f6f7fb)!important; }
+#app > header, #app > header.dark { background:var(--snagd-header,#fff)!important; color:var(--snagd-header-text,var(--color-on-background))!important; border-bottom-color:var(--snagd-border-solid,var(--snagd-border))!important; }
+#app > header :is(.logo,.logo h2,.logo-primary,.logo-secondary,.nav,.nav__tab,.header-actions,.header-profile-trigger,.theme-switch,.header-profile-chevron) { color:var(--snagd-header-text,var(--color-on-background))!important; }
+#app > header .logo-primary { color:var(--snagd-header-text,var(--color-on-background))!important; }
+#app > header .nav .nav__tab { background:transparent!important; }
+#app > header .nav .nav__tab.router-link-active, #app > header .nav .nav__tab:hover { color:var(--color-primary)!important; background:transparent!important; }
+#app > header .nav .nav__tab.router-link-active::after { background:var(--color-primary)!important; }
+#app > header .theme-switch, #app > header .header-profile-trigger { color:var(--snagd-header-text,var(--color-on-background))!important; border-color:var(--snagd-border-solid,var(--snagd-border))!important; }
+#app.snalist-light-mode, #app.snalist-light-mode > .snalist-ambient-background::before { color-scheme:light; }
+#app.snalist-dark-mode, #app.snalist-dark-mode > .snalist-ambient-background::before { color-scheme:dark; }
