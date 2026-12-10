@@ -1,11 +1,17 @@
 const DEFAULT_ACCENT = '#6654d9';
 
-function surfaces(background, foreground, panel, panelSoft, header, border, muted, controlBg, controlBorder, controlHover) {
-    return { background, foreground, panel, panelSoft, header, border, muted, controlBg, controlBorder, controlHover };
+function surfaces(background, foreground, panel, panelSoft, header, border, muted, controlBg, controlBorder, controlHover, backgroundHover, foregroundHover, error, onError) {
+    return { background, foreground, panel, panelSoft, header, border, muted, controlBg, controlBorder, controlHover, backgroundHover, foregroundHover, error, onError };
 }
 
-const CLASSIC_DARK = surfaces('#07090f', '#edf0f8', '#10131c', '#151a25', '#080a11', '#252b3a', '#a6aec2', '#0d1018', '#282e3d', '#181d29');
-const CLASSIC_LIGHT = surfaces('#ffffff', '#202638', '#ffffff', '#f7f8fb', '#191d2d', '#e5e7ef', '#737b8e', '#ffffff', '#dfe2eb', '#f9faff');
+const CLASSIC_DARK = surfaces(
+    '#07090f', '#edf0f8', '#10131c', '#151a25', '#0b0e17', '#252b3a', '#a6aec2',
+    '#0d1018', '#343b4e', '#181d29', '#1a1f2c', '#edf0f8', '#e45b70', '#ffffff'
+);
+const CLASSIC_LIGHT = surfaces(
+    '#f6f7fb', '#202638', '#ffffff', '#f1f3f8', '#ffffff', '#dfe2eb', '#626b80',
+    '#ffffff', '#d7dce7', '#f5f7fc', '#eef1f7', '#202638', '#c43d55', '#ffffff'
+);
 
 
 const BACKGROUND_DATABASE_NAME = 'snalist-browser-preferences';
@@ -109,6 +115,37 @@ function storedFontScale() {
 }
 
 function storedChoice(key, allowed, fallback) { try { const value = localStorage.getItem(key); return allowed.includes(value) ? value : fallback; } catch { return fallback; } }
+
+const THEME_MODE_KEY = 'snalist-theme-mode';
+const THEME_MODES = ['light', 'dark', 'system'];
+
+function readThemeModePreference() {
+    const saved = storedChoice(THEME_MODE_KEY, THEME_MODES, '');
+    return THEME_MODES.includes(saved) ? saved : (storedBoolean('dark', false) ? 'dark' : 'light');
+}
+
+function resolveThemeDark(mode) {
+    return mode === 'dark' || (mode === 'system' && Boolean(window.matchMedia?.('(prefers-color-scheme: dark)').matches));
+}
+
+function persistThemeMode(mode, dark) {
+    try {
+        localStorage.setItem(THEME_MODE_KEY, mode);
+        // Keep the older key in sync for existing settings exports and older clients.
+        localStorage.setItem('dark', JSON.stringify(Boolean(dark)));
+    } catch {
+        // The in-memory Vue state still works when browser storage is unavailable.
+    }
+}
+
+function syncDocumentColorScheme(dark) {
+    if (typeof document !== 'undefined' && document.documentElement) {
+        document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+    }
+}
+
+const initialThemeMode = readThemeModePreference();
+const initialThemeDark = resolveThemeDark(initialThemeMode);
 function storedAccent() {
     try {
         const retiredPreset = localStorage.getItem('snalist-theme-preset');
@@ -156,7 +193,8 @@ const hidden=document.visibilityState==='hidden';document.documentElement?.class
 }
 
 export const store = Vue.reactive({
-    dark: storedChoice('snalist-theme-mode',['light','dark','system'],storedBoolean('dark',false)?'dark':'light')==='dark'||(storedChoice('snalist-theme-mode',['light','dark','system'],'')==='system'&&Boolean(window.matchMedia?.('(prefers-color-scheme: dark)').matches)),themeMode:storedChoice('snalist-theme-mode',['light','dark','system'],storedBoolean('dark',false)?'dark':'light'),systemReducedMotion:Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches),lowPowerMode:storedBoolean('snalist-low-power-mode',false),notificationsEnabled:storedBoolean('snalist-notifications-enabled',true),toastNotifications:storedBoolean('snalist-toast-notifications',true),keyboardShortcutsEnabled:storedBoolean('snalist-keyboard-shortcuts',true),confirmDestructiveActions:storedBoolean('snalist-confirm-destructive',true),siteConfig:null,
+    dark: initialThemeDark,
+    themeMode: initialThemeMode,systemReducedMotion:Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches),lowPowerMode:storedBoolean('snalist-low-power-mode',false),notificationsEnabled:storedBoolean('snalist-notifications-enabled',true),toastNotifications:storedBoolean('snalist-toast-notifications',true),keyboardShortcutsEnabled:storedBoolean('snalist-keyboard-shortcuts',true),confirmDestructiveActions:storedBoolean('snalist-confirm-destructive',true),siteConfig:null,
     accentColor: storedAccent(),
     backgroundImage: storedBackgroundImage(),
     backgroundImageStatus: storedBackgroundImage() ? 'loading' : 'idle',
@@ -192,6 +230,10 @@ export const store = Vue.reactive({
             '--snagd-focus-ring': `color-mix(in srgb, ${this.accentColor} 20%, transparent)`,
             '--color-background': palette.background,
             '--color-on-background': palette.foreground,
+            '--color-background-hover': palette.backgroundHover,
+            '--color-on-background-hover': palette.foregroundHover,
+            '--color-error': palette.error,
+            '--color-on-error': palette.onError,
             '--snagd-panel': `color-mix(in srgb, ${palette.panel} ${this.uiOpacity}%, transparent)`,
             '--snagd-panel-soft': `color-mix(in srgb, ${palette.panelSoft} ${this.uiOpacity}%, transparent)`,
             '--snagd-panel-solid': palette.panel,
@@ -210,6 +252,7 @@ export const store = Vue.reactive({
                 ? `rgba(5, 7, 12, ${Math.max(0.5, this.backgroundOverlay / 100)})`
                 : `rgba(248, 250, 255, ${Math.max(0.14, this.backgroundOverlay / 140)})`,
             '--snagd-header': palette.header,
+            '--snagd-header-text': palette.foreground,
             '--snagd-border': palette.border,
             '--snagd-muted': palette.muted,
             '--snagd-control-bg': `color-mix(in srgb, ${palette.controlBg} ${this.uiOpacity}%, transparent)`,
@@ -219,19 +262,28 @@ export const store = Vue.reactive({
         };
     },
     setDark(value) {
-        const next = Boolean(value);
-        this.themeMode=next?'dark':'light';localStorage.setItem('snalist-theme-mode',this.themeMode);
-        if (next === this.dark) return;
-        this.dark = next;
-        localStorage.setItem('dark', JSON.stringify(next));
-        document.body.classList.add('theme-transitioning');
-        window.clearTimeout(this.themeTransitionTimer);
-        this.themeTransitionTimer = window.setTimeout(() => {
-            document.body.classList.remove('theme-transitioning');
-        }, 520);
+        this.setThemeMode(Boolean(value) ? 'dark' : 'light');
     },
-    toggleDark(){this.setDark(!this.dark);},
-    setThemeMode(value){if(!['light','dark','system'].includes(value))return false;this.themeMode=value;localStorage.setItem('snalist-theme-mode',value);const next=value==='system'?Boolean(window.matchMedia?.('(prefers-color-scheme: dark)').matches):value==='dark';this.dark=next;localStorage.setItem('dark',JSON.stringify(next));return true;},
+    toggleDark() {
+        this.setThemeMode(this.dark ? 'light' : 'dark');
+    },
+    setThemeMode(value) {
+        if (!THEME_MODES.includes(value)) return false;
+        const nextDark = resolveThemeDark(value);
+        const changed = nextDark !== this.dark;
+        this.themeMode = value;
+        this.dark = nextDark;
+        persistThemeMode(value, nextDark);
+        syncDocumentColorScheme(nextDark);
+        if (changed && typeof document !== 'undefined' && document.body) {
+            document.body.classList.add('theme-transitioning');
+            window.clearTimeout(this.themeTransitionTimer);
+            this.themeTransitionTimer = window.setTimeout(() => {
+                document.body.classList.remove('theme-transitioning');
+            }, 520);
+        }
+        return true;
+    },
     setLowPowerMode(value){this.lowPowerMode=Boolean(value);localStorage.setItem('snalist-low-power-mode',String(this.lowPowerMode));syncPreferenceClasses();},
     setNotificationsEnabled(value){this.notificationsEnabled=Boolean(value);localStorage.setItem('snalist-notifications-enabled',String(this.notificationsEnabled));},
     setToastNotifications(value){this.toastNotifications=Boolean(value);localStorage.setItem('snalist-toast-notifications',String(this.toastNotifications));},
@@ -416,4 +468,31 @@ if (document.readyState === 'loading') {
     syncPreferenceClasses();
 }
 
-if(typeof window!=='undefined'&&window.matchMedia){const scheme=window.matchMedia('(prefers-color-scheme: dark)');scheme.addEventListener?.('change',event=>{if(store.themeMode==='system'){store.dark=event.matches;localStorage.setItem('dark',JSON.stringify(store.dark));}});const motion=window.matchMedia('(prefers-reduced-motion: reduce)');motion.addEventListener?.('change',event=>{store.systemReducedMotion=event.matches;syncPreferenceClasses();});document.addEventListener('visibilitychange',syncPreferenceClasses,{passive:true});}
+syncDocumentColorScheme(store.dark);
+
+if (typeof window !== 'undefined') {
+    window.addEventListener('storage', event => {
+        if (event.key !== THEME_MODE_KEY && event.key !== 'dark' && event.key !== null) return;
+        const mode = readThemeModePreference();
+        const nextDark = resolveThemeDark(mode);
+        store.themeMode = mode;
+        store.dark = nextDark;
+        syncDocumentColorScheme(nextDark);
+    });
+
+    if (window.matchMedia) {
+        const scheme = window.matchMedia('(prefers-color-scheme: dark)');
+        scheme.addEventListener?.('change', event => {
+            if (store.themeMode !== 'system') return;
+            store.dark = event.matches;
+            persistThemeMode('system', event.matches);
+            syncDocumentColorScheme(event.matches);
+        });
+        const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+        motion.addEventListener?.('change', event => {
+            store.systemReducedMotion = event.matches;
+            syncPreferenceClasses();
+        });
+    }
+    document.addEventListener('visibilitychange', syncPreferenceClasses, { passive: true });
+}

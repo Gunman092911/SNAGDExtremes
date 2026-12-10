@@ -41,9 +41,10 @@
         <link rel="stylesheet" type="text/css" href="./css/site-backgrounds.css?v=plain-appearance-row-shadow-20261209" />
         <link rel="stylesheet" type="text/css" href="./css/site-wide-clarity.css?v=performance-settings-admin-20261210" />
         <link rel="stylesheet" type="text/css" href="./css/design-system.css?v=ui-design-system-20261210" />
+        <link rel="stylesheet" type="text/css" href="./css/theme-contrast.css?v=theme-mode-contrast-20261210" />
         <script src="https://unpkg.com/vue@3.2.31/dist/vue.global.prod.js"></script>
         <script src="https://unpkg.com/vue-router@4.0.14/dist/vue-router.global.prod.js"></script>
-        <script type="module" src="./js/main.js?v=performance-settings-admin-20261210b"></script>
+        <script type="module" src="./js/main.js?v=theme-mode-sync-20261210"></script>
     </head>
     <body>
         <div id="app" :class="{ 'snalist-dark-mode': store.dark, 'snalist-light-mode': !store.dark }" :style="store.themeStyle">
@@ -77,14 +78,14 @@
 
             </nav>
             <div class="header-actions">
-                <button class="theme-switch" type="button" :aria-pressed="store.dark" :aria-label="store.dark ? 'Switch to light mode' : 'Switch to dark mode'" :title="store.dark ? 'Switch to light mode' : 'Switch to dark mode'" @click="store.toggleDark()">
+                <button class="theme-switch" type="button" :aria-pressed="store.dark" :aria-label="store.dark ? 'Dark mode is on. Switch to light mode.' : 'Light mode is on. Switch to dark mode.'" :title="store.dark ? 'Dark mode is on · switch to light mode' : 'Light mode is on · switch to dark mode'" @click="store.toggleDark()">
                     <span class="theme-switch__icon-wrap" aria-hidden="true">
                         <svg class="theme-switch__icon" :class="{ 'is-dark': store.dark }" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
                             <path v-if="store.dark" d="M20.2 15.1A8.6 8.6 0 0 1 8.9 3.8 8.7 8.7 0 1 0 20.2 15.1Z" />
-                            <g v-else><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></g>
+                            <g v-else><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l-1.42-1.42m11.3-11.3 1.42-1.42"/></g>
                         </svg>
                     </span>
-                    <span>{{ store.dark ? 'Dark' : 'Light' }}</span>
+                    <span class="theme-switch__label">{{ store.dark ? 'Dark mode' : 'Light mode' }}</span>
                 </button>
                 <details class="header-profile-menu" ref="profileMenu" @toggle="onProfileMenuToggle">
                     <summary class="header-profile-trigger" aria-label="Open account menu">
