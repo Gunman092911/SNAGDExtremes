@@ -567,3 +567,80 @@ header .nav .nav__tab.router-link-active::after { background: var(--color-primar
 
 
 /* Theme preset preview styles removed; the appearance page keeps only standard controls. */
+
+
+/* Named, compact disclosure groups keep the settings page easy to scan. */
+.snalist-settings-group {
+    display: grid;
+    gap: 1.1rem;
+    overflow: hidden;
+}
+.snalist-settings-group > .snalist-settings-card-heading {
+    display: flex;
+    align-items: center;
+    gap: .85rem;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0 0 .15rem;
+    border: 0;
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+}
+.snalist-settings-group > .snalist-settings-card-heading::-webkit-details-marker {
+    display: none;
+}
+.snalist-settings-group > .snalist-settings-card-heading::after {
+    content: "";
+    flex: 0 0 .55rem;
+    width: .55rem;
+    height: .55rem;
+    margin-left: auto;
+    margin-right: .2rem;
+    border-right: 2px solid var(--snagd-muted);
+    border-bottom: 2px solid var(--snagd-muted);
+    transform: rotate(45deg) translateY(-2px);
+    transition: transform 150ms ease, border-color 150ms ease;
+}
+.snalist-settings-group[open] > .snalist-settings-card-heading {
+    padding-bottom: .9rem;
+    border-bottom: 1px solid var(--snagd-border);
+}
+.snalist-settings-group[open] > .snalist-settings-card-heading::after {
+    transform: rotate(225deg) translate(-2px,-1px);
+    border-color: var(--color-primary);
+}
+.snalist-settings-group > .snalist-settings-card-heading:hover::after {
+    border-color: var(--color-primary);
+}
+.snalist-settings-group > .snalist-settings-card-heading:focus-visible {
+    outline: 2px solid var(--snagd-focus-ring);
+    outline-offset: 4px;
+    border-radius: .35rem;
+}
+.snalist-settings-group > .snalist-settings-card-heading > div {
+    min-width: 0;
+}
+.snalist-settings-group .snalist-settings-icon {
+    display: none;
+}
+.snalist-settings-group .snalist-settings-card-heading h2 {
+    margin-top: .08rem;
+}
+.snalist-settings-group:not([open]) > :not(summary) {
+    display: none;
+}
+.snalist-settings-data-tools .snalist-settings-bottom-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .7rem;
+    padding-top: .85rem;
+    border-top: 1px solid var(--snagd-border);
+}
+@media (prefers-reduced-motion: reduce) {
+    .snalist-settings-group > .snalist-settings-card-heading::after {
+        transition: none;
+    }
+}
