@@ -135,9 +135,12 @@ function accentForeground(hex) {
 }
 
 function syncPreferenceClasses() {
+const hidden=document.visibilityState==='hidden';document.documentElement?.classList.toggle('snalist-low-power',Boolean(store.lowPowerMode));document.documentElement?.classList.toggle('snalist-tab-hidden',hidden);
     if (!document.body) return;
     document.body.classList.toggle('snalist-compact', store.compactMode);
-    document.body.classList.toggle('snalist-reduced-motion', store.reduceMotion);
+    document.body.classList.toggle('snalist-reduced-motion', store.reduceMotion || store.systemReducedMotion);
+    document.body.classList.toggle('snalist-low-power', store.lowPowerMode);
+    document.body.classList.toggle('snalist-tab-hidden', document.visibilityState === 'hidden');
     document.body.classList.toggle('snalist-wide-layout', store.wideLayout);
     document.body.classList.toggle('snalist-sticky-headers', store.stickyHeaders);
     document.body.classList.toggle('snalist-hide-avatars', store.hideAvatars);
@@ -153,7 +156,7 @@ function syncPreferenceClasses() {
 }
 
 export const store = Vue.reactive({
-    dark: storedBoolean('dark', false),
+    dark: storedChoice('snalist-theme-mode',['light','dark','system'],storedBoolean('dark',false)?'dark':'light')==='dark'||(storedChoice('snalist-theme-mode',['light','dark','system'],'')==='system'&&Boolean(window.matchMedia?.('(prefers-color-scheme: dark)').matches)),themeMode:storedChoice('snalist-theme-mode',['light','dark','system'],storedBoolean('dark',false)?'dark':'light'),systemReducedMotion:Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches),lowPowerMode:storedBoolean('snalist-low-power-mode',false),notificationsEnabled:storedBoolean('snalist-notifications-enabled',true),toastNotifications:storedBoolean('snalist-toast-notifications',true),keyboardShortcutsEnabled:storedBoolean('snalist-keyboard-shortcuts',true),confirmDestructiveActions:storedBoolean('snalist-confirm-destructive',true),siteConfig:null,
     accentColor: storedAccent(),
     backgroundImage: storedBackgroundImage(),
     backgroundImageStatus: storedBackgroundImage() ? 'loading' : 'idle',
@@ -217,6 +220,7 @@ export const store = Vue.reactive({
     },
     setDark(value) {
         const next = Boolean(value);
+        this.themeMode=next?'dark':'light';localStorage.setItem('snalist-theme-mode',this.themeMode);
         if (next === this.dark) return;
         this.dark = next;
         localStorage.setItem('dark', JSON.stringify(next));
@@ -226,9 +230,13 @@ export const store = Vue.reactive({
             document.body.classList.remove('theme-transitioning');
         }, 520);
     },
-    toggleDark() {
-        this.setDark(!this.dark);
-    },
+    toggleDark(){this.setDark(!this.dark);},
+    setThemeMode(value){if(!['light','dark','system'].includes(value))return false;this.themeMode=value;localStorage.setItem('snalist-theme-mode',value);const next=value==='system'?Boolean(window.matchMedia?.('(prefers-color-scheme: dark)').matches):value==='dark';this.dark=next;localStorage.setItem('dark',JSON.stringify(next));return true;},
+    setLowPowerMode(value){this.lowPowerMode=Boolean(value);localStorage.setItem('snalist-low-power-mode',String(this.lowPowerMode));syncPreferenceClasses();},
+    setNotificationsEnabled(value){this.notificationsEnabled=Boolean(value);localStorage.setItem('snalist-notifications-enabled',String(this.notificationsEnabled));},
+    setToastNotifications(value){this.toastNotifications=Boolean(value);localStorage.setItem('snalist-toast-notifications',String(this.toastNotifications));},
+    setKeyboardShortcutsEnabled(value){this.keyboardShortcutsEnabled=Boolean(value);localStorage.setItem('snalist-keyboard-shortcuts',String(this.keyboardShortcutsEnabled));},
+    setConfirmDestructiveActions(value){this.confirmDestructiveActions=Boolean(value);localStorage.setItem('snalist-confirm-destructive',String(this.confirmDestructiveActions));},
     async hydrateBackgroundImage() {
         const legacyImage = this.backgroundImage;
         try {
@@ -259,8 +267,7 @@ export const store = Vue.reactive({
     async setBackgroundImage(value) {
         const next = String(value || '').trim();
         if (!next) {
-            this.clearBackgroundImage();
-            return true;
+                return true;
         }
         const isDataImage = /^data:image\/(?:webp|jpeg|png|avif);base64,[a-z0-9+/=]+$/i.test(next) && next.length <= 18000000;
         let safeUrl = '';
@@ -375,7 +382,7 @@ export const store = Vue.reactive({
     setShowRecordDates(value) { this.showRecordDates=Boolean(value); localStorage.setItem('snalist-show-record-dates',String(this.showRecordDates)); syncPreferenceClasses(); },
     resetAppearance() {
         try { localStorage.removeItem('snalist-list-filters'); } catch {}
-        this.setDark(false);
+        this.setThemeMode('light');
         try { localStorage.removeItem('snalist-theme-preset'); } catch {}
         this.setAccentColor(DEFAULT_ACCENT);
         this.clearBackgroundImage();
@@ -397,6 +404,7 @@ export const store = Vue.reactive({
         this.setDefaultListCategory('all');
         this.setRememberListFilters(true);
         this.setShowRecordDates(true);
+        this.setLowPowerMode(false);this.setNotificationsEnabled(true);this.setToastNotifications(true);this.setKeyboardShortcutsEnabled(true);this.setConfirmDestructiveActions(true);
     },
 });
 
@@ -407,3 +415,5 @@ if (document.readyState === 'loading') {
 } else {
     syncPreferenceClasses();
 }
+
+if(typeof window!=='undefined'&&window.matchMedia){const scheme=window.matchMedia('(prefers-color-scheme: dark)');scheme.addEventListener?.('change',event=>{if(store.themeMode==='system'){store.dark=event.matches;localStorage.setItem('dark',JSON.stringify(store.dark));}});const motion=window.matchMedia('(prefers-reduced-motion: reduce)');motion.addEventListener?.('change',event=>{store.systemReducedMotion=event.matches;syncPreferenceClasses();});document.addEventListener('visibilitychange',syncPreferenceClasses,{passive:true});}

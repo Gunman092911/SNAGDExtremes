@@ -33,19 +33,20 @@
         />
         <link rel="stylesheet" type="text/css" href="./css/site-refresh.css?v=snalist-polish-20261130" />
         <link rel="stylesheet" type="text/css" href="./css/professional-overhaul.css?v=account-name-lock-20261208" />
-        <link rel="stylesheet" type="text/css" href="./css/motion-system.css?v=site-wide-motion-20261205" />
+        <link rel="stylesheet" type="text/css" href="./css/motion-system.css?v=performance-settings-admin-20261210" />
         <link rel="stylesheet" type="text/css" href="./css/account-refresh.css?v=account-image-editor-20261206" />
         <link rel="stylesheet" type="text/css" href="./css/submission-requirements.css?v=aredl-rules-sections-20261206" />
         <link rel="stylesheet" type="text/css" href="./css/interface-preferences.css?v=expanded-preferences-final2-20261208" />
         <link rel="stylesheet" type="text/css" href="./css/pusab-theme.css?v=snalist-pusab-left-header-20261208" />
         <link rel="stylesheet" type="text/css" href="./css/site-backgrounds.css?v=plain-appearance-row-shadow-20261209" />
-        <link rel="stylesheet" type="text/css" href="./css/site-wide-clarity.css?v=theme-mode-cohesion-20261209" />
+        <link rel="stylesheet" type="text/css" href="./css/site-wide-clarity.css?v=performance-settings-admin-20261210" />
         <script src="https://unpkg.com/vue@3.2.31/dist/vue.global.prod.js"></script>
         <script src="https://unpkg.com/vue-router@4.0.14/dist/vue-router.global.prod.js"></script>
-        <script type="module" src="./js/main.js?v=theme-mode-cohesion-20261209"></script>
+        <script type="module" src="./js/main.js?v=performance-settings-admin-20261210"></script>
     </head>
     <body>
         <div id="app" :class="{ 'snalist-dark-mode': store.dark, 'snalist-light-mode': !store.dark }" :style="store.themeStyle">
+<div v-if="store.siteConfig && (store.siteConfig.announcement_enabled || store.siteConfig.maintenance_notice_enabled)" class="snalist-public-notice" :class="'tone-' + (store.siteConfig.announcement_tone || 'info')" role="status"><strong v-if="store.siteConfig.announcement_enabled && store.siteConfig.announcement_title">{{ store.siteConfig.announcement_title }}</strong><span v-if="store.siteConfig.announcement_enabled">{{ store.siteConfig.announcement_message }}</span><span v-if="store.siteConfig.maintenance_notice_enabled">{{ store.siteConfig.maintenance_notice }}</span></div>
         <div class="snalist-ambient-background" aria-hidden="true">
             <img v-if="store.backgroundImage" class="snalist-wallpaper-image" :src="store.backgroundImage" alt="" decoding="async"
                 @load="store.setBackgroundImageStatus('loaded')"
@@ -63,10 +64,10 @@
                 <router-link class="nav__tab" to="/leaderboard">
                     <span class="type-label-lg">Leaderboard</span>
                 </router-link>
-                <router-link class="nav__tab" to="/roulette">
+                <router-link v-if="!store.siteConfig || store.siteConfig.feature_flags?.roulette !== false" class="nav__tab" to="/roulette">
                     <span class="type-label-lg">Roulette</span>
                 </router-link>
-<router-link class="nav__tab" to="/submit">
+<router-link v-if="!store.siteConfig || store.siteConfig.feature_flags?.submissions !== false" class="nav__tab" to="/submit">
                     <span class="type-label-lg">Submit Record</span>
                 </router-link>
                 <router-link class="nav__tab" to="/admin">

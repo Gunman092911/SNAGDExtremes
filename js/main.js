@@ -1,5 +1,5 @@
-import { store } from './store.js?v=theme-mode-cohesion-20261209';
-import routes from './routes.js?v=theme-mode-cohesion-20261209';
+import { store } from './store.js?v=performance-settings-admin-20261210';
+import routes from './routes.js?v=performance-settings-admin-20261210';
 import { supabase, authRecoveryReady } from './supabase.js?v=supabase-singleton-20261205';
 import PlayerIdentity from './components/PlayerIdentity.js?v=discord-dialog-avatar-20261205';
 
@@ -94,6 +94,8 @@ supabase.auth.onAuthStateChange((_event, session) => {
     Promise.resolve().then(() => refreshStaffAccess(session?.user));
 });
 
+supabase.from('snagd_site_config').select('announcement_enabled,announcement_title,announcement_message,announcement_tone,maintenance_notice_enabled,maintenance_notice,feature_flags').eq('id',1).maybeSingle().then(({data,error})=>{if(!error&&data)store.siteConfig=data;}).catch(error=>console.warn('Could not load site configuration:',error.message));
+supabase.from('snagd_site_config').select('announcement_enabled,announcement_title,announcement_message,announcement_tone,maintenance_notice_enabled,maintenance_notice,feature_flags').eq('id',1).maybeSingle().then(({data,error})=>{if(!error&&data)store.siteConfig=data;}).catch(error=>console.warn('Could not load site configuration:',error.message));
 router.isReady().then(() => {
     const params = new URLSearchParams(window.location.search);
     if (params.get('reset-password') === '1') router.replace('/reset-password');

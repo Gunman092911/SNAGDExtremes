@@ -1,34 +1,4 @@
-import List from './pages/List.js?v=theme-mode-cohesion-20261209';
-import Leaderboard from './pages/Leaderboard.js?v=pointercrate-points-20261205';
-import Roulette from './pages/Roulette.js?v=text-theme-colors-20261209';
-import Submit from './pages/Submit.js?v=aredl-rules-sections-20261206b';
-import Admin from './pages/Admin.js?v=theme-mode-cohesion-20261209';
-import ResetPassword from './pages/ResetPassword.js?v=snagd-list-script-repair-20261130';
-import Players from './pages/Players.js?v=global-player-identities-20261204b';
-import Player from './pages/Player.js?v=medal-clips-20261206';
-import Compare from './pages/Compare.js?v=editable-player-display-name-20261203b';
-import Records from './pages/Records.js?v=medal-clips-20261206';
-import TimeMachine from './pages/TimeMachine.js?v=snagd-list-script-repair-20261130';
-import Changelog from './pages/Changelog.js?v=global-player-identities-20261204';
-import Account from './pages/Account.js?v=account-image-editor-20261206';
-import Settings from './pages/Settings.js?v=theme-mode-cohesion-20261209';
-
-
+const lazy = (path) => () => import(path);
 export default [
-    { path: '/', name: 'list', component: List },
-    { path: '/level/:levelKey', name: 'level', component: List },
-    { path: '/players', name: 'players', component: Players },
-    { path: '/player/:username', name: 'player', component: Player },
-    { path: '/compare', name: 'compare', component: Compare },
-    { path: '/records', name: 'records', component: Records },
-    { path: '/time-machine', name: 'timeMachine', component: TimeMachine },
-    { path: '/changelog', name: 'changelog', component: Changelog },
-    { path: '/account', name: 'account', component: Account },
-    { path: '/settings', name: 'settings', component: Settings },
-    { path: '/dashillion', redirect: '/' },
-    { path: '/leaderboard', name: 'leaderboard', component: Leaderboard },
-    { path: '/roulette', component: Roulette },
-    { path: '/submit', component: Submit },
-    { path: '/admin', component: Admin },
-    { path: '/reset-password', component: ResetPassword },
+{path:'/',name:'list',component:lazy('./pages/List.js?v=performance-settings-admin-20261210')},{path:'/level/:levelKey',name:'level',component:lazy('./pages/List.js?v=performance-settings-admin-20261210')},{path:'/players',name:'players',component:lazy('./pages/Players.js?v=performance-settings-admin-20261210')},{path:'/player/:username',name:'player',component:lazy('./pages/Player.js?v=performance-settings-admin-20261210')},{path:'/compare',name:'compare',component:lazy('./pages/Compare.js?v=performance-settings-admin-20261210')},{path:'/records',name:'records',component:lazy('./pages/Records.js?v=performance-settings-admin-20261210')},{path:'/time-machine',name:'timeMachine',component:lazy('./pages/TimeMachine.js?v=performance-settings-admin-20261210')},{path:'/changelog',name:'changelog',component:lazy('./pages/Changelog.js?v=performance-settings-admin-20261210')},{path:'/account',name:'account',component:lazy('./pages/Account.js?v=performance-settings-admin-20261210')},{path:'/settings',name:'settings',component:lazy('./pages/Settings.js?v=performance-settings-admin-20261210')},{path:'/dashillion',redirect:'/'},{path:'/leaderboard',name:'leaderboard',component:lazy('./pages/Leaderboard.js?v=performance-settings-admin-20261210')},{path:'/roulette',component:lazy('./pages/Roulette.js?v=performance-settings-admin-20261210')},{path:'/submit',component:lazy('./pages/Submit.js?v=performance-settings-admin-20261210')},{path:'/admin',component:lazy('./pages/Admin.js?v=performance-settings-admin-20261210')},{path:'/reset-password',component:lazy('./pages/ResetPassword.js?v=performance-settings-admin-20261210')}
 ];
