@@ -117,15 +117,16 @@ function storedFontScale() {
 function storedChoice(key, allowed, fallback) { try { const value = localStorage.getItem(key); return allowed.includes(value) ? value : fallback; } catch { return fallback; } }
 
 const THEME_MODE_KEY = 'snalist-theme-mode';
-const THEME_MODES = ['light', 'dark', 'system'];
+// SNALIST now uses a fixed dark appearance; legacy saved light/system values are ignored.
+const THEME_MODES = ['dark'];
 
 function readThemeModePreference() {
-    const saved = storedChoice(THEME_MODE_KEY, THEME_MODES, '');
-    return THEME_MODES.includes(saved) ? saved : (storedBoolean('dark', false) ? 'dark' : 'light');
+    persistThemeMode('dark', true);
+    return 'dark';
 }
 
-function resolveThemeDark(mode) {
-    return mode === 'dark' || (mode === 'system' && Boolean(window.matchMedia?.('(prefers-color-scheme: dark)').matches));
+function resolveThemeDark() {
+    return true;
 }
 
 function persistThemeMode(mode, dark) {
@@ -261,20 +262,19 @@ export const store = Vue.reactive({
             'color-scheme': this.dark ? 'dark' : 'light',
         };
     },
-    setDark(value) {
-        this.setThemeMode(Boolean(value) ? 'dark' : 'light');
+    setDark() {
+        this.setThemeMode('dark');
     },
     toggleDark() {
-        this.setThemeMode(this.dark ? 'light' : 'dark');
+        // Retained for compatibility with any older callers; dark mode is fixed.
+        this.setThemeMode('dark');
     },
-    setThemeMode(value) {
-        if (!THEME_MODES.includes(value)) return false;
-        const nextDark = resolveThemeDark(value);
-        const changed = nextDark !== this.dark;
-        this.themeMode = value;
-        this.dark = nextDark;
-        persistThemeMode(value, nextDark);
-        syncDocumentColorScheme(nextDark);
+    setThemeMode() {
+        const changed = !this.dark;
+        this.themeMode = 'dark';
+        this.dark = true;
+        persistThemeMode('dark', true);
+        syncDocumentColorScheme(true);
         if (changed && typeof document !== 'undefined' && document.body) {
             document.body.classList.add('theme-transitioning');
             window.clearTimeout(this.themeTransitionTimer);
@@ -473,21 +473,12 @@ syncDocumentColorScheme(store.dark);
 if (typeof window !== 'undefined') {
     window.addEventListener('storage', event => {
         if (event.key !== THEME_MODE_KEY && event.key !== 'dark' && event.key !== null) return;
-        const mode = readThemeModePreference();
-        const nextDark = resolveThemeDark(mode);
-        store.themeMode = mode;
-        store.dark = nextDark;
-        syncDocumentColorScheme(nextDark);
+        store.themeMode = 'dark';
+        store.dark = true;
+        syncDocumentColorScheme(true);
     });
 
     if (window.matchMedia) {
-        const scheme = window.matchMedia('(prefers-color-scheme: dark)');
-        scheme.addEventListener?.('change', event => {
-            if (store.themeMode !== 'system') return;
-            store.dark = event.matches;
-            persistThemeMode('system', event.matches);
-            syncDocumentColorScheme(event.matches);
-        });
         const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
         motion.addEventListener?.('change', event => {
             store.systemReducedMotion = event.matches;

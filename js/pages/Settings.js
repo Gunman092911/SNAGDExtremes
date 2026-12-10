@@ -253,7 +253,7 @@ export default {
                 this.backgroundBusy = false;
             }
         },
-        setThemeMode(value){store.setThemeMode(value);},setLowPower(value){this.lowPowerDraft=Boolean(value);store.setLowPowerMode(value);},
+setLowPower(value){this.lowPowerDraft=Boolean(value);store.setLowPowerMode(value);},
         async refreshStorageEstimate(){this.storageBusy=true;try{let localBytes=0;for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i)||'';localBytes+=(key.length+(localStorage.getItem(key)||'').length)*2;}const estimate=navigator.storage?.estimate?await navigator.storage.estimate():null;this.storageEstimate={localBytes,usage:estimate?.usage??null,quota:estimate?.quota??null};}catch{this.storageEstimate={localBytes:null,usage:null,quota:null};}finally{this.storageBusy=false;}},
         formatBytes(value){const bytes=Number(value);if(!Number.isFinite(bytes)||bytes<0)return 'Unavailable';if(bytes<1024)return bytes+' B';const units=['KB','MB','GB','TB'];let amount=bytes/1024,index=0;while(amount>=1024&&index<units.length-1){amount/=1024;index++;}return amount.toFixed(1)+' '+units[index];},
         exportSettings(){const keys=['dark','snalist-theme-mode','snalist-accent-color','snalist-background-overlay','snalist-ui-opacity','snalist-compact-mode','snalist-reduce-motion','snalist-low-power-mode','snalist-font-scale','snalist-wide-layout','snalist-sticky-headers','snalist-hide-avatars','snalist-simplified-visuals','snalist-corner-roundness','snalist-high-contrast','snalist-show-flags','snalist-show-points','snalist-avatar-size','snalist-nav-density','snalist-default-list-category','snalist-remember-list-filters','snalist-show-record-dates','snalist-notifications-enabled','snalist-toast-notifications','snalist-keyboard-shortcuts','snalist-confirm-destructive'];const values={};keys.forEach(key=>{const value=localStorage.getItem(key);if(value!==null)values[key]=value;});const url=URL.createObjectURL(new Blob([JSON.stringify({schema:'snalist-settings',version:1,exportedAt:new Date().toISOString(),settings:values},null,2)],{type:'application/json'}));const link=document.createElement('a');link.href=url;link.download='snalist-settings.json';link.click();URL.revokeObjectURL(url);this.message='Settings exported.';},
@@ -366,13 +366,9 @@ export default {
 
                 <details class="snalist-settings-group snalist-settings-card" open>
                     <summary class="snalist-settings-card-heading">
-                        <div><span class="qol-eyebrow">APPEARANCE</span><h2>Theme & background</h2><p>Pick light or dark mode and choose a highlight color.</p></div>
+                        <div><span class="qol-eyebrow">APPEARANCE</span><h2>Dark appearance & background</h2><p>Dark mode is fixed. You can still customize the background image and highlight color.</p></div>
                         <span class="snalist-settings-icon" aria-hidden="true">◐</span>
                     </summary>
-
-                    <div class="snalist-settings-control">
-                        <div class="snalist-settings-control-copy"><strong>Color theme</strong><small>Choose light, dark, or follow your device automatically.</small></div><select :value="store.themeMode" @change="setThemeMode($event.target.value)" aria-label="Color theme"><option value="light">Light</option><option value="dark">Dark</option><option value="system">System</option></select>
-                    </div>
 
                     <div class="snalist-background-tools">
                         <div class="snalist-settings-control-copy">
