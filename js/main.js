@@ -1,5 +1,5 @@
 import { store } from './store.js?v=performance-settings-admin-20261210';
-import routes from './routes.js?v=performance-settings-admin-20261210';
+import routes from './routes.js?v=performance-settings-admin-20261210b';
 import { supabase, authRecoveryReady } from './supabase.js?v=supabase-singleton-20261205';
 import PlayerIdentity from './components/PlayerIdentity.js?v=discord-dialog-avatar-20261205';
 
@@ -66,6 +66,18 @@ const router = VueRouter.createRouter({
     routes,
 });
 
+router.beforeEach((to, from, next) => {
+    const featureByRoute = {
+        players: 'player_directory',
+        player: 'player_directory',
+        compare: 'compare_tools',
+        timeMachine: 'time_machine',
+        roulette: 'roulette',
+    };
+    const feature = featureByRoute[to.name] || (to.path === '/submit' ? 'submissions' : null);
+    if (feature && store.siteConfig?.feature_flags?.[feature] === false) return next('/');
+    next();
+});
 app.use(router);
 app.component('PlayerIdentity', PlayerIdentity);
 app.mount('#app');
