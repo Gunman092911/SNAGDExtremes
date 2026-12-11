@@ -41,7 +41,7 @@
         <link rel="stylesheet" type="text/css" href="./css/site-backgrounds.css?v=plain-appearance-row-shadow-20261209" />
         <link rel="stylesheet" type="text/css" href="./css/site-wide-clarity.css?v=performance-settings-admin-20261210" />
         <link rel="stylesheet" type="text/css" href="./css/design-system.css?v=ui-design-system-20261210" />
-        <link rel="stylesheet" type="text/css" href="./css/theme-contrast.css?v=wallpaper-all-pages-20261211" />
+        <link rel="stylesheet" type="text/css" href="./css/theme-contrast.css?v=list-layout-alignment-20261211" />
         <script src="https://unpkg.com/vue@3.2.31/dist/vue.global.prod.js"></script>
         <script src="https://unpkg.com/vue-router@4.0.14/dist/vue-router.global.prod.js"></script>
         <script type="module" src="./js/main.js?v=theme-mode-sync-20261210"></script>
@@ -78,7 +78,10 @@
 
             </nav>
             <div class="header-actions">
-                
+                <a class="side-discord-cta" href="https://discord.gg/f6r4Qh9Xj" target="_blank" rel="noopener noreferrer">
+                    <img src="./assets/discord.svg" alt="" />
+                    <span>Join our Discord</span>
+                </a>
                 <details class="header-profile-menu" ref="profileMenu" @toggle="onProfileMenuToggle">
                     <summary class="header-profile-trigger" aria-label="Open account menu">
                         <span class="header-profile-avatar">
@@ -113,11 +116,6 @@
                 </details>
             </div>
         </header>
-
-        <a class="side-discord-cta" href="https://discord.gg/f6r4Qh9Xj" target="_blank" rel="noopener noreferrer">
-            <img src="./assets/discord.svg" alt="" />
-            <span>Join our Discord</span>
-        </a>
 
         <router-view v-slot="{ Component }">
             <transition name="tab-fade" mode="out-in">
