@@ -1,4 +1,4 @@
-import { store } from '../store.js?v=settings-functionality-audit-20261211';
+import { store } from '../store.js?v=settings-functionality-audit-v2-20261211';
 import { supabase } from '../supabase.js?v=supabase-singleton-20261205';
 import { fetchPlayerProfiles } from '../content.js?v=pointercrate-points-20261205';
 
@@ -404,7 +404,13 @@ setLowPower(value){this.lowPowerDraft=Boolean(value);store.setLowPowerMode(value
         setAvatarSize(v) { this.avatarSizeDraft=v; store.setAvatarSize(v); },
         setNavDensity(v) { this.navDensityDraft=v; store.setNavDensity(v); },
         setDefaultListCategory(v) { this.defaultListCategoryDraft=v; store.setDefaultListCategory(v); if (store.rememberListFilters) { try { const saved = JSON.parse(localStorage.getItem('snalist-list-filters') || '{}'); saved.placementFilter = v; localStorage.setItem('snalist-list-filters', JSON.stringify(saved)); } catch {} } },
-        setRememberFilters(v) { this.rememberFiltersDraft=Boolean(v); store.setRememberListFilters(v); if (!this.rememberFiltersDraft) localStorage.removeItem('snalist-list-filters'); },
+        setRememberFilters(v) {
+            this.rememberFiltersDraft = Boolean(v);
+            store.setRememberListFilters(v);
+            if (!this.rememberFiltersDraft) {
+                try { localStorage.removeItem('snalist-list-filters'); } catch {}
+            }
+        },
         setShowRecordDates(v) { this.showRecordDatesDraft=Boolean(v); store.setShowRecordDates(v); },
         resetAppearance() {
             store.resetAppearance();

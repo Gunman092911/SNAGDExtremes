@@ -1,5 +1,5 @@
-import { store } from './store.js?v=settings-functionality-audit-20261211';
-import routes from './routes.js?v=settings-functionality-audit-20261211';
+import { store } from './store.js?v=settings-functionality-audit-v2-20261211';
+import routes from './routes.js?v=settings-functionality-audit-v2-20261211';
 import { supabase, authRecoveryReady } from './supabase.js?v=supabase-singleton-20261205';
 import PlayerIdentity from './components/PlayerIdentity.js?v=discord-dialog-avatar-20261205';
 
