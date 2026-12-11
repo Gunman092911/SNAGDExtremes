@@ -1,4 +1,4 @@
-import { store } from "../store.js?v=settings-functionality-audit-20261211";
+import { store } from "../store.js?v=ui-opacity-all-surfaces-20261211";
 import { supabase } from "../supabase.js?v=supabase-singleton-20261205";
 import { embed, getMedalEmbedUrl } from "../util.js?v=medal-clips-20261206";
 import { score } from "../score.js";

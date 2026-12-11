@@ -1,4 +1,4 @@
-import { store } from '../store.js?v=settings-functionality-audit-v2-20261211';
+import { store } from '../store.js?v=ui-opacity-all-surfaces-20261211';
 import { supabase } from '../supabase.js?v=supabase-singleton-20261205';
 import { fetchPlayerProfiles } from '../content.js?v=pointercrate-points-20261205';
 
@@ -524,9 +524,9 @@ setLowPower(value){this.lowPowerDraft=Boolean(value);store.setLowPowerMode(value
                             <small>{{ backgroundOverlayDraft }}% shading · More shading makes text easier to read.</small>
                         </div>
                         <div class="snalist-background-overlay snalist-ui-opacity-control">
-                            <label for="snalist-ui-opacity">UI panel opacity</label>
+                            <label for="snalist-ui-opacity">UI opacity</label>
                             <input id="snalist-ui-opacity" type="range" min="0.1" max="100" step="0.1" :value="uiOpacityDraft" @input="setUiOpacity($event.target.value)">
-                            <small>{{ Number(uiOpacityDraft).toFixed(1) }}% opacity · Lower values make panels more transparent so your image shows through.</small>
+                            <small>{{ Number(uiOpacityDraft).toFixed(1) }}% opacity · Applies to the header, dropdowns, list panels and rows, cards, leaderboard, forms, tables, and other UI surfaces.</small>
                         </div>
                     </div>
 

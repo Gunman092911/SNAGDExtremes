@@ -247,12 +247,14 @@ export const store = Vue.reactive({
             '--color-on-error': palette.onError,
             '--snagd-panel': `color-mix(in srgb, ${palette.panel} ${this.uiOpacity}%, transparent)`,
             '--snagd-panel-soft': `color-mix(in srgb, ${palette.panelSoft} ${this.uiOpacity}%, transparent)`,
-            '--snagd-panel-solid': palette.panel,
-            '--snagd-panel-soft-solid': palette.panelSoft,
+            // Keep legacy surface tokens in sync with the global UI opacity.
+            // These are used by list, leaderboard, forms, admin panels and menus.
+            '--snagd-panel-solid': `color-mix(in srgb, ${palette.panel} ${this.uiOpacity}%, transparent)`,
+            '--snagd-panel-soft-solid': `color-mix(in srgb, ${palette.panelSoft} ${this.uiOpacity}%, transparent)`,
             '--snagd-border-solid': palette.border,
             '--snagd-muted-solid': palette.muted,
-            '--snagd-control-bg-solid': palette.controlBg,
-            '--snagd-control-hover-solid': palette.controlHover,
+            '--snagd-control-bg-solid': `color-mix(in srgb, ${palette.controlBg} ${this.uiOpacity}%, transparent)`,
+            '--snagd-control-hover-solid': `color-mix(in srgb, ${palette.controlHover} ${this.uiOpacity}%, transparent)`,
             '--snalist-shadow-soft': this.dark ? '0 2px 7px rgba(255,255,255,.13), 0 1px 2px rgba(255,255,255,.08)' : '0 2px 7px rgba(0,0,0,.12), 0 1px 2px rgba(0,0,0,.07)',
             '--snalist-shadow-medium': this.dark ? '0 8px 22px rgba(255,255,255,.10), 0 2px 5px rgba(255,255,255,.06)' : '0 8px 22px rgba(0,0,0,.11), 0 2px 5px rgba(0,0,0,.06)',
             '--snalist-shadow-raised': this.dark ? '0 16px 40px rgba(255,255,255,.12), 0 4px 12px rgba(255,255,255,.07)' : '0 16px 40px rgba(0,0,0,.15), 0 4px 12px rgba(0,0,0,.08)',
@@ -262,7 +264,7 @@ export const store = Vue.reactive({
             '--snalist-wallpaper-tint': this.dark
                 ? `rgba(5, 7, 12, ${this.backgroundOverlay / 100})`
                 : `rgba(248, 250, 255, ${Math.max(0.14, this.backgroundOverlay / 140)})`,
-            '--snagd-header': palette.header,
+            '--snagd-header': `color-mix(in srgb, ${palette.header} ${this.uiOpacity}%, transparent)`,
             '--snagd-header-text': palette.foreground,
             '--snagd-border': palette.border,
             '--snagd-muted': palette.muted,
