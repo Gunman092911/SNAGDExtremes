@@ -349,3 +349,9 @@ html, body { background:var(--color-background,#f6f7fb)!important; color:var(--c
     visibility: visible !important;
     opacity: 1 !important;
 }
+
+/* Keep each routed page canvas transparent so the personal wallpaper is visible site-wide. */
+#app > main,
+#app > main[class] {
+    background: transparent !important;
+}
