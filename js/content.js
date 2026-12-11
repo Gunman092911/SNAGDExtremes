@@ -268,10 +268,10 @@ export async function fetchList() {
                 const item = overrides.get(level.path);
                 if (item.name) level.name = item.name;
                 if (item.level_id) level.id = item.level_id;
-                // AREDL is the source of truth for credited creators on rated levels.
-                // Keep staff metadata overrides for other fields, but do not let an
-                // older saved creator array replace the freshly synced AREDL credits.
-                if (Array.isArray(item.creators) && level.creatorSource !== 'aredl') {
+                // Staff-saved creator credits are explicit metadata overrides.
+                // Apply them even to AREDL-rated levels; otherwise the admin save
+                // appears successful but the next list refresh restores stale credits.
+                if (Array.isArray(item.creators)) {
                     level.creators = item.creators;
                     if (item.creators.length) level.author = item.creators[0];
                 }
