@@ -819,3 +819,23 @@ html, body { background:var(--color-background,#f6f7fb)!important; color:var(--c
         padding-inline: .25rem;
     }
 }
+
+
+/* Remove unnecessary nested outlines from credits and editor identities. */
+#app .page-list .meta > .og,
+#app .page-list .meta > .editors-heading,
+#app .page-list .meta > .editors {
+    border: 0 !important;
+    box-shadow: none !important;
+}
+#app .page-list .meta .editors li {
+    border: 0 !important;
+    box-shadow: none !important;
+}
+#app .page-list .meta .editor-identity,
+#app .page-list .meta .editor-identity > *,
+#app .page-list .meta .editor-identity .snagd-player-identity {
+    border: 0 !important;
+    outline: 0;
+    box-shadow: none !important;
+}
