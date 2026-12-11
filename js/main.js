@@ -1,5 +1,5 @@
 import { store } from './store.js?v=ui-opacity-all-surfaces-20261211';
-import routes from './routes.js?v=ui-opacity-all-surfaces-20261211';
+import routes from './routes.js?v=creator-save-fix-20261211';
 import { supabase, authRecoveryReady } from './supabase.js?v=supabase-singleton-20261205';
 import PlayerIdentity from './components/PlayerIdentity.js?v=discord-dialog-avatar-20261205';
 
