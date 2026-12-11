@@ -1,6 +1,6 @@
 import { supabase } from '../supabase.js?v=supabase-singleton-20261205';
 import { store } from '../store.js?v=ui-opacity-all-surfaces-20261211';
-import { fetchList, fetchLeaderboard, fetchPlayerProfiles, LOCKED_PLACEMENT_KEYS, LOCKED_PLACEMENT_POSITIONS, isPlacementLockedPath } from '../content.js?v=pointercrate-points-20261205b';
+import { fetchList, fetchLeaderboard, fetchPlayerProfiles, LOCKED_PLACEMENT_KEYS, LOCKED_PLACEMENT_POSITIONS, isPlacementLockedPath } from '../content.js?v=staff-creator-override-fix-20261211';
 import { COUNTRIES, countryFlagUrl, countryName } from '../countries.js?v=country-ownership-display-fix-20261203';
 
 export default {
