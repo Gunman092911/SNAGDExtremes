@@ -105,6 +105,16 @@ function storedBoolean(key, fallback = false) {
     }
 }
 
+function persistPreference(key, value) {
+    try {
+        localStorage.setItem(key, String(value));
+        return true;
+    } catch {
+        // Keep the in-memory preference active when browser storage is unavailable.
+        return false;
+    }
+}
+
 function storedFontScale() {
     try {
         const value = Number(localStorage.getItem('snalist-font-scale') || 100);
@@ -195,7 +205,7 @@ const hidden=document.visibilityState==='hidden';document.documentElement?.class
 
 export const store = Vue.reactive({
     dark: initialThemeDark,
-    themeMode: initialThemeMode,systemReducedMotion:Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches),lowPowerMode:storedBoolean('snalist-low-power-mode',false),notificationsEnabled:storedBoolean('snalist-notifications-enabled',true),toastNotifications:storedBoolean('snalist-toast-notifications',true),keyboardShortcutsEnabled:storedBoolean('snalist-keyboard-shortcuts',true),confirmDestructiveActions:storedBoolean('snalist-confirm-destructive',true),siteConfig:null,
+    themeMode: initialThemeMode,systemReducedMotion:Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches),lowPowerMode:storedBoolean('snalist-low-power-mode',false),confirmDestructiveActions:storedBoolean('snalist-confirm-destructive',true),siteConfig:null,
     accentColor: storedAccent(),
     backgroundImage: storedBackgroundImage(),
     backgroundImageStatus: storedBackgroundImage() ? 'loading' : 'idle',
@@ -250,7 +260,7 @@ export const store = Vue.reactive({
             // Keep custom wallpapers visually consistent with the selected color mode.
             // Dark mode always gets a readable dark wash; light mode stays bright.
             '--snalist-wallpaper-tint': this.dark
-                ? `rgba(5, 7, 12, ${Math.max(0.5, this.backgroundOverlay / 100)})`
+                ? `rgba(5, 7, 12, ${this.backgroundOverlay / 100})`
                 : `rgba(248, 250, 255, ${Math.max(0.14, this.backgroundOverlay / 140)})`,
             '--snagd-header': palette.header,
             '--snagd-header-text': palette.foreground,
@@ -284,11 +294,8 @@ export const store = Vue.reactive({
         }
         return true;
     },
-    setLowPowerMode(value){this.lowPowerMode=Boolean(value);localStorage.setItem('snalist-low-power-mode',String(this.lowPowerMode));syncPreferenceClasses();},
-    setNotificationsEnabled(value){this.notificationsEnabled=Boolean(value);localStorage.setItem('snalist-notifications-enabled',String(this.notificationsEnabled));},
-    setToastNotifications(value){this.toastNotifications=Boolean(value);localStorage.setItem('snalist-toast-notifications',String(this.toastNotifications));},
-    setKeyboardShortcutsEnabled(value){this.keyboardShortcutsEnabled=Boolean(value);localStorage.setItem('snalist-keyboard-shortcuts',String(this.keyboardShortcutsEnabled));},
-    setConfirmDestructiveActions(value){this.confirmDestructiveActions=Boolean(value);localStorage.setItem('snalist-confirm-destructive',String(this.confirmDestructiveActions));},
+    setLowPowerMode(value){this.lowPowerMode=Boolean(value);persistPreference('snalist-low-power-mode',this.lowPowerMode);syncPreferenceClasses();},
+    setConfirmDestructiveActions(value){this.confirmDestructiveActions=Boolean(value);persistPreference('snalist-confirm-destructive',this.confirmDestructiveActions);},
     async hydrateBackgroundImage() {
         const legacyImage = this.backgroundImage;
         try {
@@ -382,62 +389,61 @@ export const store = Vue.reactive({
         const next = String(value || '').trim();
         if (!/^#[0-9a-f]{6}$/i.test(next)) return false;
         this.accentColor = next.toLowerCase();
-        localStorage.setItem('snalist-accent-color', this.accentColor);
+        persistPreference('snalist-accent-color', this.accentColor);
         return true;
     },
     setCompactMode(value) {
         this.compactMode = Boolean(value);
-        localStorage.setItem('snalist-compact-mode', JSON.stringify(this.compactMode));
+        persistPreference('snalist-compact-mode', this.compactMode);
         syncPreferenceClasses();
     },
     setReduceMotion(value) {
         this.reduceMotion = Boolean(value);
-        localStorage.setItem('snalist-reduce-motion', JSON.stringify(this.reduceMotion));
+        persistPreference('snalist-reduce-motion', this.reduceMotion);
         syncPreferenceClasses();
     },
     setFontScale(value) {
         const next = Number(value);
         if (![90, 100, 110].includes(next)) return false;
         this.fontScale = next;
-        localStorage.setItem('snalist-font-scale', String(next));
+        persistPreference('snalist-font-scale', next);
         syncPreferenceClasses();
         return true;
     },
     setWideLayout(value) {
         this.wideLayout = Boolean(value);
-        localStorage.setItem('snalist-wide-layout', JSON.stringify(this.wideLayout));
+        persistPreference('snalist-wide-layout', this.wideLayout);
         syncPreferenceClasses();
     },
     setStickyHeaders(value) {
         this.stickyHeaders = Boolean(value);
-        localStorage.setItem('snalist-sticky-headers', JSON.stringify(this.stickyHeaders));
+        persistPreference('snalist-sticky-headers', this.stickyHeaders);
         syncPreferenceClasses();
     },
     setHideAvatars(value) {
         this.hideAvatars = Boolean(value);
-        localStorage.setItem('snalist-hide-avatars', JSON.stringify(this.hideAvatars));
+        persistPreference('snalist-hide-avatars', this.hideAvatars);
         syncPreferenceClasses();
     },
     setSimplifiedVisuals(value) {
         this.simplifiedVisuals = Boolean(value);
-        localStorage.setItem('snalist-simplified-visuals', JSON.stringify(this.simplifiedVisuals));
+        persistPreference('snalist-simplified-visuals', this.simplifiedVisuals);
         syncPreferenceClasses();
     },
-    setCornerRoundness(value) { const n = Number(value); if (![4,8,14].includes(n)) return; this.cornerRoundness=n; localStorage.setItem('snalist-corner-roundness',String(n)); syncPreferenceClasses(); },
-    setHighContrast(value) { this.highContrast=Boolean(value); localStorage.setItem('snalist-high-contrast',String(this.highContrast)); syncPreferenceClasses(); },
-    setShowFlags(value) { this.showFlags=Boolean(value); localStorage.setItem('snalist-show-flags',String(this.showFlags)); syncPreferenceClasses(); },
-    setShowLeaderboardPoints(value) { this.showLeaderboardPoints=Boolean(value); localStorage.setItem('snalist-show-points',String(this.showLeaderboardPoints)); syncPreferenceClasses(); },
-    setAvatarSize(value) { if (!['small','normal','large'].includes(value)) return; this.avatarSize=value; localStorage.setItem('snalist-avatar-size',value); syncPreferenceClasses(); },
-    setNavDensity(value) { if (!['normal','compact'].includes(value)) return; this.navDensity=value; localStorage.setItem('snalist-nav-density',value); syncPreferenceClasses(); },
-    setDefaultListCategory(value) { if (!['all','main','legacy'].includes(value)) return; this.defaultListCategory=value; localStorage.setItem('snalist-default-list-category',value); },
-    setRememberListFilters(value) { this.rememberListFilters=Boolean(value); localStorage.setItem('snalist-remember-list-filters',String(this.rememberListFilters)); },
-    setShowRecordDates(value) { this.showRecordDates=Boolean(value); localStorage.setItem('snalist-show-record-dates',String(this.showRecordDates)); syncPreferenceClasses(); },
+    setCornerRoundness(value) { const n = Number(value); if (![4,8,14].includes(n)) return; this.cornerRoundness=n; persistPreference('snalist-corner-roundness',n); syncPreferenceClasses(); },
+    setHighContrast(value) { this.highContrast=Boolean(value); persistPreference('snalist-high-contrast',this.highContrast); syncPreferenceClasses(); },
+    setShowFlags(value) { this.showFlags=Boolean(value); persistPreference('snalist-show-flags',this.showFlags); syncPreferenceClasses(); },
+    setShowLeaderboardPoints(value) { this.showLeaderboardPoints=Boolean(value); persistPreference('snalist-show-points',this.showLeaderboardPoints); syncPreferenceClasses(); },
+    setAvatarSize(value) { if (!['small','normal','large'].includes(value)) return; this.avatarSize=value; persistPreference('snalist-avatar-size',value); syncPreferenceClasses(); },
+    setNavDensity(value) { if (!['normal','compact'].includes(value)) return; this.navDensity=value; persistPreference('snalist-nav-density',value); syncPreferenceClasses(); },
+    setDefaultListCategory(value) { if (!['all','main','legacy'].includes(value)) return; this.defaultListCategory=value; persistPreference('snalist-default-list-category',value); },
+    setRememberListFilters(value) { this.rememberListFilters=Boolean(value); persistPreference('snalist-remember-list-filters',this.rememberListFilters); },
+    setShowRecordDates(value) { this.showRecordDates=Boolean(value); persistPreference('snalist-show-record-dates',this.showRecordDates); syncPreferenceClasses(); },
     resetAppearance() {
         try { localStorage.removeItem('snalist-list-filters'); } catch {}
-        this.setThemeMode('light');
+        this.setThemeMode('dark');
         try { localStorage.removeItem('snalist-theme-preset'); } catch {}
         this.setAccentColor(DEFAULT_ACCENT);
-        this.clearBackgroundImage();
         this.setBackgroundOverlay(42);
         this.setUiOpacity(88);
         this.setCompactMode(false);
@@ -456,7 +462,8 @@ export const store = Vue.reactive({
         this.setDefaultListCategory('all');
         this.setRememberListFilters(true);
         this.setShowRecordDates(true);
-        this.setLowPowerMode(false);this.setNotificationsEnabled(true);this.setToastNotifications(true);this.setKeyboardShortcutsEnabled(true);this.setConfirmDestructiveActions(true);
+        this.setLowPowerMode(false);
+        this.setConfirmDestructiveActions(true);
     },
 });
 

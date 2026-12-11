@@ -1,5 +1,5 @@
 import { supabase } from '../supabase.js?v=supabase-singleton-20261205';
-import { store } from '../store.js?v=performance-settings-admin-20261210';
+import { store } from '../store.js?v=settings-functionality-audit-20261211';
 import { fetchList, fetchLeaderboard, fetchPlayerProfiles, LOCKED_PLACEMENT_KEYS, LOCKED_PLACEMENT_POSITIONS, isPlacementLockedPath } from '../content.js?v=pointercrate-points-20261205b';
 import { COUNTRIES, countryFlagUrl, countryName } from '../countries.js?v=country-ownership-display-fix-20261203';
 
@@ -613,6 +613,9 @@ export default {
         },
     },
     methods: {
+        confirmDestructiveAction(message) {
+            return !store.confirmDestructiveActions || window.confirm(message);
+        },
         countryFlagUrl, countryName,
         openQuickSearchLevel(level) {
             this.activeAdminTab = 'levels';
@@ -819,7 +822,7 @@ export default {
         },
         async resetLeaderboardName(player) {
             if (!player || player.hasAccount || !player.hasOverride || this.busy) return;
-            if (!window.confirm('Restore ' + player.username + ' to their original leaderboard name?')) return;
+            if (!this.confirmDestructiveAction('Restore ' + player.username + ' to their original leaderboard name?')) return;
             this.error = '';
             this.message = '';
             this.busy = true;
@@ -887,7 +890,7 @@ export default {
         },
         async removeDiscordStaff(member) {
             if (!member || this.busy) return;
-            if (!window.confirm('Revoke SNALIST access for Discord account ' + member.discord_user_id + '?')) return;
+            if (!this.confirmDestructiveAction('Revoke SNALIST access for Discord account ' + member.discord_user_id + '?')) return;
             this.error = ''; this.message = ''; this.busy = true;
             try {
                 const { error } = await supabase.from('snagd_discord_staff_allowlist').delete().eq('discord_user_id', member.discord_user_id);
@@ -960,7 +963,7 @@ export default {
         },
         async rejectPlayerSignup(signup) {
             if (!signup || this.busy || signup.status !== 'pending') return;
-            if (!window.confirm('Reject the player signup/link request from ' + (signup.discord_global_name || signup.discord_username || 'this Discord account') + '?')) return;
+            if (!this.confirmDestructiveAction('Reject the player signup/link request from ' + (signup.discord_global_name || signup.discord_username || 'this Discord account') + '?')) return;
             this.error = ''; this.message = ''; this.busy = true;
             try {
                 const { error } = await supabase.from('snagd_player_signups').update({
@@ -1260,7 +1263,7 @@ export default {
             if (!level || this.isPlacementLocked(level) || this.busy) return;
             const position = this.orderedLevels.findIndex(item => item.path === level.path);
             if (position < 0) return;
-            const confirmed = window.confirm(
+            const confirmed = this.confirmDestructiveAction(
                 'Lock "' + level.name + '" at its current placement (#' + (position + 1) + ')?\\n\\n'
                 + 'This level will stay in this exact position when the list is reordered. Unlocking requires a request to the list owner.'
             );
@@ -1305,7 +1308,7 @@ export default {
             const confirmation = 'Commit these ' + changedLevels.length + ' placement change(s) to the public list?\n\n'
                 + preview + remaining
                 + '\n\nThis will update the live list and send placement announcements.';
-            if (!window.confirm(confirmation)) return;
+            if (!this.confirmDestructiveAction(confirmation)) return;
 
             this.error = ''; this.message = ''; this.busy = true;
             try {
@@ -1743,7 +1746,7 @@ export default {
             } finally { this.busy = false; }
         },
         async deleteLevel(level) {
-            if (!window.confirm('Remove "' + level.name + '" from the public list? This also removes it from the submission dropdown.')) return;
+            if (!this.confirmDestructiveAction('Remove "' + level.name + '" from the public list? This also removes it from the submission dropdown.')) return;
             this.error = ''; this.message = ''; this.busy = true;
             try {
                 // Capture the level's current position before removing it from the list.
@@ -1791,7 +1794,7 @@ export default {
         async deleteRecord(record) {
             const level = this.orderedLevels.find(item => item.path === this.selectedRecordLevel);
             if (!level) return;
-            if (!window.confirm('Remove ' + record.user + '\'s ' + record.percent + '% record from ' + level.name + '?')) return;
+            if (!this.confirmDestructiveAction('Remove ' + record.user + '\'s ' + record.percent + '% record from ' + level.name + '?')) return;
             this.error = ''; this.message = ''; this.busy = true;
             try {
                 // Insert-only is intentional: the table's staff policy grants INSERT, not UPDATE.

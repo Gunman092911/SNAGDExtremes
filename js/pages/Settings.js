@@ -1,4 +1,4 @@
-import { store } from '../store.js?v=performance-settings-admin-20261210';
+import { store } from '../store.js?v=settings-functionality-audit-20261211';
 import { supabase } from '../supabase.js?v=supabase-singleton-20261205';
 import { fetchPlayerProfiles } from '../content.js?v=pointercrate-points-20261205';
 
@@ -107,7 +107,7 @@ export default {
             if (!this.user || this.busy) return;
             const name = String(this.usernameDraft || '').trim();
             if (!name || name.length > NAME_LIMIT) {
-                this.error = 'Your name must be between 1 and 32 letters or numbers.';
+                this.error = 'Your name must be between 1 and 32 characters.';
                 this.message = '';
                 return;
             }
@@ -130,8 +130,13 @@ export default {
                 const { error } = await supabase.from('snagd_user_profiles').upsert(payload, { onConflict: 'user_id' });
                 if (error) throw error;
                 this.profile = { ...current, ...payload };
-                await fetchPlayerProfiles(true);
-                this.message = 'Your name has been changed everywhere on SNALIST.';
+                try {
+                    await fetchPlayerProfiles(true);
+                    this.message = 'Your name has been changed everywhere on SNALIST.';
+                } catch (refreshError) {
+                    console.warn('The profile name was saved, but cached player names could not be refreshed:', refreshError);
+                    this.message = 'Your name was saved. Some cached names may update after a page refresh.';
+                }
             } catch (error) {
                 this.error = error.message || 'Could not save your username.';
             } finally {
@@ -256,10 +261,114 @@ export default {
 setLowPower(value){this.lowPowerDraft=Boolean(value);store.setLowPowerMode(value);},
         async refreshStorageEstimate(){this.storageBusy=true;try{let localBytes=0;for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i)||'';localBytes+=(key.length+(localStorage.getItem(key)||'').length)*2;}const estimate=navigator.storage?.estimate?await navigator.storage.estimate():null;this.storageEstimate={localBytes,usage:estimate?.usage??null,quota:estimate?.quota??null};}catch{this.storageEstimate={localBytes:null,usage:null,quota:null};}finally{this.storageBusy=false;}},
         formatBytes(value){const bytes=Number(value);if(!Number.isFinite(bytes)||bytes<0)return 'Unavailable';if(bytes<1024)return bytes+' B';const units=['KB','MB','GB','TB'];let amount=bytes/1024,index=0;while(amount>=1024&&index<units.length-1){amount/=1024;index++;}return amount.toFixed(1)+' '+units[index];},
-        exportSettings(){const keys=['dark','snalist-theme-mode','snalist-accent-color','snalist-background-overlay','snalist-ui-opacity','snalist-compact-mode','snalist-reduce-motion','snalist-low-power-mode','snalist-font-scale','snalist-wide-layout','snalist-sticky-headers','snalist-hide-avatars','snalist-simplified-visuals','snalist-corner-roundness','snalist-high-contrast','snalist-show-flags','snalist-show-points','snalist-avatar-size','snalist-nav-density','snalist-default-list-category','snalist-remember-list-filters','snalist-show-record-dates','snalist-notifications-enabled','snalist-toast-notifications','snalist-keyboard-shortcuts','snalist-confirm-destructive'];const values={};keys.forEach(key=>{const value=localStorage.getItem(key);if(value!==null)values[key]=value;});const url=URL.createObjectURL(new Blob([JSON.stringify({schema:'snalist-settings',version:1,exportedAt:new Date().toISOString(),settings:values},null,2)],{type:'application/json'}));const link=document.createElement('a');link.href=url;link.download='snalist-settings.json';link.click();URL.revokeObjectURL(url);this.message='Settings exported.';},
-        async importSettings(event){const file=event.target.files?.[0];if(!file)return;this.importBusy=true;this.error='';try{if(file.size>100000)throw new Error('Settings file is too large.');const parsed=JSON.parse(await file.text());if(parsed?.schema!=='snalist-settings'||parsed?.version!==1||!parsed.settings||typeof parsed.settings!=='object'||Array.isArray(parsed.settings))throw new Error('Unsupported SNALIST settings file.');const bools=new Set(['dark','snalist-compact-mode','snalist-reduce-motion','snalist-low-power-mode','snalist-wide-layout','snalist-sticky-headers','snalist-hide-avatars','snalist-simplified-visuals','snalist-high-contrast','snalist-show-flags','snalist-show-points','snalist-remember-list-filters','snalist-show-record-dates','snalist-notifications-enabled','snalist-toast-notifications','snalist-keyboard-shortcuts','snalist-confirm-destructive']);const allowed=new Set(['dark','snalist-theme-mode','snalist-accent-color','snalist-background-overlay','snalist-ui-opacity','snalist-compact-mode','snalist-reduce-motion','snalist-low-power-mode','snalist-font-scale','snalist-wide-layout','snalist-sticky-headers','snalist-hide-avatars','snalist-simplified-visuals','snalist-corner-roundness','snalist-high-contrast','snalist-show-flags','snalist-show-points','snalist-avatar-size','snalist-nav-density','snalist-default-list-category','snalist-remember-list-filters','snalist-show-record-dates','snalist-notifications-enabled','snalist-toast-notifications','snalist-keyboard-shortcuts','snalist-confirm-destructive']);for(const [key,value] of Object.entries(parsed.settings)){if(!allowed.has(key)||typeof value!=='string'||value.length>100)continue;if(bools.has(key)&&!['true','false'].includes(value))continue;if(key==='snalist-theme-mode'&&!['light','dark','system'].includes(value))continue;if(key==='snalist-accent-color'&&!/^#[0-9a-f]{6}$/i.test(value))continue;if(key==='snalist-background-overlay'&&(!Number.isFinite(Number(value))||Number(value)<0||Number(value)>75))continue;if(key==='snalist-ui-opacity'&&(!Number.isFinite(Number(value))||Number(value)<.1||Number(value)>100))continue;if(key==='snalist-font-scale'&&!['90','100','110'].includes(value))continue;if(key==='snalist-corner-roundness'&&!['4','8','14'].includes(value))continue;if(key==='snalist-avatar-size'&&!['small','normal','large'].includes(value))continue;if(key==='snalist-nav-density'&&!['normal','compact'].includes(value))continue;if(key==='snalist-default-list-category'&&!['all','main','legacy'].includes(value))continue;localStorage.setItem(key,value);}window.location.reload();}catch(error){this.error=error.message||'Could not import settings.';}finally{this.importBusy=false;event.target.value='';}},
-        clearSavedFilters(){localStorage.removeItem('snalist-list-filters');this.message='Saved filters cleared. Account data and records were not changed.';this.refreshStorageEstimate();},
-        clearLocalDrafts(){for(const key of Object.keys(localStorage))if(/admin-draft|submission-draft|snalist-draft/i.test(key))localStorage.removeItem(key);this.message='Local drafts cleared. Account data and submitted records were not changed.';this.refreshStorageEstimate();},
+        exportSettings() {
+            this.error = '';
+            try {
+                const keys = [
+                    'snalist-accent-color', 'snalist-background-overlay', 'snalist-ui-opacity',
+                    'snalist-compact-mode', 'snalist-reduce-motion', 'snalist-low-power-mode',
+                    'snalist-font-scale', 'snalist-wide-layout', 'snalist-sticky-headers',
+                    'snalist-hide-avatars', 'snalist-simplified-visuals', 'snalist-corner-roundness',
+                    'snalist-high-contrast', 'snalist-show-flags', 'snalist-show-points',
+                    'snalist-avatar-size', 'snalist-nav-density', 'snalist-default-list-category',
+                    'snalist-remember-list-filters', 'snalist-show-record-dates',
+                    'snalist-confirm-destructive',
+                ];
+                const values = {};
+                for (const key of keys) {
+                    const value = localStorage.getItem(key);
+                    if (value !== null) values[key] = value;
+                }
+                const file = new Blob([JSON.stringify({
+                    schema: 'snalist-settings',
+                    version: 1,
+                    exportedAt: new Date().toISOString(),
+                    settings: values,
+                }, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(file);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = 'snalist-settings.json';
+                link.hidden = true;
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+                this.message = 'Settings exported.';
+            } catch (error) {
+                this.error = error.message || 'Could not export settings.';
+            }
+        },
+        async importSettings(event) {
+            const file = event?.target?.files?.[0];
+            if (!file) return;
+            this.importBusy = true;
+            this.error = '';
+            this.message = '';
+            try {
+                if (file.size > 100000) throw new Error('Settings file is too large.');
+                const parsed = JSON.parse(await file.text());
+                if (parsed?.schema !== 'snalist-settings' || parsed?.version !== 1 ||
+                    !parsed.settings || typeof parsed.settings !== 'object' || Array.isArray(parsed.settings)) {
+                    throw new Error('Unsupported SNALIST settings file.');
+                }
+
+                const bools = new Set([
+                    'snalist-compact-mode', 'snalist-reduce-motion', 'snalist-low-power-mode',
+                    'snalist-wide-layout', 'snalist-sticky-headers', 'snalist-hide-avatars',
+                    'snalist-simplified-visuals', 'snalist-high-contrast', 'snalist-show-flags',
+                    'snalist-show-points', 'snalist-remember-list-filters', 'snalist-show-record-dates',
+                    'snalist-confirm-destructive',
+                ]);
+                const allowed = new Set([
+                    'snalist-accent-color', 'snalist-background-overlay', 'snalist-ui-opacity',
+                    'snalist-compact-mode', 'snalist-reduce-motion', 'snalist-low-power-mode',
+                    'snalist-font-scale', 'snalist-wide-layout', 'snalist-sticky-headers',
+                    'snalist-hide-avatars', 'snalist-simplified-visuals', 'snalist-corner-roundness',
+                    'snalist-high-contrast', 'snalist-show-flags', 'snalist-show-points',
+                    'snalist-avatar-size', 'snalist-nav-density', 'snalist-default-list-category',
+                    'snalist-remember-list-filters', 'snalist-show-record-dates',
+                    'snalist-confirm-destructive',
+                ]);
+                const updates = [];
+                for (const [key, value] of Object.entries(parsed.settings)) {
+                    if (!allowed.has(key) || typeof value !== 'string' || value.length > 100) continue;
+                    if (bools.has(key) && !['true', 'false'].includes(value)) continue;
+                    if (key === 'snalist-accent-color' && !/^#[0-9a-f]{6}$/i.test(value)) continue;
+                    if (key === 'snalist-background-overlay' && (!Number.isFinite(Number(value)) || Number(value) < 0 || Number(value) > 75)) continue;
+                    if (key === 'snalist-ui-opacity' && (!Number.isFinite(Number(value)) || Number(value) < 0.1 || Number(value) > 100)) continue;
+                    if (key === 'snalist-font-scale' && !['90', '100', '110'].includes(value)) continue;
+                    if (key === 'snalist-corner-roundness' && !['4', '8', '14'].includes(value)) continue;
+                    if (key === 'snalist-avatar-size' && !['small', 'normal', 'large'].includes(value)) continue;
+                    if (key === 'snalist-nav-density' && !['normal', 'compact'].includes(value)) continue;
+                    if (key === 'snalist-default-list-category' && !['all', 'main', 'legacy'].includes(value)) continue;
+                    updates.push([key, value]);
+                }
+
+                const previous = new Map(updates.map(([key]) => [key, localStorage.getItem(key)]));
+                try {
+                    for (const [key, value] of updates) localStorage.setItem(key, value);
+                } catch (writeError) {
+                    for (const [key, value] of previous) {
+                        try {
+                            if (value === null) localStorage.removeItem(key);
+                            else localStorage.setItem(key, value);
+                        } catch {}
+                    }
+                    throw writeError;
+                }
+                // Dark appearance is fixed on SNALIST; legacy theme keys in older backups are ignored.
+                this.message = 'Settings imported. Reloading…';
+                window.location.reload();
+            } catch (error) {
+                this.error = error.message || 'Could not import settings.';
+            } finally {
+                this.importBusy = false;
+                if (event?.target) event.target.value = '';
+            }
+        },
+        clearSavedFilters(){try{localStorage.removeItem('snalist-list-filters');this.message='Saved filters cleared. Account data and records were not changed.';}catch(error){this.error=error.message||'Could not clear saved filters.';}this.refreshStorageEstimate();},
+        clearLocalDrafts(){try{for(const key of Object.keys(localStorage))if(/admin-draft|submission-draft|snalist-draft/i.test(key))localStorage.removeItem(key);this.message='Local drafts cleared. Account data and submitted records were not changed.';}catch(error){this.error=error.message||'Could not clear local drafts.';}this.refreshStorageEstimate();},
         setCompact(value) {
             this.compactDraft = Boolean(value);
             store.setCompactMode(this.compactDraft);
@@ -388,7 +497,7 @@ setLowPower(value){this.lowPowerDraft=Boolean(value);store.setLowPowerMode(value
                             <label>Or paste an image link
                                 <input v-model.trim="backgroundUrlDraft" type="url" placeholder="https://example.com/background.jpg" @keyup.enter="applyBackgroundUrl">
                             </label>
-                            <button type="button" class="qol-button" @click="applyBackgroundUrl" :disabled="!backgroundUrlDraft.trim()">Use image link</button>
+                            <button type="button" class="qol-button" @click="applyBackgroundUrl" :disabled="!backgroundUrlDraft.trim() || backgroundBusy">{{ backgroundBusy ? 'Preparing…' : 'Use image link' }}</button>
                         </div>
                         <p v-if="backgroundError" class="qol-error" role="alert">{{ backgroundError }}</p>
                         <div v-if="store.backgroundImage" class="snalist-background-current">
@@ -401,7 +510,7 @@ setLowPower(value){this.lowPowerDraft=Boolean(value);store.setLowPowerMode(value
                                 <span v-else>Loading background image…</span>
                             </div>
                             <p v-if="store.backgroundImageStatus === 'error'" class="qol-error" role="alert">The saved image could not be displayed. Try uploading it again or use a direct HTTPS image link.</p>
-                            <button type="button" class="qol-button qol-button-subtle" @click="clearBackgroundImage">Remove background image</button>
+                            <button type="button" class="qol-button qol-button-subtle" @click="clearBackgroundImage" :disabled="backgroundBusy">Remove background image</button>
                         </div>
                         <div class="snalist-background-overlay">
                             <label for="snalist-background-overlay">Background shading</label>
@@ -492,7 +601,14 @@ setLowPower(value){this.lowPowerDraft=Boolean(value);store.setLowPowerMode(value
                     <label class="snalist-settings-toggle"><span><strong>Remember my filters</strong><small>Keep your search and filter choices next time you visit.</small></span><input type="checkbox" :checked="rememberFiltersDraft" @change="setRememberFilters($event.target.checked)"><i aria-hidden="true"></i></label>
                 </details>
                 <details class="snalist-settings-group snalist-settings-card snalist-settings-data-tools"><summary class="snalist-settings-card-heading"><div><span class="qol-eyebrow">DATA & PRIVACY</span><h2>Data & backups</h2><p>Inspect browser storage and manage local preferences without touching account data.</p></div></summary><div class="snalist-settings-storage-grid"><div><small>Local settings and filters</small><strong>{{ storageEstimate ? formatBytes(storageEstimate.localBytes) : 'Checking…' }}</strong></div><div><small>Browser site storage</small><strong>{{ storageEstimate && storageEstimate.usage !== null ? formatBytes(storageEstimate.usage) : 'Not available' }}</strong></div><div><small>Available quota</small><strong>{{ storageEstimate && storageEstimate.quota ? formatBytes(storageEstimate.quota) : 'Not reported' }}</strong></div></div><div class="snalist-settings-data-actions"><button type="button" class="qol-button qol-button-subtle" @click="refreshStorageEstimate" :disabled="storageBusy">Refresh estimate</button><button type="button" class="qol-button qol-button-subtle" @click="clearSavedFilters">Clear saved filters</button><button type="button" class="qol-button qol-button-subtle" @click="clearLocalDrafts">Clear local drafts</button></div><div class="snalist-settings-data-actions"><button type="button" class="qol-button" @click="exportSettings">Export settings JSON</button><label class="qol-button qol-button-subtle snalist-settings-import-label">Import settings JSON<input type="file" accept="application/json,.json" @change="importSettings" :disabled="importBusy" hidden></label></div><p class="qol-muted">Backups exclude passwords, sessions, profile data, records, and wallpaper image data.</p>
-<div class="snalist-settings-bottom-actions"><span>These choices are saved on this device. Resetting settings keeps your wallpaper.</span><button type="button" class="qol-button qol-button-subtle" @click="resetAppearance">Reset settings</button></div></details><details class="snalist-settings-group snalist-settings-card"><summary class="snalist-settings-card-heading"><div><span class="qol-eyebrow">BEHAVIOR</span><h2>Notifications & behavior</h2></div></summary><label class="snalist-settings-toggle"><span><strong>Notifications</strong></span><input type="checkbox" :checked="store.notificationsEnabled" @change="store.setNotificationsEnabled($event.target.checked)"><i></i></label><label class="snalist-settings-toggle"><span><strong>Toast messages</strong></span><input type="checkbox" :checked="store.toastNotifications" @change="store.setToastNotifications($event.target.checked)"><i></i></label><label class="snalist-settings-toggle"><span><strong>Keyboard shortcuts</strong></span><input type="checkbox" :checked="store.keyboardShortcutsEnabled" @change="store.setKeyboardShortcutsEnabled($event.target.checked)"><i></i></label><label class="snalist-settings-toggle"><span><strong>Confirm destructive actions</strong></span><input type="checkbox" :checked="store.confirmDestructiveActions" @change="store.setConfirmDestructiveActions($event.target.checked)"><i></i></label><p class="qol-muted">SNALIST does not currently register global shortcut combinations.</p></details>
+<div class="snalist-settings-bottom-actions"><span>These choices are saved on this device. Resetting settings keeps your wallpaper.</span><button type="button" class="qol-button qol-button-subtle" @click="resetAppearance">Reset settings</button></div></details><details class="snalist-settings-group snalist-settings-card">
+                    <summary class="snalist-settings-card-heading"><div><span class="qol-eyebrow">BEHAVIOR</span><h2>Action confirmations</h2><p>Choose whether SNALIST asks before a staff action changes or removes saved data.</p></div></summary>
+                    <label class="snalist-settings-toggle">
+                        <span><strong>Confirm destructive actions</strong><small>Show a confirmation before removing records or levels, changing placements, or changing staff access.</small></span>
+                        <input type="checkbox" :checked="store.confirmDestructiveActions" @change="store.setConfirmDestructiveActions($event.target.checked)">
+                        <i aria-hidden="true"></i>
+                    </label>
+                </details>
             </section>
         </main>
     `,

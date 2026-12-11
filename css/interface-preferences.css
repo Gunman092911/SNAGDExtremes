@@ -299,8 +299,7 @@ body.snalist-sticky-headers #app main.submission-page table thead th {
 body.snalist-hide-avatars #app main .snagd-player-identity-avatar,
 body.snalist-hide-avatars #app main .player-avatar,
 body.snalist-hide-avatars #app main .welcome-profile-avatar,
-body.snalist-hide-avatars #app main .list-profile-avatar,
-body.snalist-hide-avatars #app main .leaderboard-player-identity-cell > img {
+body.snalist-hide-avatars #app main .list-profile-avatar {
     display: none !important;
 }
 
@@ -377,4 +376,20 @@ body.snalist-high-contrast #app main {
     --snagd-border: color-mix(in srgb, var(--color-on-background) 34%, transparent) !important;
     --snagd-control-border: color-mix(in srgb, var(--color-on-background) 48%, transparent) !important;
     --snagd-muted: color-mix(in srgb, var(--color-on-background) 82%, transparent) !important;
+}
+
+
+/* Low-Power mode removes expensive decoration and motion without changing layout. */
+html.snalist-low-power #app *,
+html.snalist-low-power #app *::before,
+html.snalist-low-power #app *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
 }
