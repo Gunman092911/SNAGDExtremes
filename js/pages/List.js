@@ -2,7 +2,7 @@ import { store } from "../store.js?v=ui-opacity-all-surfaces-20261211";
 import { supabase } from "../supabase.js?v=supabase-singleton-20261205";
 import { embed, getMedalEmbedUrl } from "../util.js?v=medal-clips-20261206";
 import { score } from "../score.js";
-import { fetchEditors, fetchList } from "../content.js?v=staff-creator-override-fix-20261211";
+import { fetchEditors, fetchList, normalizeLevelPath } from "../content.js?v=staff-creator-override-fix-20261211";
 import { countryFlagUrl, countryName } from "../countries.js?v=country-ownership-display-fix-20261203";
 
 import Spinner from "../components/Spinner.js";
@@ -414,8 +414,8 @@ export default {
         recordSearch: '',
         recordFilter: 'all',
         recentChanges: [],
-        favorites: readStoredArray('snagd-favorites'),
-        recentlyViewed: readStoredArray('snagd-recent-levels'),
+        favorites: readStoredArray('snagd-favorites').map(normalizeLevelPath),
+        recentlyViewed: readStoredArray('snagd-recent-levels').map(normalizeLevelPath),
         recordSortKey: 'percent',
         recordSortDirection: 'desc',
         copyFeedback: '',
@@ -444,8 +444,10 @@ export default {
         visibleList(items) {
             if (items.length && !items.some(item => item.index === this.selected)) this.setSelected(items[0].index);
         },
-        '$route.params.levelKey'(path) {
-            if (!path || !this.list.length) return;
+        '$route.params.levelKey'(rawPath) {
+            if (!rawPath || !this.list.length) return;
+            const path = normalizeLevelPath(rawPath);
+            if (path !== rawPath) this.$router.replace({ name: 'level', params: { levelKey: path } }).catch(() => {});
             const index = this.list.findIndex(([level]) => level?.path === path);
             if (index >= 0 && index !== this.selected) this.setSelected(index, false);
         },
@@ -517,7 +519,11 @@ export default {
         // Hide loading spinner after the list data is ready.
         this.list = await fetchList();
         this.editors = await fetchEditors();
-        const routeLevelKey = this.$route?.params?.levelKey;
+        const rawRouteLevelKey = this.$route?.params?.levelKey;
+        const routeLevelKey = normalizeLevelPath(rawRouteLevelKey);
+        if (rawRouteLevelKey && routeLevelKey !== rawRouteLevelKey) {
+            this.$router.replace({ name: 'level', params: { levelKey: routeLevelKey } }).catch(() => {});
+        }
         if (routeLevelKey && this.list) {
             const routeIndex = this.list.findIndex(([level]) => level?.path === routeLevelKey);
             if (routeIndex >= 0) this.selected = routeIndex;

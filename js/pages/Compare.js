@@ -1,4 +1,4 @@
-import { fetchList } from '../content.js?v=pointercrate-points-20261205';
+import { fetchList, normalizeLevelPath } from '../content.js?v=pointercrate-points-20261205';
 
 export default {
     data: () => ({ list: [], firstKey: '', secondKey: '', loading: true, error: '', copied: false }),
@@ -55,8 +55,8 @@ export default {
                 const idlRank=idlByName.get(normalize(level.name)) ?? null;
                 return [{...level,aredlRank,idlRank,idlTier:idlRank===null?null:idlRank<=75?'Main':idlRank<=150?'Extended':'Legacy'},error];
             });
-            this.firstKey=this.$route.query.first || this.list[0]?.[0]?.path || '';
-            this.secondKey=this.$route.query.second || this.list[1]?.[0]?.path || this.firstKey;
+            this.firstKey=normalizeLevelPath(this.$route.query.first) || this.list[0]?.[0]?.path || '';
+            this.secondKey=normalizeLevelPath(this.$route.query.second) || this.list[1]?.[0]?.path || this.firstKey;
         } catch(error) { this.error=error.message || 'Could not load comparison data.'; }
         finally { this.loading=false; }
     },

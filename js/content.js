@@ -2,6 +2,28 @@ import { supabase } from './supabase.js?v=supabase-singleton-20261205';
 
 import { round, score } from './score.js?v=pointercrate-points-20261205';
 
+// Backward-compatible aliases for the former placeholder level IDs.
+export const LEGACY_LEVEL_PATHS = Object.freeze({
+    "SAMPLELEVEL2": "sonicwave",
+    "SAMPLELEVEL5": "xo",
+    "SAMPLELEVEL6": "chromatichaze",
+    "SAMPLELEVEL7": "sakupenhell",
+    "SAMPLELEVEL8": "cataclysm",
+    "SAMPLELEVEL9": "theendishere",
+    "SAMPLELEVEL10": "supersonic",
+    "SAMPLELEVEL11": "denouement",
+    "SAMPLELEVEL12": "ninecircles",
+    "SAMPLELEVEL13": "jawbreaker",
+    "SAMPLELEVEL14": "goldtemple",
+    "SAMPLELEVEL15": "bloodlust",
+    "SAMPLELEVEL16": "unknown",
+    "SAMPLELEVEL988": "bloodbath"
+});
+export function normalizeLevelPath(path) {
+    if (!path) return path;
+    return LEGACY_LEVEL_PATHS[String(path)] || path;
+}
+
 // Placement locks are controlled in source, not from the staff dashboard.
 // To unlock a level, its owner must explicitly request the change in ChatGPT.
 export const LOCKED_PLACEMENT_KEYS = new Set();
