@@ -97,3 +97,152 @@
 #app .page-leaderboard .leaderboard-trophy.bronze {
     filter: sepia(1) saturate(2.5) hue-rotate(330deg) brightness(.8) !important;
 }
+
+
+/* List control alignment: center search text and normalize control metrics. */
+#app .page-list .list-container > .list-tools > .level-search,
+#app .page-list .qol-record-toolbar .qol-record-search {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    border-color: #000 !important;
+}
+
+#app .page-list .list-container > .list-tools > .level-search {
+    min-height: 3.1rem;
+    padding-block: 0;
+}
+
+#app .page-list .level-search input,
+#app .page-list .qol-record-search input {
+    box-sizing: border-box;
+    display: block;
+    align-self: stretch;
+    height: auto;
+    min-height: 0;
+    min-width: 0;
+    margin: 0;
+    padding-block: 0;
+    border: 0 !important;
+    border-radius: 0;
+    outline: none !important;
+    box-shadow: none !important;
+    font-family: inherit;
+    font-size: .84rem;
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
+    vertical-align: middle;
+    appearance: none;
+    -webkit-appearance: none;
+}
+
+#app .page-list .level-search input {
+    flex: 1 1 auto;
+    width: 100%;
+    padding-inline: .25rem;
+}
+
+#app .page-list .qol-record-search input {
+    flex: 1 1 auto;
+    width: 100%;
+    padding-inline: .2rem;
+    font-size: .8rem;
+}
+
+#app .page-list .level-search input::placeholder,
+#app .page-list .qol-record-search input::placeholder {
+    text-align: center;
+    opacity: .9;
+}
+
+/* Center selected values in list filters and the record-type selector. */
+#app .page-list .list-advanced-filters select,
+#app .page-list .qol-record-toolbar select,
+#app .page-list .filter-row select,
+#app .page-list .jump-row input {
+    box-sizing: border-box;
+    line-height: 1.25;
+    text-align: center;
+    text-align-last: center;
+}
+
+#app .page-list .list-tools-actions > * {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    line-height: 1.2;
+}
+
+/* Keep the Recent Activity label centered and leave its chevron at the edge. */
+#app .page-list .list-recent-activity > summary {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.4rem;
+    padding-inline: 2rem;
+    text-align: center;
+    line-height: 1.2;
+}
+#app .page-list .list-recent-activity > summary::after {
+    position: absolute;
+    right: .8rem;
+    margin-left: 0;
+}
+
+/* Remove redundant nested outlines from list surfaces and their controls.
+   The actual borders stay in place; focus is restored below. */
+#app .page-list :is(
+    .list-container,
+    .level-container,
+    .meta-container,
+    .list-tools,
+    .level-search,
+    .list .level > button:first-child,
+    .list-recent-activity,
+    .list-tools-actions > *,
+    .list-advanced-filters select,
+    .qol-record-search,
+    .qol-record-toolbar select,
+    .jump-row input,
+    button,
+    a,
+    input,
+    select,
+    textarea,
+    summary,
+    [role="button"]
+) {
+    outline: none !important;
+}
+
+#app .page-list .level-search:focus-within,
+#app .page-list .qol-record-search:focus-within {
+    outline: 2px solid #000 !important;
+    outline-offset: 2px !important;
+    border-color: #000 !important;
+}
+
+#app .page-list :is(button, a, input, select, textarea, summary, [role="button"]):focus-visible {
+    outline: 2px solid #000 !important;
+    outline-offset: 2px !important;
+}
+
+/* Search inputs use the wrapper's focus outline, not an overlapping inner ring. */
+#app .page-list .level-search input:focus-visible,
+#app .page-list .qol-record-search input:focus-visible {
+    outline: none !important;
+}
+
+@media (max-width: 560px) {
+    #app .page-list .level-search input {
+        font-size: .76rem;
+        padding-inline: .1rem;
+    }
+    #app .page-list .qol-record-search input {
+        font-size: .76rem;
+    }
+}
