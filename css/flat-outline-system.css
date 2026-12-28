@@ -1,0 +1,95 @@
+/* SNALIST flat-outline system.
+   Remove every decorative shadow and use crisp black borders instead. */
+:root {
+    --snagd-shadow: none !important;
+    --snalist-shadow-soft: none !important;
+    --snalist-shadow-medium: none !important;
+    --snalist-shadow-raised: none !important;
+    --snalist-level-row-shadow: none !important;
+}
+
+#app,
+#app *,
+#app *::before,
+#app *::after {
+    box-shadow: none !important;
+    text-shadow: none !important;
+}
+
+/* Black outlines replace the raised treatment on the main page surfaces. */
+#app > header,
+#app .page-list .list-container,
+#app .page-list .level-container,
+#app .page-list .meta-container,
+#app .page-leaderboard .board-container,
+#app .page-leaderboard .player-container,
+#app main.qol-page > .qol-shell,
+#app .submission-panel,
+#app .submission-card,
+#app .page-list .list .level > button:first-child,
+#app .page-list .list-tools,
+#app .page-list .level-container .level .stats li,
+#app .page-list .level-statistics > div,
+#app .page-list .meta > .og,
+#app .page-list .meta > .sidebar-welcome,
+#app .page-list .meta > .editors-heading,
+#app .page-list .meta > .editors,
+#app .page-list .meta > .errors,
+#app .page-list .placement-history,
+#app .snalist-settings-card,
+#app .admin-statistics-panel,
+#app .page-leaderboard .board .user button,
+#app .page-leaderboard .player .table tr,
+#app .page-roulette .levels .level,
+#app .page-roulette .sidebar > *,
+#app .submission-request-panel,
+#app .submission-existing-player,
+#app .submission-level-browser,
+#app .record-sort-card,
+#app .admin-stat-card,
+#app .admin-level-card,
+#app .admin-quick-panel,
+#app .admin-player-signup-card,
+#app .admin-toolbar,
+#app .settings-segment,
+#app .account-image-card,
+#app .account-profile-overview,
+#app .account-details-section,
+#app .qol-stat-card,
+#app .qol-account-card,
+#app .qol-profile-hero,
+#app .qol-table-wrap,
+#app .qol-response-form,
+#app .qol-stat-grid article,
+#app .header-profile-dropdown,
+#app .nav__more[open] .nav__more-menu,
+#app .snagd-avatar-dialog[open] .snagd-avatar-dialog-card,
+#app .side-discord-cta,
+#app .theme-switch {
+    border-color: #000 !important;
+}
+
+/* Interactive controls receive the same thin black edge. */
+#app :is(button, .btn, [role="button"], input, select, textarea, .nav__tab,
+    .account-file-button, .account-public-profile-link) {
+    border-color: #000 !important;
+}
+
+/* Keep keyboard focus obvious, but make the indicator an outline, not a glow. */
+#app :is(button, a, input, select, textarea, summary, [role="button"]):focus-visible {
+    outline: 2px solid #000 !important;
+    outline-offset: 2px !important;
+    box-shadow: none !important;
+}
+
+/* Remove only trophy drop-shadow filters while keeping their medal tones. */
+#app .page-leaderboard .leaderboard-trophy {
+    filter: none !important;
+    -webkit-text-stroke: .65px #000;
+}
+#app .page-leaderboard .leaderboard-trophy.silver {
+    filter: grayscale(1) brightness(.9) !important;
+}
+#app .page-leaderboard .leaderboard-trophy.bronze {
+    filter: sepia(1) saturate(2.5) hue-rotate(330deg) brightness(.8) !important;
+}
