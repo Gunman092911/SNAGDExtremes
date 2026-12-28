@@ -342,7 +342,27 @@ export default {
                         <div class="submission-form">
                             <label>Level Name<input v-model.trim="levelRequest.name" required maxlength="100"></label>
                             <label>Geometry Dash Level ID<input v-model.trim="levelRequest.id" type="number" min="1" required></label>
-                            <label>Verifier Username<input v-model.trim="levelRequest.verifier" required maxlength="50"></label>
+                            <section class="submission-existing-player submission-request-verifier">
+                                <div class="submission-existing-player-heading">
+                                    <div><strong>Choose an existing verifier</strong><small>Select the person who verified this level from the SNAGD leaderboard. You can also enter a different username below.</small></div>
+                                    <span>{{ existingPlayers.length }} players</span>
+                                </div>
+                                <label class="submission-existing-player-select">
+                                    <select v-model="selectedRequestVerifier" @change="chooseRequestVerifier" aria-label="Choose an existing leaderboard verifier">
+                                        <option value="">Select an existing verifier...</option>
+                                        <option v-for="player in existingPlayers" :key="player.key" :value="player.username">#{{ player.rank }} · {{ player.displayName }} · {{ player.points.toLocaleString(undefined, { maximumFractionDigits: 3 }) }} pts</option>
+                                    </select>
+                                </label>
+                                <div v-if="selectedRequestVerifierInfo" class="submission-existing-player-preview">
+                                    <PlayerIdentity :username="selectedRequestVerifierInfo.username" :display-name="selectedRequestVerifierInfo.displayName" :avatar-url="selectedRequestVerifierInfo.avatarUrl" :avatar-decoration-url="selectedRequestVerifierInfo.avatarDecorationUrl" size="medium" />
+                                    <span>#{{ selectedRequestVerifierInfo.rank }} · {{ selectedRequestVerifierInfo.points.toLocaleString(undefined, { maximumFractionDigits: 3 }) }} pts</span>
+                                </div>
+                                <div class="submission-existing-player-footer">
+                                    <small>Selecting a player fills the verifier username below.</small>
+                                    <button type="button" @click="loadLevels" :disabled="levelsLoading">{{ levelsLoading ? 'Updating...' : 'Refresh players' }}</button>
+                                </div>
+                            </section>
+                            <label>Verifier Username<input v-model.trim="levelRequest.verifier" @input="selectedRequestVerifier = ''" required maxlength="50" placeholder="Enter a username or select one above"></label>
                             <label>Verification Video URL<input v-model.trim="levelRequest.verification" type="url" required></label>
                             <label>AREDL Rank (optional)<input v-model.number="levelRequest.aredlRank" type="number" min="1"></label>
                             <button class="btn" type="button" @click="requestLevel" :disabled="requestSending">{{ requestSending ? 'Sending...' : 'Send Level Request' }}</button>
@@ -364,6 +384,7 @@ export default {
         sending: false,
         showLevelRequest: false,
         requestSending: false,
+        selectedRequestVerifier: '',
         levelRequest: { name: '', id: '', verifier: '', verification: '', aredlRank: null },
         error: '',
         success: '',
@@ -391,6 +412,9 @@ export default {
         },
         selectedExistingPlayerInfo() {
             return this.existingPlayers.find(player => player.username === this.selectedExistingPlayer) || null;
+        },
+        selectedRequestVerifierInfo() {
+            return this.existingPlayers.find(player => player.username === this.selectedRequestVerifier) || null;
         },
         availableLevelCount() {
             return this.levels.filter(level => level.available).length;
@@ -576,6 +600,13 @@ export default {
             this.error = '';
             this.success = '';
         },
+        chooseRequestVerifier() {
+            const player = this.existingPlayers.find(item => item.username === this.selectedRequestVerifier);
+            if (!player) return;
+            this.levelRequest.verifier = player.username;
+            this.error = '';
+            this.success = '';
+        },
         async requestLevel() {
             this.error = ''; this.success = '';
             const id = Number(this.levelRequest.id);
@@ -596,6 +627,7 @@ export default {
                 if (error) throw error;
                 this.success = 'Level request sent! Staff will review it.';
                 this.levelRequest = { name: '', id: '', verifier: '', verification: '', aredlRank: null };
+                this.selectedRequestVerifier = '';
                 this.showLevelRequest = false;
             } catch (error) {
                 this.error = error.message || 'Could not send the level request.';
