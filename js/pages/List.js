@@ -6,7 +6,7 @@ import { fetchEditors, fetchList, normalizeLevelPath } from "../content.js?v=sta
 import { countryFlagUrl, countryName } from "../countries.js?v=country-ownership-display-fix-20261203";
 
 import Spinner from "../components/Spinner.js";
-import LevelAuthors from "../components/List/LevelAuthors.js?v=global-player-identities-20261204";
+import LevelAuthors from "../components/List/LevelAuthors.js?v=hide-initial-avatars-20261228";
 
 const readStoredFilters = () => { if (!store.rememberListFilters) return {}; try { const v = JSON.parse(localStorage.getItem('snalist-list-filters') || '{}'); return v && typeof v === 'object' ? v : {}; } catch { return {}; } };
 const readStoredArray = key => {

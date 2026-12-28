@@ -1,7 +1,7 @@
 import { store } from './store.js?v=ui-opacity-all-surfaces-20261211';
-import routes from './routes.js?v=request-verifier-picker-20261228';
+import routes from './routes.js?v=hide-initial-avatars-20261228';
 import { supabase, authRecoveryReady } from './supabase.js?v=supabase-singleton-20261205';
-import PlayerIdentity from './components/PlayerIdentity.js?v=discord-dialog-avatar-20261205';
+import PlayerIdentity from './components/PlayerIdentity.js?v=hide-initial-avatars-20261228';
 
 // Finish exchanging an OAuth or password-recovery code before the app checks auth state.
 await authRecoveryReady;

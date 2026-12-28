@@ -22,27 +22,27 @@ export default {
         <div class="level-authors">
             <template v-if="selfVerified">
                 <div class="type-title-sm">Creator & Verifier</div>
-                <p class="type-body"><PlayerIdentity :username="author" :profile="getProfile(author)" size="small" /></p>
+                <p class="type-body"><PlayerIdentity :username="author" :profile="getProfile(author)" size="small" :show-fallback-avatar="false" /></p>
             </template>
             <template v-else-if="creatorEntries.length === 0">
                 <div class="type-title-sm">Creator</div>
-                <p class="type-body"><PlayerIdentity :username="author" :profile="getProfile(author)" size="small" /></p>
+                <p class="type-body"><PlayerIdentity :username="author" :profile="getProfile(author)" size="small" :show-fallback-avatar="false" /></p>
                 <div class="type-title-sm">Verifier</div>
-                <p class="type-body"><PlayerIdentity :username="verifier" :profile="getProfile(verifier)" size="small" /></p>
+                <p class="type-body"><PlayerIdentity :username="verifier" :profile="getProfile(verifier)" size="small" :show-fallback-avatar="false" /></p>
             </template>
             <template v-else>
                 <div class="type-title-sm">Creators</div>
                 <p class="type-body level-author-identities">
                     <template v-for="(creator, index) in creatorEntries" :key="'creator-' + creator.name">
-                        <PlayerIdentity :username="creator.name" :profile="creator.profile" size="small" />
+                        <PlayerIdentity :username="creator.name" :profile="creator.profile" size="small" :show-fallback-avatar="false" />
                         <span v-if="index < creatorEntries.length - 1">, </span>
                     </template>
                 </p>
                 <div class="type-title-sm">Verifier</div>
-                <p class="type-body"><PlayerIdentity :username="verifier" :profile="getProfile(verifier)" size="small" /></p>
+                <p class="type-body"><PlayerIdentity :username="verifier" :profile="getProfile(verifier)" size="small" :show-fallback-avatar="false" /></p>
             </template>
             <div class="type-title-sm">Publisher</div>
-            <p class="type-body"><PlayerIdentity :username="publisher || author" :profile="getProfile(publisher || author)" size="small" /></p>
+            <p class="type-body"><PlayerIdentity :username="publisher || author" :profile="getProfile(publisher || author)" size="small" :show-fallback-avatar="false" /></p>
         </div>
     `,
 };

@@ -9,6 +9,7 @@ export default {
         profile: { type: Object, default: null },
         size: { type: String, default: 'small' },
         showName: { type: Boolean, default: true },
+        showFallbackAvatar: { type: Boolean, default: true },
     },
     data: () => ({ imageFailed: false }),
     computed: {
@@ -34,7 +35,7 @@ export default {
     },
     template: `
         <span class="snagd-player-identity" :class="identityClass">
-            <button type="button"
+            <button v-if="showFallbackAvatar || (imageSource && !imageFailed)" type="button"
                 class="snagd-player-identity-avatar"
                 :class="{ 'snagd-player-identity-avatar--previewable': imageSource && !imageFailed }"
                 :disabled="!imageSource || imageFailed"
