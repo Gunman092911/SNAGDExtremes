@@ -196,7 +196,7 @@ export default {
                             <li v-for="editor in editors">
                                 <img :src="\`./assets/\${roleIconMap[editor.role]}\${store.dark ? '-dark' : ''}.svg\`" :alt="editor.role">
                                 <div class="editor-identity">
-                                    <PlayerIdentity :username="editor.name" :profile="editor.profile" size="medium" />
+                                    <PlayerIdentity :username="editor.name" :profile="editor.profile" size="medium" :show-fallback-avatar="false" />
                                     <a v-if="editor.link" class="editor-channel-link" target="_blank" rel="noopener" :href="editor.link">YouTube ↗</a>
                                 </div>
                             </li>
