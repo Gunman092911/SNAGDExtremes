@@ -67,12 +67,16 @@
 #app .side-discord-cta,
 #app .theme-switch {
     border-color: #000 !important;
+    outline: 1px solid #000 !important;
+    outline-offset: -1px !important;
 }
 
 /* Interactive controls receive the same thin black edge. */
 #app :is(button, .btn, [role="button"], input, select, textarea, .nav__tab,
     .account-file-button, .account-public-profile-link) {
     border-color: #000 !important;
+    outline: 1px solid #000 !important;
+    outline-offset: -1px !important;
 }
 
 /* Keep keyboard focus obvious, but make the indicator an outline, not a glow. */
