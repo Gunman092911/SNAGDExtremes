@@ -36,10 +36,10 @@ export default {
         <main v-else class="page-list">
             <div class="list-container">
                 <section class="list-tools" aria-label="Search and filter levels">
-                    <label class="level-search">
-                        <svg class="level-search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
-                        <input v-model.trim="searchQuery" type="search" aria-label="Search by level name, creator, verifier, or publisher" placeholder="Search levels, creators, or verifiers..." />
-                        <button v-if="searchQuery" class="search-clear" type="button" aria-label="Clear search" @click="searchQuery = ''"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg></button>
+                    <label class="level-search" style="position: relative !important; display: block !important; width: 100% !important; height: 2.9rem !important; min-height: 2.9rem !important; padding: 0 !important; overflow: hidden !important; box-shadow: none !important; -webkit-box-shadow: none !important;">
+                        <svg class="level-search-icon" style="position: absolute !important; left: .85rem !important; top: 50% !important; z-index: 2 !important; width: 1.15rem !important; height: 1.15rem !important; margin: 0 !important; transform: translateY(-50%) !important; pointer-events: none !important;" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
+                        <input v-model.trim="searchQuery" type="search" aria-label="Search by level name, creator, verifier, or publisher" placeholder="Search levels, creators, or verifiers..." style="position: absolute !important; z-index: 1 !important; top: 0 !important; right: 2.65rem !important; bottom: 0 !important; left: 2.65rem !important; display: block !important; width: auto !important; height: 100% !important; min-width: 0 !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; border: 0 !important; outline: none !important; background: transparent !important; box-shadow: none !important; -webkit-box-shadow: none !important; line-height: normal !important; text-align: center !important; text-indent: 0 !important; appearance: none !important; -webkit-appearance: none !important;" />
+                        <button v-if="searchQuery" class="search-clear" style="position: absolute !important; z-index: 3 !important; top: 50% !important; right: .5rem !important; display: grid !important; place-items: center !important; width: 1.75rem !important; height: 1.75rem !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; transform: translateY(-50%) !important; border: 0 !important; background: transparent !important; box-shadow: none !important;" type="button aria-label="Clear search" @click="searchQuery = ''"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg></button>
                     </label>
                     <div class="list-tools-actions">
                         <button type="button" class="qol-inline-button" @click="showAdvancedFilters = !showAdvancedFilters">{{ showAdvancedFilters ? 'Hide filters' : 'Filters' }}</button>
@@ -71,7 +71,7 @@ export default {
                             <p v-else class="type-label-lg">Legacy</p>
                         </td>
                         <td class="level" :class="{ 'active': selected == item.index, 'error': !item.level }">
-                            <button @click="setSelected(item.index)">
+                            <button @click="setSelected(item.index)" style="box-shadow: none !important; -webkit-box-shadow: none !important; filter: none !important; -webkit-filter: none !important; border: 0 !important; outline: none !important; text-shadow: none !important;">
                                 <span class="type-label-lg">{{ item.level?.name || 'Unable to load level' }}</span>
                                 <small v-if="item.level?.aredlRank" class="aredl-rank-badge">AREDL #{{ item.level.aredlRank }}</small>
                                 <small v-if="item.level?.idlRank" class="idl-rank-badge">IDL {{ item.level.idlTier }} #{{ item.level.idlRank }}</small>
