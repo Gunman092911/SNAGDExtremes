@@ -1446,3 +1446,135 @@ body {
     filter: none !important;
     text-shadow: none !important;
 }
+
+
+/* Definitive List-only shadow removal. Duplicate #app in the selector gives
+   this cleanup higher specificity than earlier #app .page-list rules that
+   declared !important shadows. */
+#app#app.snalist-dark-mode .page-list,
+#app#app.snalist-dark-mode .page-list *,
+#app#app.snalist-dark-mode .page-list *::before,
+#app#app.snalist-dark-mode .page-list *::after {
+    box-shadow: none !important;
+    -webkit-box-shadow: none !important;
+    text-shadow: none !important;
+}
+
+/* Center the search input against the whole bar, not the remaining flex space.
+   Fixed equal gutters keep the magnifier and clear button from shifting it. */
+#app#app.snalist-dark-mode .page-list .list-container > .list-tools > .level-search {
+    position: relative !important;
+    display: block !important;
+    width: 100% !important;
+    height: 2.95rem !important;
+    min-height: 2.95rem !important;
+    box-sizing: border-box !important;
+    padding: 0 !important;
+    overflow: hidden;
+    border: 0 !important;
+    border-radius: .45rem !important;
+    background: var(--ui-bg-raised) !important;
+    box-shadow: none !important;
+    -webkit-box-shadow: none !important;
+}
+
+#app#app.snalist-dark-mode .page-list .list-container > .list-tools > .level-search > .level-search-icon {
+    position: absolute !important;
+    z-index: 2;
+    top: 50% !important;
+    left: .85rem !important;
+    display: block !important;
+    width: 1.15rem !important;
+    height: 1.15rem !important;
+    margin: 0 !important;
+    transform: translateY(-50%) !important;
+    color: var(--ui-muted) !important;
+    pointer-events: none;
+}
+
+#app#app.snalist-dark-mode .page-list .list-container > .list-tools > .level-search > input[type="search"] {
+    position: absolute !important;
+    z-index: 1;
+    top: 0 !important;
+    right: 2.65rem !important;
+    bottom: 0 !important;
+    left: 2.65rem !important;
+    display: block !important;
+    width: auto !important;
+    height: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    box-sizing: border-box !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    transform: none !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    outline: none !important;
+    background: transparent !important;
+    color: var(--ui-text) !important;
+    box-shadow: none !important;
+    -webkit-box-shadow: none !important;
+    font-family: inherit !important;
+    font-size: .78rem !important;
+    font-weight: 750 !important;
+    line-height: normal !important;
+    text-align: center !important;
+    text-indent: 0 !important;
+    appearance: none !important;
+    -webkit-appearance: none !important;
+}
+
+#app#app.snalist-dark-mode .page-list .list-container > .list-tools > .level-search > input[type="search"]::placeholder {
+    color: var(--ui-muted) !important;
+    opacity: 1 !important;
+    text-align: center !important;
+    text-indent: 0 !important;
+}
+
+#app#app.snalist-dark-mode .page-list .list-container > .list-tools > .level-search > input[type="search"]::-webkit-search-cancel-button,
+#app#app.snalist-dark-mode .page-list .list-container > .list-tools > .level-search > input[type="search"]::-webkit-search-decoration {
+    display: none !important;
+    -webkit-appearance: none !important;
+}
+
+#app#app.snalist-dark-mode .page-list .list-container > .list-tools > .level-search > .search-clear {
+    position: absolute !important;
+    z-index: 3;
+    top: 50% !important;
+    right: .5rem !important;
+    display: grid !important;
+    place-items: center !important;
+    width: 1.75rem !important;
+    height: 1.75rem !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    transform: translateY(-50%) !important;
+    border: 0 !important;
+    border-radius: .35rem !important;
+    background: transparent !important;
+    color: var(--ui-muted) !important;
+    box-shadow: none !important;
+    -webkit-box-shadow: none !important;
+}
+
+#app#app.snalist-dark-mode .page-list .list-container > .list-tools > .level-search:focus-within {
+    border: 0 !important;
+    outline: none !important;
+    box-shadow: none !important;
+    -webkit-box-shadow: none !important;
+    background: var(--ui-surface-2) !important;
+}
+
+@media (max-width: 520px) {
+    #app#app.snalist-dark-mode .page-list .list-container > .list-tools > .level-search {
+        height: 2.75rem !important;
+        min-height: 2.75rem !important;
+    }
+    #app#app.snalist-dark-mode .page-list .list-container > .list-tools > .level-search > input[type="search"] {
+        left: 2.3rem !important;
+        right: 2.3rem !important;
+        font-size: .7rem !important;
+    }
+}
