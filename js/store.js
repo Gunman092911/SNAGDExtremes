@@ -1,12 +1,12 @@
-const DEFAULT_ACCENT = '#6654d9';
+const DEFAULT_ACCENT = '#f2c15a';
 
 function surfaces(background, foreground, panel, panelSoft, header, border, muted, controlBg, controlBorder, controlHover, backgroundHover, foregroundHover, error, onError) {
     return { background, foreground, panel, panelSoft, header, border, muted, controlBg, controlBorder, controlHover, backgroundHover, foregroundHover, error, onError };
 }
 
 const CLASSIC_DARK = surfaces(
-    '#07090f', '#edf0f8', '#10131c', '#151a25', '#0b0e17', '#252b3a', '#a6aec2',
-    '#0d1018', '#343b4e', '#181d29', '#1a1f2c', '#edf0f8', '#e45b70', '#ffffff'
+    '#090d13', '#eff2f6', '#111923', '#1a2532', '#070a0f', '#293644', '#a5b0bf',
+    '#0d141e', '#2d3947', '#1c2a37', '#172330', '#ffffff', '#df7078', '#ffffff'
 );
 const CLASSIC_LIGHT = surfaces(
     '#f6f7fb', '#202638', '#ffffff', '#f1f3f8', '#ffffff', '#dfe2eb', '#626b80',
@@ -166,8 +166,14 @@ function storedAccent() {
             return DEFAULT_ACCENT;
         }
         localStorage.removeItem('snalist-theme-preset');
-        const value = localStorage.getItem('snalist-accent-color') || DEFAULT_ACCENT;
-        return /^#[0-9a-f]{6}$/i.test(value) ? value : DEFAULT_ACCENT;
+        const savedAccent = localStorage.getItem('snalist-accent-color');
+        // Migrate the former built-in purple to the new default gold, but keep
+        // any accent color the user explicitly selected.
+        if (!savedAccent || savedAccent.toLowerCase() === '#6654d9') {
+            localStorage.setItem('snalist-accent-color', DEFAULT_ACCENT);
+            return DEFAULT_ACCENT;
+        }
+        return /^#[0-9a-f]{6}$/i.test(savedAccent) ? savedAccent : DEFAULT_ACCENT;
     } catch {
         return DEFAULT_ACCENT;
     }

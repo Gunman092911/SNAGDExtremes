@@ -1,0 +1,518 @@
+/* Demon Gacha-inspired SNALIST visual system.
+   Reference traits: near-black canvas, slate cards, compact horizontal nav,
+   fine outlines, clear metadata, and warm gold actions. */
+
+/* Let the existing user opacity setting continue to drive every surface. */
+#app.snalist-dark-mode {
+    color: var(--color-on-background);
+    --snagd-radius: .72rem;
+    --snagd-radius-sm: .48rem;
+    --dg-gold: #f2c15a;
+    --dg-gold-strong: #ffd36d;
+    --dg-ink: #090d13;
+    --dg-slate: #111923;
+    --dg-slate-raised: #1a2532;
+    --dg-muted: #a5b0bf;
+    --dg-line: #293644;
+    --dg-line-dark: #000;
+    --dg-green: #75c69a;
+    --snagd-wallpaper-tint: rgba(3, 8, 6, .58);
+}
+
+#app.snalist-dark-mode ::selection {
+    background: color-mix(in srgb, var(--color-primary) 30%, transparent);
+    color: #fff;
+}
+
+/* Top navigation: compact, dark, and clean, with a gold active marker. */
+#app.snalist-dark-mode > header {
+    min-height: 3.8rem;
+    padding: .35rem clamp(.8rem, 2.3vw, 2rem);
+    gap: clamp(.45rem, 1.1vw, 1rem);
+    background: var(--snagd-header) !important;
+    color: var(--snagd-header-text) !important;
+    border: 0 !important;
+    border-bottom: 1px solid #000 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+
+#app.snalist-dark-mode > header .logo h2 {
+    margin: 0;
+    font-size: 1.25rem;
+    letter-spacing: -.045em;
+    line-height: 1;
+    text-transform: none;
+}
+#app.snalist-dark-mode > header .logo-primary {
+    color: var(--dg-gold) !important;
+}
+#app.snalist-dark-mode > header .nav {
+    min-height: 3rem;
+    gap: .12rem;
+}
+#app.snalist-dark-mode > header .nav .nav__tab {
+    position: relative;
+    min-height: 2.8rem;
+    padding: 0 .7rem;
+    border: 0 !important;
+    border-radius: .35rem;
+    outline: 0 !important;
+    background: transparent !important;
+    color: #aeb8c4 !important;
+    font-size: .76rem;
+    font-weight: 750;
+    letter-spacing: .025em;
+    text-transform: uppercase;
+    transition: color 140ms ease, background-color 140ms ease;
+}
+#app.snalist-dark-mode > header .nav .nav__tab::after {
+    content: "";
+    position: absolute;
+    left: .65rem;
+    right: .65rem;
+    bottom: .18rem;
+    height: 2px;
+    border-radius: 0;
+    background: var(--dg-gold);
+    transform: scaleX(0);
+    transform-origin: center;
+    transition: transform 140ms ease;
+}
+#app.snalist-dark-mode > header .nav .nav__tab.router-link-active,
+#app.snalist-dark-mode > header .nav .nav__tab:hover {
+    color: #fff !important;
+    background: color-mix(in srgb, #fff 5%, transparent) !important;
+}
+#app.snalist-dark-mode > header .nav .nav__tab.router-link-active::after {
+    transform: scaleX(1);
+}
+#app.snalist-dark-mode > header .nav .nav__tab:focus-visible {
+    outline: 2px solid var(--dg-gold) !important;
+    outline-offset: 2px !important;
+}
+#app.snalist-dark-mode > header .header-actions {
+    gap: .55rem;
+}
+#app.snalist-dark-mode > header .side-discord-cta {
+    min-height: 2.3rem;
+    padding: .45rem .7rem;
+    border: 1px solid #000 !important;
+    border-radius: .42rem;
+    background: #121b25;
+    color: #e7edf4 !important;
+    font-size: .72rem;
+    font-weight: 750;
+    box-shadow: none !important;
+}
+#app.snalist-dark-mode > header .header-profile-trigger {
+    border: 1px solid #000 !important;
+    border-radius: .45rem;
+    background: #111923;
+    box-shadow: none !important;
+}
+#app.snalist-dark-mode > header .header-profile-avatar {
+    border-color: #000 !important;
+    box-shadow: none !important;
+}
+#app.snalist-dark-mode > header .header-profile-dropdown {
+    border: 1px solid #000 !important;
+    border-radius: .6rem;
+    background: var(--snagd-panel-solid) !important;
+    color: var(--color-on-background) !important;
+    box-shadow: none !important;
+}
+#app.snalist-dark-mode > header .header-profile-link:hover {
+    background: var(--snagd-control-hover-solid) !important;
+}
+#app.snalist-dark-mode > header .header-profile-link-arrow {
+    color: var(--dg-gold);
+}
+
+/* Keep wallpaper support, but make the base canvas and page surfaces match. */
+#app.snalist-dark-mode > .snalist-ambient-background::before {
+    background: var(--color-background) !important;
+}
+#app.snalist-dark-mode main,
+#app.snalist-dark-mode .page-list,
+#app.snalist-dark-mode .submission-page,
+#app.snalist-dark-mode main.qol-page,
+#app.snalist-dark-mode .page-leaderboard-container,
+#app.snalist-dark-mode .page-leaderboard {
+    background: transparent !important;
+    color: var(--color-on-background) !important;
+}
+#app.snalist-dark-mode .page-list {
+    gap: clamp(.65rem, 1.15vw, 1.1rem);
+    padding: clamp(.65rem, 1.2vw, 1.1rem);
+}
+#app.snalist-dark-mode .page-list .list-container,
+#app.snalist-dark-mode .page-list .level-container,
+#app.snalist-dark-mode .page-list .meta-container,
+#app.snalist-dark-mode .page-leaderboard .board-container,
+#app.snalist-dark-mode .page-leaderboard .player-container,
+#app.snalist-dark-mode main.qol-page > .qol-shell,
+#app.snalist-dark-mode .submission-panel {
+    background: var(--snagd-panel) !important;
+    color: var(--color-on-background) !important;
+    border: 1px solid #000 !important;
+    border-radius: .68rem !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+#app.snalist-dark-mode .page-list .list-container,
+#app.snalist-dark-mode .page-list .level-container,
+#app.snalist-dark-mode .page-list .meta-container {
+    padding: .75rem;
+}
+
+/* List rows become compact slate tiles, rather than raised purple buttons. */
+#app.snalist-dark-mode .page-list .list {
+    border-spacing: 0 .22rem !important;
+}
+#app.snalist-dark-mode .page-list .list .rank {
+    color: #9caaba !important;
+    font-variant-numeric: tabular-nums;
+}
+#app.snalist-dark-mode .page-list .list td.level > button:first-child {
+    min-height: 2.55rem;
+    padding: .48rem .65rem;
+    border: 1px solid #000 !important;
+    border-radius: .42rem !important;
+    background: var(--snagd-panel-soft-solid) !important;
+    color: #eaf0f6 !important;
+    box-shadow: none !important;
+    transform: none !important;
+    transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+}
+#app.snalist-dark-mode .page-list .list td.level > button:first-child:hover {
+    border-color: var(--dg-gold) !important;
+    background: #202d3a !important;
+    color: #fff !important;
+}
+#app.snalist-dark-mode .page-list .list td.level.active > button:first-child,
+#app.snalist-dark-mode .page-list .list td.level.active > button:first-child:hover {
+    border-color: var(--dg-gold) !important;
+    background: color-mix(in srgb, var(--dg-gold) 13%, var(--snagd-panel-soft-solid)) !important;
+    color: #fff !important;
+}
+#app.snalist-dark-mode .page-list .list td.level > button:first-child :is(.aredl-rank-badge, .idl-rank-badge) {
+    border-color: #000 !important;
+    border-radius: .3rem;
+    background: #111923 !important;
+    color: var(--dg-gold) !important;
+}
+#app.snalist-dark-mode .page-list .list td.level .favorite-toggle {
+    color: #bac5d0 !important;
+}
+#app.snalist-dark-mode .page-list .list td.level .favorite-toggle.saved {
+    color: var(--dg-gold) !important;
+    background: #25303b !important;
+}
+#app.snalist-dark-mode .page-list .level-container .level {
+    max-width: none;
+    padding: .9rem;
+    border: 0 !important;
+    border-radius: .45rem;
+    background: var(--snagd-panel) !important;
+    box-shadow: none !important;
+    gap: .9rem;
+}
+#app.snalist-dark-mode .page-list .level-heading h1 {
+    color: #f5f6f8 !important;
+    letter-spacing: -.025em;
+}
+#app.snalist-dark-mode .page-list .level-statistics > div,
+#app.snalist-dark-mode .page-list .level-container .level .stats li,
+#app.snalist-dark-mode .page-list .placement-history,
+#app.snalist-dark-mode .page-list .meta > *,
+#app.snalist-dark-mode .page-list .meta .editors li {
+    background: var(--snagd-panel-soft) !important;
+    color: var(--color-on-background) !important;
+    border-color: #000 !important;
+    border-radius: .45rem;
+    box-shadow: none !important;
+}
+#app.snalist-dark-mode .page-list .level-statistics strong {
+    color: #fff !important;
+    font-variant-numeric: tabular-nums;
+}
+#app.snalist-dark-mode .page-list .level-statistics span,
+#app.snalist-dark-mode .page-list .level-updated {
+    color: var(--dg-muted) !important;
+}
+#app.snalist-dark-mode .page-list .meta-container a,
+#app.snalist-dark-mode .page-list .level-container .level a {
+    color: var(--dg-gold) !important;
+}
+#app.snalist-dark-mode .page-list .list-tools {
+    padding: 0 0 .45rem !important;
+    background: transparent !important;
+    border: 0 !important;
+}
+#app.snalist-dark-mode .page-list .level-search,
+#app.snalist-dark-mode .page-list .qol-record-search {
+    border: 1px solid #000 !important;
+    border-radius: .42rem !important;
+    background: var(--snagd-control-bg-solid) !important;
+    color: var(--dg-muted) !important;
+    box-shadow: none !important;
+}
+#app.snalist-dark-mode .page-list .level-search:focus-within,
+#app.snalist-dark-mode .page-list .qol-record-search:focus-within {
+    border-color: var(--dg-gold) !important;
+    outline: 2px solid var(--dg-gold) !important;
+    outline-offset: 2px !important;
+}
+#app.snalist-dark-mode .page-list .list-tools-actions > * {
+    border: 1px solid #000 !important;
+    border-radius: .42rem !important;
+    background: var(--snagd-panel-soft-solid) !important;
+    color: #e8edf4 !important;
+    box-shadow: none !important;
+}
+#app.snalist-dark-mode .page-list .list-tools-actions > *:hover,
+#app.snalist-dark-mode .page-list .list-tools-actions > *.router-link-active {
+    border-color: var(--dg-gold) !important;
+    color: var(--dg-gold) !important;
+}
+#app.snalist-dark-mode .page-list .list-recent-activity {
+    border: 1px solid #000 !important;
+    border-radius: .42rem !important;
+    background: var(--snagd-panel-soft-solid) !important;
+    color: var(--color-on-background) !important;
+    box-shadow: none !important;
+}
+#app.snalist-dark-mode .page-list .list-recent-activity > summary {
+    color: #e6edf5 !important;
+    font-size: .72rem;
+    text-transform: uppercase;
+    letter-spacing: .035em;
+}
+#app.snalist-dark-mode .page-list .list-recent-activity > summary::after {
+    color: var(--dg-gold);
+}
+
+/* Shared card and section language for the other SNALIST pages. */
+#app.snalist-dark-mode :is(
+    .submission-rules,
+    .submission-existing-player,
+    .submission-level-browser,
+    .submission-request-panel,
+    .submission-selected-level,
+    .level-request-card,
+    .record-sort-card,
+    .admin-statistics-panel,
+    .admin-stat-card,
+    .admin-level-card,
+    .admin-quick-panel,
+    .admin-toolbar,
+    .admin-player-signup-card,
+    .settings-segment,
+    .snalist-settings-card,
+    .account-image-card,
+    .account-profile-overview,
+    .account-details-section,
+    .qol-card,
+    .qol-panel,
+    .qol-stat-card,
+    .qol-account-card,
+    .qol-profile-hero,
+    .qol-table-wrap,
+    .qol-response-form,
+    .qol-stat-grid article,
+    .page-roulette .levels .level,
+    .page-roulette .sidebar > *,
+    .page-leaderboard .board .user button,
+    .page-leaderboard .player .table tr
+) {
+    border: 1px solid #000 !important;
+    border-radius: .5rem !important;
+    background: var(--snagd-panel-soft) !important;
+    color: var(--color-on-background) !important;
+    box-shadow: none !important;
+}
+#app.snalist-dark-mode :is(
+    .submission-header h1,
+    .admin-page-heading h2,
+    .settings-page-heading h1,
+    .qol-page h1,
+    .qol-page h2
+) {
+    color: #f4f6f8 !important;
+}
+#app.snalist-dark-mode :is(
+    .submission-kicker,
+    .admin-eyebrow,
+    .qol-eyebrow,
+    .theme-eyebrow
+) {
+    color: var(--dg-gold) !important;
+}
+#app.snalist-dark-mode :is(
+    .submission-intro,
+    .qol-muted,
+    .admin-statistics-footnote,
+    .level-manager-empty,
+    .account-section-help
+) {
+    color: var(--dg-muted) !important;
+}
+
+/* Compact form controls and game-like primary/secondary actions. */
+#app.snalist-dark-mode :is(input:not([type="checkbox"]):not([type="radio"]):not([type="color"]), select, textarea) {
+    border: 1px solid #000 !important;
+    border-radius: .4rem !important;
+    background: var(--snagd-control-bg-solid) !important;
+    color: #f1f4f7 !important;
+    box-shadow: none !important;
+}
+#app.snalist-dark-mode :is(input, textarea, select)::placeholder {
+    color: #9eabba !important;
+    opacity: .9;
+}
+#app.snalist-dark-mode :is(input, select, textarea):focus {
+    border-color: var(--dg-gold) !important;
+    outline: 2px solid var(--dg-gold) !important;
+    outline-offset: 2px !important;
+    box-shadow: none !important;
+}
+#app.snalist-dark-mode .btn:not(.btn-secondary):not(.btn-danger):not(.btn-subtle),
+#app.snalist-dark-mode .qol-button:not(.qol-button-subtle),
+#app.snalist-dark-mode .theme-save,
+#app.snalist-dark-mode .submission-submit-button,
+#app.snalist-dark-mode .submission-request-submit {
+    border: 1px solid #000 !important;
+    border-radius: .42rem !important;
+    background: var(--dg-gold) !important;
+    color: #15130d !important;
+    font-weight: 850;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    transform: none !important;
+}
+#app.snalist-dark-mode .btn:not(.btn-secondary):not(.btn-danger):not(.btn-subtle):hover,
+#app.snalist-dark-mode .qol-button:not(.qol-button-subtle):hover,
+#app.snalist-dark-mode .theme-save:hover,
+#app.snalist-dark-mode .submission-submit-button:hover,
+#app.snalist-dark-mode .submission-request-submit:hover {
+    background: var(--dg-gold-strong) !important;
+    filter: none !important;
+}
+#app.snalist-dark-mode :is(.btn-secondary, .btn-subtle, .qol-button-subtle, .qol-inline-button, .record-expand, .admin-level-settings-button, .admin-level-close, .submission-existing-player-footer button) {
+    border: 1px solid #000 !important;
+    border-radius: .42rem !important;
+    background: var(--snagd-panel-soft-solid) !important;
+    color: #e9eef4 !important;
+    box-shadow: none !important;
+}
+#app.snalist-dark-mode :is(.btn-secondary, .btn-subtle, .qol-button-subtle, .qol-inline-button, .record-expand, .admin-level-settings-button, .submission-existing-player-footer button):hover {
+    border-color: var(--dg-gold) !important;
+    color: var(--dg-gold) !important;
+    background: #202c38 !important;
+}
+#app.snalist-dark-mode .btn-danger {
+    background: #441e25 !important;
+    border: 1px solid #000 !important;
+    color: #ffb3b8 !important;
+}
+#app.snalist-dark-mode :is(button, a, input, select, textarea, summary, [role="button"]):focus-visible {
+    outline: 2px solid var(--dg-gold) !important;
+    outline-offset: 2px !important;
+    box-shadow: none !important;
+}
+
+/* Tables, rows, tags, and data labels use restrained separators. */
+#app.snalist-dark-mode table {
+    border-collapse: separate;
+}
+#app.snalist-dark-mode :is(.interactive-records, .qol-table, .page-leaderboard .player .table) {
+    color: var(--color-on-background);
+}
+#app.snalist-dark-mode :is(.interactive-records thead th, .qol-table th, .page-leaderboard .player .table th) {
+    color: var(--dg-muted) !important;
+    font-size: .68rem;
+    letter-spacing: .035em;
+    text-transform: uppercase;
+}
+#app.snalist-dark-mode .page-list .interactive-records tbody tr.record {
+    background: var(--snagd-panel-soft) !important;
+}
+#app.snalist-dark-mode .page-list .interactive-records tbody tr.record td {
+    border-color: #000 !important;
+}
+#app.snalist-dark-mode :is(.aredl-rank-badge, .idl-rank-badge, .placement-locked-badge, .submission-completion-pill, .level-manager-count) {
+    border: 1px solid #000 !important;
+    border-radius: .28rem !important;
+    background: #202b37 !important;
+    color: var(--dg-gold) !important;
+    box-shadow: none !important;
+}
+#app.snalist-dark-mode .snagd-player-identity-avatar {
+    border-color: #000 !important;
+    box-shadow: none !important;
+}
+
+/* Dropdowns, menus, dialogs, and notifications share the same dark surfaces. */
+#app.snalist-dark-mode :is(
+    .header-profile-dropdown,
+    .nav__more-menu,
+    .theme-panel,
+    .snagd-avatar-dialog-card,
+    .snagd-avatar-lightbox,
+    .page-list .list-recent-activity,
+    .snalist-public-notice,
+    .qol-notification-banner
+) {
+    border: 1px solid #000 !important;
+    border-radius: .52rem !important;
+    background: var(--snagd-panel-solid) !important;
+    color: var(--color-on-background) !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+
+/* Smaller screens: retain the same visual hierarchy without horizontal overflow. */
+@media (max-width: 900px) {
+    #app.snalist-dark-mode > header {
+        gap: .4rem;
+        padding-inline: .6rem;
+    }
+    #app.snalist-dark-mode > header .nav .nav__tab {
+        padding-inline: .48rem;
+        font-size: .68rem;
+    }
+}
+@media (max-width: 640px) {
+    #app.snalist-dark-mode > header {
+        align-items: center;
+        min-height: 3.35rem;
+    }
+    #app.snalist-dark-mode > header .logo h2 {
+        font-size: 1.05rem;
+    }
+    #app.snalist-dark-mode > header .nav .nav__tab {
+        min-height: 2.55rem;
+        padding-inline: .32rem;
+        font-size: .61rem;
+    }
+    #app.snalist-dark-mode > header .side-discord-cta span {
+        display: none;
+    }
+    #app.snalist-dark-mode .page-list {
+        gap: .55rem;
+        padding: .55rem;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    #app.snalist-dark-mode *,
+    #app.snalist-dark-mode *::before,
+    #app.snalist-dark-mode *::after {
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
+    }
+}

@@ -1,4 +1,4 @@
-import { store } from './store.js?v=ui-opacity-all-surfaces-20261211';
+import { store } from './store.js?v=demongacha-visual-system-20261231';
 import routes from './routes.js?v=hide-initial-avatars-20261228';
 import { supabase, authRecoveryReady } from './supabase.js?v=supabase-singleton-20261205';
 import PlayerIdentity from './components/PlayerIdentity.js?v=hide-initial-avatars-20261228';
