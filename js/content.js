@@ -405,9 +405,60 @@ export async function fetchList() {
                 if (!item) continue;
                 const position = Number(item.position ?? item.rank ?? item.placement);
                 const rawPoints = Number(item.points ?? item.list_points ?? item.score);
-                level.aredlRank = position;
+                level.aredlRank = Number.isInteger(position) && position > 0 ? position : null;
                 level.aredlPoints = Number.isFinite(rawPoints) && rawPoints > 0 ? rawPoints / 10 : null;
                 level.aredlRankingUpdatedAt = snapshot.updatedAt || null;
+            }
+
+            // Give unrated / zero-point levels a comparable completion value.
+            // Official AREDL points remain untouched; missing values are
+            // interpolated between the nearest official-point anchors in the
+            // actual SNALIST order, so local gaps in community completions
+            // cannot artificially inflate a level's value.
+            const anchors = levels
+                .map(([level], index) => ({ index, points: Number(level?.aredlPoints) }))
+                .filter(anchor => Number.isFinite(anchor.points) && anchor.points > 0);
+            for (let index = 0; index < levels.length; index++) {
+                const level = levels[index]?.[0];
+                if (!level) continue;
+                if (Number.isFinite(level.aredlPoints) && level.aredlPoints > 0) {
+                    level.scorePoints = level.aredlPoints;
+                    level.scorePointsSource = 'aredl';
+                    continue;
+                }
+
+                let before = null;
+                let after = null;
+                for (const anchor of anchors) {
+                    if (anchor.index < index) before = anchor;
+                    else if (anchor.index > index) { after = anchor; break; }
+                }
+
+                let estimate = null;
+                if (before && after) {
+                    const fraction = (index - before.index) / (after.index - before.index);
+                    estimate = before.points + (after.points - before.points) * fraction;
+                } else if (before && anchors.length > 1) {
+                    const previous = anchors[anchors.indexOf(before) - 1];
+                    const slope = previous ? (before.points - previous.points) / (before.index - previous.index) : 0;
+                    estimate = before.points + slope * (index - before.index);
+                } else if (after && anchors.length > 1) {
+                    const next = anchors[anchors.indexOf(after) + 1];
+                    const slope = next ? (next.points - after.points) / (next.index - after.index) : 0;
+                    estimate = after.points - slope * (after.index - index);
+                } else if (before || after) {
+                    estimate = (before || after).points;
+                }
+
+                if (Number.isFinite(estimate) && estimate > 0) {
+                    level.scorePoints = Math.max(0.1, estimate);
+                    level.scorePointsSource = 'estimated';
+                } else {
+                    // If the external snapshot has no usable anchors, retain
+                    // the established local-placement fallback in score.js.
+                    level.scorePoints = null;
+                    level.scorePointsSource = 'fallback';
+                }
             }
         } catch (error) {
             console.warn('Could not load AREDL difficulty data; using existing metadata and local score fallback:', error.message);
