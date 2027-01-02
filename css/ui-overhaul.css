@@ -1580,28 +1580,31 @@ body {
 }
 
 
-/* Slaughterhouse custom community note */
-#app.snalist-dark-mode .page-list .list .level .snalist-level-note,
-#app.snalist-dark-mode .page-list .level-heading .snalist-level-note {
-    display: inline-block;
+/* Tiny custom caption shown only in the opened Slaughterhouse detail view. */
+#app.snalist-dark-mode .page-list .level-title-group {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: .08rem;
+    min-width: 0;
+}
+#app.snalist-dark-mode .page-list .level-title-group h1 {
+    margin: 0;
+}
+#app.snalist-dark-mode .page-list .level-title-group .snalist-level-note {
+    display: block;
     width: fit-content;
     max-width: 100%;
-    margin-left: .42rem;
-    padding: .12rem .36rem;
+    margin: 0 0 0 .04rem;
+    padding: 0;
     border: 0 !important;
-    border-radius: .28rem;
-    background: var(--ui-gold-soft) !important;
-    color: var(--ui-gold) !important;
-    font-size: .58rem;
-    font-weight: 850;
-    letter-spacing: 0;
-    line-height: 1.35;
+    border-radius: 0;
+    background: transparent !important;
+    color: var(--ui-muted) !important;
+    font-size: .52rem;
+    font-weight: 650;
+    letter-spacing: .01em;
+    line-height: 1.15;
     text-transform: none;
-    vertical-align: middle;
     white-space: normal;
-}
-#app.snalist-dark-mode .page-list .level-heading h1 .snalist-level-note {
-    font-size: .62rem;
-    font-weight: 850;
-    vertical-align: .22em;
 }

@@ -1,5 +1,5 @@
 import { store } from './store.js?v=list-inline-no-shadow-centered-search-20270101';
-import routes from './routes.js?v=slaughterhouse-pinned-love-note-20270101';
+import routes from './routes.js?v=slaughterhouse-open-only-tiny-note-20270101';
 import { supabase, authRecoveryReady } from './supabase.js?v=supabase-singleton-20261205';
 import PlayerIdentity from './components/PlayerIdentity.js?v=hide-initial-avatars-20261228';
 

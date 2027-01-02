@@ -72,7 +72,7 @@ export default {
                         </td>
                         <td class="level" :class="{ 'active': selected == item.index, 'error': !item.level }">
                             <button @click="setSelected(item.index)" style="box-shadow: none !important; -webkit-box-shadow: none !important; filter: none !important; -webkit-filter: none !important; border: 0 !important; outline: none !important; text-shadow: none !important;">
-                                <span class="type-label-lg">{{ item.level?.name || 'Unable to load level' }}</span><small v-if="item.level?.path === 'slaghterhose' || item.level?.name === 'Slaughterhouse'" class="snalist-level-note">gg arranged i love you bro</small>
+                                <span class="type-label-lg">{{ item.level?.name || 'Unable to load level' }}</span>
                                 <small v-if="item.level?.aredlRank" class="aredl-rank-badge">AREDL #{{ item.level.aredlRank }}</small>
                                 <small v-if="item.level?.idlRank" class="idl-rank-badge">IDL {{ item.level.idlTier }} #{{ item.level.idlRank }}</small>
                             </button>
@@ -85,7 +85,7 @@ export default {
             <div class="level-container" :style="levelBackgroundStyle">
                 <div class="level-background-image" aria-hidden="true"></div>
                 <div class="level" v-if="level" :key="level.path">
-                    <div class="level-heading"><h1>{{ level.name }} <span v-if="level.path === 'slaghterhose' || level.name === 'Slaughterhouse'" class="snalist-level-note">gg arranged i love you bro</span></h1><div class="level-heading-actions"><button type="button" class="qol-inline-button" @click="copyLevelLink">Copy link</button><button type="button" class="qol-inline-button" @click="goCompare">Compare</button></div></div>
+                    <div class="level-heading"><div class="level-title-group"><h1>{{ level.name }}</h1><small v-if="level.path === 'slaghterhose' || level.name === 'Slaughterhouse'" class="snalist-level-note">gg arranged i love you bro</small></div><div class="level-heading-actions"><button type="button" class="qol-inline-button" @click="copyLevelLink">Copy link</button><button type="button" class="qol-inline-button" @click="goCompare">Compare</button></div></div>
                     <p v-if="copyFeedback" class="qol-copy-feedback">{{ copyFeedback }}</p>
                     <div v-if="level.aredlRank || level.idlRank" class="aredl-placement-badges">
                         <span v-if="level.aredlRank" class="aredl-rank-badge">AREDL #{{ level.aredlRank }}</span>
