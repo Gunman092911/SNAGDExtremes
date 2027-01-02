@@ -73,7 +73,8 @@ export default {
                         <td class="level" :class="{ 'active': selected == item.index, 'error': !item.level }">
                             <button @click="setSelected(item.index)" style="box-shadow: none !important; -webkit-box-shadow: none !important; filter: none !important; -webkit-filter: none !important; border: 0 !important; outline: none !important; text-shadow: none !important;">
                                 <span class="type-label-lg">{{ item.level?.name || 'Unable to load level' }}</span>
-                                <small v-if="item.level?.aredlRank" class="aredl-rank-badge">AREDL #{{ item.level.aredlRank }}</small>
+                                <small v-if="item.level?.aredlRank && item.level?.aredlPoints" class="aredl-rank-badge" title="AREDL difficulty rank and completion points">AREDL #{{ item.level.aredlRank }} · {{ Number(item.level.aredlPoints).toFixed(1) }} pts</small>
+                                <small v-else-if="item.level?.aredlRank" class="aredl-rank-badge">AREDL #{{ item.level.aredlRank }}</small>
                                 <small v-if="item.level?.idlRank" class="idl-rank-badge">IDL {{ item.level.idlTier }} #{{ item.level.idlRank }}</small>
                             </button>
                             <button v-if="item.level" class="favorite-toggle" type="button" :class="{ saved: favorites.includes(item.level.path) }" @click.stop="toggleFavorite(item.level.path)" :aria-label="favorites.includes(item.level.path) ? 'Remove favorite' : 'Add favorite'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.8 6.4.9-4.6 4.5 1.1 6.4-5.7-3-5.7 3 1.1-6.4-4.6-4.5 6.4-.9L12 3Z"/></svg></button>
@@ -88,7 +89,8 @@ export default {
                     <div class="level-heading"><div class="level-title-group"><h1>{{ level.name }}</h1><small v-if="level.path === 'slaghterhose' || level.name === 'Slaughterhouse'" class="snalist-level-note">gg arranged i love you bro</small></div><div class="level-heading-actions"><button type="button" class="qol-inline-button" @click="copyLevelLink">Copy link</button><button type="button" class="qol-inline-button" @click="goCompare">Compare</button></div></div>
                     <p v-if="copyFeedback" class="qol-copy-feedback">{{ copyFeedback }}</p>
                     <div v-if="level.aredlRank || level.idlRank" class="aredl-placement-badges">
-                        <span v-if="level.aredlRank" class="aredl-rank-badge">AREDL #{{ level.aredlRank }}</span>
+                        <span v-if="level.aredlRank && level.aredlPoints" class="aredl-rank-badge" title="AREDL difficulty rank and completion points">AREDL #{{ level.aredlRank }} · {{ Number(level.aredlPoints).toFixed(1) }} pts</span>
+                        <span v-else-if="level.aredlRank" class="aredl-rank-badge">AREDL #{{ level.aredlRank }}</span>
                         <span v-if="level.idlRank" class="idl-rank-badge">IDL {{ level.idlTier }} #{{ level.idlRank }}</span>
                     </div>
                     <LevelAuthors :author="level.author" :creators="level.creators" :verifier="level.verifier" :publisher="level.publisher" :profile-map="level.playerProfiles || {}"></LevelAuthors>
