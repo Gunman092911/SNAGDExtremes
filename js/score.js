@@ -74,3 +74,42 @@ export function round(num) {
     if (!Number.isFinite(value)) return 0;
     return Number(value.toFixed(scale));
 }
+
+
+/**
+ * Score a level using external difficulty data when available.
+ *
+ * Full completions use AREDL's official per-level completion points.
+ * Partial progress uses Pointercrate-style exponential scaling against
+ * that AREDL point base, and only on AREDL Main List ranks #1-75.
+ * If the AREDL points field is missing, fall back to the existing
+ * Pointercrate curve using AREDL rank, then SNALIST local placement.
+ */
+export function scoreForLevel(level, localRank, percent, minPercent = 100) {
+    const progress = Number(percent);
+    const rawRequirement = minPercent === '' || minPercent === null || minPercent === undefined
+        ? 100
+        : Number(minPercent);
+    const requirement = Number.isFinite(rawRequirement)
+        ? Math.min(100, Math.max(0, rawRequirement))
+        : 100;
+
+    if (!Number.isFinite(progress) || progress < 0 || progress > 100) return 0;
+    if (progress < requirement) return 0;
+
+    const aredlRank = Number(level?.aredlRank);
+    const hasAredlRank = Number.isInteger(aredlRank) && aredlRank > 0;
+    const aredlPoints = Number(level?.aredlPoints);
+    const hasAredlPoints = Number.isFinite(aredlPoints) && aredlPoints > 0;
+
+    if (hasAredlPoints) {
+        if (progress === 100) return aredlPoints;
+        if (!hasAredlRank || aredlRank > 75 || requirement >= 100) return 0;
+        return (
+            aredlPoints *
+            Math.pow(5, (progress - requirement) / (100 - requirement))
+        ) / 10;
+    }
+
+    return score(hasAredlRank ? aredlRank : localRank, progress, requirement);
+}

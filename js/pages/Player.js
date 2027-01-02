@@ -1,6 +1,6 @@
-import { fetchList } from '../content.js?v=pointercrate-points-20261205';
+import { fetchList } from '../content.js?v=aredl-difficulty-points-20270101';
 import { supabase } from '../supabase.js?v=supabase-singleton-20261205';
-import { score } from '../score.js';
+import { scoreForLevel } from '../score.js?v=aredl-difficulty-points-20270101';
 import { countryFlagUrl, countryName } from '../countries.js?v=country-ownership-display-fix-20261203';
 import { getMedalEmbedUrl } from '../util.js?v=medal-clips-20261206';
 
@@ -129,7 +129,7 @@ export default {
                             levelName: level.name,
                             levelKey: level.path,
                             rank,
-                            points: score(rank, 100, minimumPercent),
+                            points: scoreForLevel(level, rank, 100, minimumPercent),
                             link: level.verification || '',
                             clipKey: 'verified|' + level.path,
                         });
@@ -143,7 +143,7 @@ export default {
                             levelKey: level.path,
                             rank,
                             percent,
-                            points: score(rank, percent, minimumPercent),
+                            points: scoreForLevel(level, rank, percent, minimumPercent),
                             link: record.link || '',
                             createdAt: record.createdAt || null,
                             clipKey: level.path + '|' + String(record.user || '') + '|' + percent + '|' + String(record.link || '') + '|' + recordIndex,

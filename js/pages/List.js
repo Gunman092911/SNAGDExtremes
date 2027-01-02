@@ -1,8 +1,8 @@
 import { store } from "../store.js?v=ui-opacity-all-surfaces-20261211";
 import { supabase } from "../supabase.js?v=supabase-singleton-20261205";
 import { embed, getMedalEmbedUrl } from "../util.js?v=medal-clips-20261206";
-import { score } from "../score.js";
-import { fetchEditors, fetchList, normalizeLevelPath } from "../content.js?v=slaughterhouse-pinned-love-note-20270101";
+import { scoreForLevel } from "../score.js?v=aredl-difficulty-points-20270101";
+import { fetchEditors, fetchList, normalizeLevelPath } from "../content.js?v=aredl-difficulty-points-20270101";
 import { countryFlagUrl, countryName } from "../countries.js?v=country-ownership-display-fix-20261203";
 
 import Spinner from "../components/Spinner.js";
@@ -95,8 +95,8 @@ export default {
                     <iframe class="video" id="videoframe" :src="video" title="Level verification video" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin" frameborder="0"></iframe>
                     <ul class="stats">
                         <li>
-                            <div class="type-title-sm">Points when completed</div>
-                            <p>{{ score(selected + 1, 100, level.percentToQualify) }}</p>
+                            <div class="type-title-sm">{{ level.aredlPoints ? 'AREDL completion points' : 'Points when completed' }}</div>
+                            <p>{{ scoreForLevel(level, selected + 1, 100, level.percentToQualify) }}</p>
                         </li>
                         <li>
                             <div class="type-title-sm">ID</div>
@@ -138,7 +138,7 @@ export default {
                         <tbody>
                             <template v-for="record in sortedRecords" :key="recordKey(record)">
                                 <tr class="record">
-                                    <td class="percent"><strong>{{ record.percent }}%</strong><small>{{ score(selected + 1, record.percent, level.percentToQualify) }} pts</small></td>
+                                    <td class="percent"><strong>{{ record.percent }}%</strong><small>{{ scoreForLevel(level, selected + 1, record.percent, level.percentToQualify) }} pts</small></td>
                                     <td class="record-id">{{ record.playerId || record.player_id || record.accountId || record.account_id || '—' }}</td>
                                     <td class="user">
                                         <PlayerIdentity :username="record.user" :display-name="record.displayName" :avatar-url="record.avatarUrl" :avatar-decoration-url="record.avatarDecorationUrl" size="medium" />
@@ -832,6 +832,6 @@ export default {
             const key = this.recordKey(record);
             this.playingRecordKey = this.playingRecordKey === key ? null : key;
         },
-        score,
+        scoreForLevel,
     },
 };

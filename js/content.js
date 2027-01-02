@@ -1,6 +1,6 @@
 import { supabase } from './supabase.js?v=supabase-singleton-20261205';
 
-import { round, score } from './score.js?v=pointercrate-points-20261205';
+import { round, scoreForLevel } from './score.js?v=aredl-difficulty-points-20270101';
 
 // Backward-compatible aliases for the former placeholder level IDs.
 export const LEGACY_LEVEL_PATHS = Object.freeze({
@@ -376,6 +376,42 @@ export async function fetchList() {
         for (const [level] of levels) {
             if (level) level.records.sort((a, b) => Number(b.percent) - Number(a.percent));
         }
+        // Attach current AREDL difficulty ranks and official completion points.
+        // AREDL's API reports points in tenths (for example 3478 = 347.8).
+        // This snapshot is refreshed by GitHub Actions; local SNALIST order
+        // remains independent from the external difficulty ranking.
+        try {
+            const response = await fetch(`${dir}/aredl-levels.json`, { cache: 'no-cache' });
+            if (!response.ok) throw new Error(`AREDL snapshot returned HTTP ${response.status}`);
+            const snapshot = await response.json();
+            const placements = Array.isArray(snapshot)
+                ? snapshot
+                : (snapshot.levels || snapshot.data || snapshot.items || []);
+            if (!Array.isArray(placements) || !placements.length) {
+                throw new Error('AREDL snapshot was empty or had an unexpected shape');
+            }
+            const byGameId = new Map();
+            for (const item of placements) {
+                const gameId = item.level_id ?? item.gd_level_id ?? item.gd_id ?? item.levelId;
+                const position = Number(item.position ?? item.rank ?? item.placement);
+                if (gameId === null || gameId === undefined || !Number.isInteger(position) || position < 1) continue;
+                const key = String(gameId);
+                const current = byGameId.get(key);
+                if (!current || (current.two_player && !item.two_player)) byGameId.set(key, item);
+            }
+            for (const [level] of levels) {
+                if (!level) continue;
+                const item = byGameId.get(String(level.id));
+                if (!item) continue;
+                const position = Number(item.position ?? item.rank ?? item.placement);
+                const rawPoints = Number(item.points ?? item.list_points ?? item.score);
+                level.aredlRank = position;
+                level.aredlPoints = Number.isFinite(rawPoints) && rawPoints > 0 ? rawPoints / 10 : null;
+                level.aredlRankingUpdatedAt = snapshot.updatedAt || null;
+            }
+        } catch (error) {
+            console.warn('Could not load AREDL difficulty data; using existing metadata and local score fallback:', error.message);
+        }
         // Apply optional staff-selected level background screenshots.
         try {
             const { data: backgrounds, error } = await supabase
@@ -525,10 +561,10 @@ export async function fetchLeaderboard() {
     // approved records with UNION semantics. A verifier's 100% run therefore
     // must not be counted a second time when the same completion is also in
     // the records array. Keep the raw-precision total separate from display rows.
-    const addScoreContribution = (player, rank, percent, requirement) => {
+    const addScoreContribution = (player, level, rank, percent, requirement) => {
         const progress = Number(percent);
         if (!Number.isFinite(progress)) return 0;
-        const points = score(rank, progress, requirement);
+        const points = scoreForLevel(level, rank, progress, requirement);
         const contributionKey = `${rank}:${progress}`;
         if (!player.scoreContributionKeys.has(contributionKey)) {
             player.scoreContributionKeys.add(contributionKey);
@@ -547,7 +583,7 @@ export async function fetchLeaderboard() {
             verifierScores.verified.push({
                 rank,
                 level: level.name,
-                score: addScoreContribution(verifierScores, rank, 100, requirement),
+                score: addScoreContribution(verifierScores, level, rank, 100, requirement),
                 link: level.verification,
             });
         }
@@ -572,7 +608,7 @@ export async function fetchLeaderboard() {
             if (!playerScores) continue;
             if (record.countryCode) playerScores.countryCode = record.countryCode;
 
-            const points = addScoreContribution(playerScores, rank, record.percent, requirement);
+            const points = addScoreContribution(playerScores, level, rank, record.percent, requirement);
             if (record.percent === 100) {
                 playerScores.completed.push({
                     rank,
