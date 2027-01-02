@@ -1,5 +1,5 @@
 import { supabase } from '../supabase.js?v=supabase-singleton-20261205';
-import { fetchList, fetchLeaderboard } from '../content.js?v=pointercrate-points-20261205b';
+import { fetchList, fetchLeaderboard } from '../content.js?v=aredl-points-interpolation-20270102';
 
 function normalizePlayerName(value) {
     return String(value || '').normalize('NFKD')

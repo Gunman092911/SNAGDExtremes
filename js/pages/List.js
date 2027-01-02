@@ -1,8 +1,8 @@
 import { store } from "../store.js?v=ui-opacity-all-surfaces-20261211";
 import { supabase } from "../supabase.js?v=supabase-singleton-20261205";
 import { embed, getMedalEmbedUrl } from "../util.js?v=medal-clips-20261206";
-import { scoreForLevel } from "../score.js?v=aredl-difficulty-points-20270101";
-import { fetchEditors, fetchList, normalizeLevelPath } from "../content.js?v=aredl-difficulty-points-20270101";
+import { scoreForLevel } from "../score.js?v=aredl-points-interpolation-20270102";
+import { fetchEditors, fetchList, normalizeLevelPath } from "../content.js?v=aredl-points-interpolation-20270102";
 import { countryFlagUrl, countryName } from "../countries.js?v=country-ownership-display-fix-20261203";
 
 import Spinner from "../components/Spinner.js";

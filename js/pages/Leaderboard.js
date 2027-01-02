@@ -1,4 +1,4 @@
-import { fetchLeaderboard } from '../content.js?v=aredl-difficulty-points-20270101';
+import { fetchLeaderboard } from '../content.js?v=aredl-points-interpolation-20270102';
 import { localize } from '../util.js';
 import { countryFlagUrl, countryName } from '../countries.js?v=country-ownership-display-fix-20261203';
 

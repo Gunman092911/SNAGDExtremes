@@ -1,6 +1,6 @@
-import { fetchList } from '../content.js?v=aredl-difficulty-points-20270101';
+import { fetchList } from '../content.js?v=aredl-points-interpolation-20270102';
 import { supabase } from '../supabase.js?v=supabase-singleton-20261205';
-import { scoreForLevel } from '../score.js?v=aredl-difficulty-points-20270101';
+import { scoreForLevel } from '../score.js?v=aredl-points-interpolation-20270102';
 import { countryFlagUrl, countryName } from '../countries.js?v=country-ownership-display-fix-20261203';
 
 const key = value => String(value || '').trim().toLowerCase();

@@ -97,21 +97,19 @@ export function scoreForLevel(level, localRank, percent, minPercent = 100) {
     if (!Number.isFinite(progress) || progress < 0 || progress > 100) return 0;
     if (progress < requirement) return 0;
 
-    // Rated levels use the exact AREDL points value. Unrated levels use the
-    // same-scale placement estimate assigned in fetchList().
-    const comparablePoints = Number(level?.scorePoints);
-    if (Number.isFinite(comparablePoints) && comparablePoints > 0) {
-        if (progress === 100) return comparablePoints;
-        // SNALIST's own Main List follows Pointercrate-style partial scoring.
-        // AREDL itself awards points for full completions, not partial runs.
-        const position = Number(localRank);
-        if (!Number.isInteger(position) || position < 1 || position > 75 || requirement >= 100) return 0;
+    const aredlRank = Number(level?.aredlRank);
+    const hasAredlRank = Number.isInteger(aredlRank) && aredlRank > 0;
+    const aredlPoints = Number(level?.aredlPoints);
+    const hasAredlPoints = Number.isFinite(aredlPoints) && aredlPoints > 0;
+
+    if (hasAredlPoints) {
+        if (progress === 100) return aredlPoints;
+        if (!hasAredlRank || aredlRank > 75 || requirement >= 100) return 0;
         return (
-            comparablePoints *
+            aredlPoints *
             Math.pow(5, (progress - requirement) / (100 - requirement))
         ) / 10;
     }
 
-    // Safe fallback if the AREDL snapshot cannot be loaded at all.
-    return score(localRank, progress, requirement);
+    return score(hasAredlRank ? aredlRank : localRank, progress, requirement);
 }

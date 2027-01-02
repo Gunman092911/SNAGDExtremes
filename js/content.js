@@ -1,6 +1,6 @@
 import { supabase } from './supabase.js?v=supabase-singleton-20261205';
 
-import { round, scoreForLevel } from './score.js?v=aredl-difficulty-points-20270101';
+import { round, scoreForLevel } from './score.js?v=aredl-points-interpolation-20270102';
 
 // Backward-compatible aliases for the former placeholder level IDs.
 export const LEGACY_LEVEL_PATHS = Object.freeze({
