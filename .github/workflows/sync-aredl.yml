@@ -1,0 +1,48 @@
+name: Sync AREDL difficulty ranks and points
+
+on:
+  push:
+    branches:
+      - preview/github-pages
+    paths:
+      - 'scripts/sync-aredl.mjs'
+      - '.github/workflows/sync-aredl.yml'
+  schedule:
+    - cron: '11 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-aredl-difficulty-data
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out deployment branch
+        uses: actions/checkout@v4
+        with:
+          ref: preview/github-pages
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Fetch current AREDL ranks and points
+        run: node scripts/sync-aredl.mjs
+
+      - name: Publish the updated AREDL snapshot
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/aredl-levels.json
+          if git diff --cached --quiet; then
+            echo "AREDL ranks and points are already current."
+          else
+            git commit -m "Sync current AREDL ranks and difficulty points"
+            git push
+          fi

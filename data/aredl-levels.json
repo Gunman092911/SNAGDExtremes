@@ -1,0 +1,21 @@
+{
+  "source": "https://api.aredl.net/v2/api/aredl/levels",
+  "updatedAt": "2027-01-01T00:00:00.000Z",
+  "levelCount": 2,
+  "levels": [
+    {
+      "level_id": "27690100",
+      "name": "Slaughterhouse",
+      "position": 40,
+      "points": 347.8,
+      "two_player": false
+    },
+    {
+      "level_id": "123467310",
+      "name": "Heavenly Sakupen",
+      "position": 143,
+      "points": 203.5,
+      "two_player": false
+    }
+  ]
+}
