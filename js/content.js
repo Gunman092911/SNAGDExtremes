@@ -28,8 +28,11 @@ export function normalizeLevelPath(path) {
 // To unlock a level, its owner must explicitly request the change in ChatGPT.
 export const LOCKED_PLACEMENT_KEYS = new Set();
 export const UNLOCKED_PLACEMENT_KEYS = new Set(['heavenlysakupen', 'aquaticauroras']);
-// Checked Steam is pinned to the third slot in source, independently of the database lock row.
-export const LOCKED_PLACEMENT_POSITIONS = new Map([['checkedsteam', 2]]);
+// Permanent source-level placement pins. Database lock rows mirror these positions.
+export const LOCKED_PLACEMENT_POSITIONS = new Map([
+    ['slaghterhose', 0],
+    ['checkedsteam', 2],
+]);
 
 export function isPlacementLockedPath(path) {
     return !!path && !UNLOCKED_PLACEMENT_KEYS.has(path) &&

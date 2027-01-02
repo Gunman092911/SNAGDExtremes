@@ -1578,3 +1578,30 @@ body {
         font-size: .7rem !important;
     }
 }
+
+
+/* Slaughterhouse custom community note */
+#app.snalist-dark-mode .page-list .list .level .snalist-level-note,
+#app.snalist-dark-mode .page-list .level-heading .snalist-level-note {
+    display: inline-block;
+    width: fit-content;
+    max-width: 100%;
+    margin-left: .42rem;
+    padding: .12rem .36rem;
+    border: 0 !important;
+    border-radius: .28rem;
+    background: var(--ui-gold-soft) !important;
+    color: var(--ui-gold) !important;
+    font-size: .58rem;
+    font-weight: 850;
+    letter-spacing: 0;
+    line-height: 1.35;
+    text-transform: none;
+    vertical-align: middle;
+    white-space: normal;
+}
+#app.snalist-dark-mode .page-list .level-heading h1 .snalist-level-note {
+    font-size: .62rem;
+    font-weight: 850;
+    vertical-align: .22em;
+}
