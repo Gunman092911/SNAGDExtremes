@@ -1,6 +1,6 @@
-import { fetchList } from '../content.js?v=pointercrate-points-20261205';
+import { fetchList } from '../content.js?v=aredl-difficulty-points-20270101';
 import { supabase } from '../supabase.js?v=supabase-singleton-20261205';
-import { score } from '../score.js';
+import { scoreForLevel } from '../score.js?v=aredl-difficulty-points-20270101';
 import { countryFlagUrl, countryName } from '../countries.js?v=country-ownership-display-fix-20261203';
 
 const key = value => String(value || '').trim().toLowerCase();
@@ -57,7 +57,7 @@ export default {
                     const player = map.get(id);
                     if (!player.hideCountryFlag && !player.countryCode && record.countryCode) player.countryCode = record.countryCode;
                     const percent = Number(record.percent) || 0;
-                    const points = score(index + 1, percent, Number(level.percentToQualify) || 100);
+                    const points = scoreForLevel(level, index + 1, percent, Number(level.percentToQualify) || 100);
                     player.points += points;
                     player.records++;
                     if (percent >= 100) player.completions++;
